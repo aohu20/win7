@@ -1,15 +1,15 @@
 {
-  "version": "2.22",
+  "version": "2.23",
   "date": "2026-12-29",
-  "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。",
-  "size": 19552531,
-  "sha256": "7c2b2a3b6c101eae9310eefbf12fc7e1fdaa724cd845ec287129a886505c2990",
-  "asset": "updates/Win7-2.21-to-2.22-patch.zip",
+  "notes": "应用商店新增“可更新”分类与 ↑ 标记，自动检测可更新应用；进制转换 1.1、日期计算器 1.1、单位换算 1.1 新功能上线。",
+  "size": 183835,
+  "sha256": "7a93dc1307d753849a6ac7a49881ea77accf92a3e2e0f8b2582a1c376fbd2038",
+  "asset": "updates/Win7-2.22-to-2.23-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.22/updates/Win7-2.21-to-2.22-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.21-to-2.22-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.21-to-2.22-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.21-to-2.22-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.23/updates/Win7-2.22-to-2.23-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.22-to-2.23-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.22-to-2.23-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.22-to-2.23-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.22",
+      "date": "2026-12-29",
+      "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。"
+    },
     {
       "version": "2.21",
       "date": "2026-12-29",

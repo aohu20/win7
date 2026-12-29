@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.22"
+VERSION = "2.23"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -9611,7 +9611,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.22"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.23"},
     ]
     cur = [0]
     overlay = [None]
@@ -11904,7 +11904,13 @@ def build_appstore(win, opts):
         cc = {}
         for a in apps:
             cc[a["category"]] = cc.get(a["category"], 0) + 1
-        items = [("all", "全部条目 (%d)" % len(apps)), ("installed", "已安装 (%d)" % len(installed))]
+        upn = 0
+        for a in apps:
+            im = installed.get(a["id"])
+            if im and ver_tuple(a["version"]) > ver_tuple(im.get("version")):
+                upn += 1
+        items = [("all", "全部条目 (%d)" % len(apps)), ("installed", "已安装 (%d)" % len(installed)),
+                 ("updates", "可更新 (%d)" % upn)]
         for k in sorted(cc):
             items.append(("cat:" + k, "%s (%d)" % (k, cc[k])))
         return items
@@ -11932,6 +11938,10 @@ def build_appstore(win, opts):
         for a in apps:
             if f == "installed" and a["id"] not in inst:
                 continue
+            if f == "updates":
+                im = inst.get(a["id"])
+                if not im or ver_tuple(a["version"]) <= ver_tuple(im.get("version")):
+                    continue
             if f.startswith("cat:") and a["category"] != f[4:]:
                 continue
             if q and q not in (a["name"] + " " + a["desc"] + " " + a["category"]).lower():
@@ -11946,10 +11956,15 @@ def build_appstore(win, opts):
         visible = filtered()
         lb.delete(0, "end")
         for a in visible:
-            is_inst = a["id"] in st["installed"]
-            mark = "✓" if is_inst else "+"
-            lb.insert("end", " [%s] %-14s  %s  v%s" % (mark, a["name"][:14], a["category"], a["version"]))
-            if is_inst:
+            im = st["installed"].get(a["id"])
+            is_inst = bool(im)
+            is_upd = bool(im and ver_tuple(a["version"]) > ver_tuple(im.get("version")))
+            mark = "↑" if is_upd else ("✓" if is_inst else "+")
+            lb.insert("end", " [%s] %-14s  %s  v%s%s" % (mark, a["name"][:14], a["category"], a["version"],
+                                                       "（可更新）" if is_upd else ""))
+            if is_upd:
+                lb.itemconfigure("end", fg="#9A5B00")
+            elif is_inst:
                 lb.itemconfigure("end", fg="#1F5F2A")
         if keep_sel and old:
             for i, a in enumerate(visible):
@@ -12936,7 +12951,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.22 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.23 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -15252,7 +15267,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.22", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.23", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

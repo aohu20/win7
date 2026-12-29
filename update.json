@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。",
   "size": 182080,
-  "sha256": "778a93b182e173b095fe4afadfecf0fddb5f4d56e6e877577e6cc7f4554b3bf5",
+  "sha256": "740bf7212daef213eb36ae76c5e8c0538341288f40a4bc8f46a3b7be10f722a8",
   "asset": "updates/Win7-2.20-to-2.21-patch.zip",
   "urls": [
     "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.21/updates/Win7-2.20-to-2.21-patch.zip",

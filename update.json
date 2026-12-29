@@ -1,14 +1,14 @@
 {
-  "version": "2.16",
+  "version": "2.17",
   "date": "2026-12-29",
-  "notes": "修复启动卡死：IE 内核探测改为后台线程并缓存结果，单个解释器探测超时缩短到 8 秒，界面不再长时间无响应。",
-  "size": 159506,
-  "sha256": "a6650790fa3554622190e30da97e38ddc67ca4f5fd0501c88b4e7b4e4d074ee7",
-  "asset": "updates/Win7-2.15-to-2.16-patch.zip",
+  "notes": "应用商店下载提速：清单多镜像并发请求；应用多镜像并发下载竞速安装；AI 模型测速选最快镜像并支持 4 线程分片下载。",
+  "size": 161605,
+  "sha256": "57b2ade075ad6ae8f72f8a234a87f93138ea23734979917c921a9820a1d39179",
+  "asset": "updates/Win7-2.16-to-2.17-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.15-to-2.16-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.15-to-2.16-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.15-to-2.16-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.16-to-2.17-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.16-to-2.17-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.16-to-2.17-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -51,6 +51,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.16",
+      "date": "2026-12-29",
+      "notes": "修复启动卡死：IE 内核探测改为后台线程并缓存结果，单个解释器探测超时缩短到 8 秒。"
+    },
     {
       "version": "2.15",
       "date": "2026-12-29",

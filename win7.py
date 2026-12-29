@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.16"
+VERSION = "2.17"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -8527,7 +8527,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.16"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.17"},
     ]
     cur = [0]
     overlay = [None]
@@ -9739,24 +9739,44 @@ def win7_store_parse(data):
     return data
 
 
-def win7_store_fetch_index(timeout=7):
+def win7_store_fetch_index(timeout=6):
+    import queue
+    q = queue.Queue()
+    n = len(WIN7_STORE_MANIFESTS)
     last = "网络不可用"
-    for u in WIN7_STORE_MANIFESTS:
+
+    def work(u):
         try:
             if "cdn.jsdelivr.net" in u:
                 u = u + "?v=%d" % int(time.time() // 60)
-            hdr = {"User-Agent": IE_UA, "Accept": "*/*", "Cache-Control": "no-cache"}
-            if "api.github.com" in u:
-                hdr["Accept"] = "application/vnd.github.raw"
-            req = urllib.request.Request(u, headers=hdr)
+            req = urllib.request.Request(u, headers=_store_headers(u))
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read(524288).decode("utf-8", "replace")
             data = win7_store_parse(json.loads(raw))
             if data and data.get("apps"):
-                return data, None
-            last = "应用清单格式错误"
+                q.put((True, data, None))
+            else:
+                q.put((False, None, "应用清单格式错误"))
         except Exception as exc:
-            last = str(exc) or exc.__class__.__name__
+            q.put((False, None, str(exc) or exc.__class__.__name__))
+
+    for u in WIN7_STORE_MANIFESTS:
+        threading.Thread(target=work, args=(u,), daemon=True).start()
+    end = time.time() + timeout + 0.5
+    got = 0
+    while got < n:
+        left = end - time.time()
+        if left <= 0:
+            break
+        try:
+            ok, data, err = q.get(timeout=left)
+        except Exception:
+            break
+        got += 1
+        if ok and data:
+            return data, None
+        if err:
+            last = err
     return None, last
 
 def win7_store_load_cache():
@@ -9846,6 +9866,166 @@ def win7_store_entry_urls(entry):
     return win7_store_urls(rel, str(entry.get("sha256") or "")[:12] or str(int(time.time() // 60)))
 
 
+class _StoreNoRange(Exception):
+    pass
+
+
+def _store_headers(url, extra=None):
+    hdr = {"User-Agent": IE_UA, "Accept": "*/*", "Cache-Control": "no-cache"}
+    if "api.github.com" in url:
+        hdr["Accept"] = "application/vnd.github.raw"
+    if extra:
+        hdr.update(extra)
+    return hdr
+
+
+def win7_store_probe_urls(urls, timeout=4.0):
+    import queue
+    if len(urls) <= 1:
+        return list(urls)
+    q = queue.Queue()
+    n = len(urls)
+
+    def work(i, u):
+        t = time.time()
+        try:
+            req = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=0-0"}))
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                r.read(1)
+            q.put((time.time() - t, i, True))
+        except Exception:
+            q.put((9e9, i, False))
+
+    for i, u in enumerate(urls):
+        threading.Thread(target=work, args=(i, u), daemon=True).start()
+    ok = []
+    deadline = time.time() + timeout + 0.4
+    while time.time() < deadline and len(ok) < n:
+        left = deadline - time.time()
+        if left <= 0:
+            break
+        try:
+            cost, i, good = q.get(timeout=left)
+        except Exception:
+            break
+        if good:
+            ok.append((cost, i))
+    if not ok:
+        return list(urls)
+    ok.sort()
+    used = set(i for _, i in ok)
+    return [urls[i] for _, i in ok] + [u for i, u in enumerate(urls) if i not in used]
+
+
+def _store_download_stream(u, dst, timeout, chunk_size, max_bytes, want, on_bytes=None, is_model=False):
+    req = urllib.request.Request(u, headers=_store_headers(u))
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        total = int(r.headers.get("Content-Length") or 0)
+        if want and total and total != want:
+            raise RuntimeError("云端文件大小不符")
+        got = 0
+        with open(dst, "wb") as fh:
+            while True:
+                chunk = r.read(chunk_size)
+                if not chunk:
+                    break
+                fh.write(chunk)
+                got += len(chunk)
+                if got > max_bytes:
+                    raise RuntimeError("模型包过大" if is_model else "应用包过大")
+                if on_bytes:
+                    on_bytes(got, want or total)
+        if got < 64:
+            raise RuntimeError("下载内容为空")
+        if want and got != want:
+            raise RuntimeError("云端文件大小不符")
+        return got
+
+
+def _store_download_range(u, pkg, max_bytes, want, on_bytes=None):
+    req = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=0-0"}))
+    with urllib.request.urlopen(req, timeout=20) as r:
+        if int(getattr(r, "status", 200) or 200) != 206:
+            raise _StoreNoRange()
+        cr = r.headers.get("Content-Range") or ""
+        m = re.match(r"bytes 0-0/(\d+)", cr)
+        if not m:
+            raise _StoreNoRange()
+        total = int(m.group(1))
+    if want and total != want:
+        raise RuntimeError("云端文件大小不符")
+    if total > max_bytes:
+        raise RuntimeError("模型包过大")
+    if total < 512 * 1024:
+        raise _StoreNoRange()
+    parts = 4 if total >= 2 * 1024 * 1024 else 2
+    seg = (total + parts - 1) // parts
+    paths = {}
+    lock = threading.Lock()
+    got = [0]
+    lastp = [-1]
+    errors = []
+
+    def worker(i):
+        start = i * seg
+        stop = min(total, start + seg) - 1
+        if start > stop:
+            return
+        segp = "%s.seg%d" % (pkg, i)
+        try:
+            for attempt in range(3):
+                try:
+                    rq = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=%d-%d" % (start, stop)}))
+                    with urllib.request.urlopen(rq, timeout=45) as r:
+                        if int(getattr(r, "status", 200) or 200) != 206:
+                            raise RuntimeError("分片下载不支持")
+                        with open(segp, "wb") as fh:
+                            while True:
+                                b = r.read(1024 * 1024)
+                                if not b:
+                                    break
+                                fh.write(b)
+                                with lock:
+                                    got[0] += len(b)
+                                    if on_bytes and got[0] <= total:
+                                        pct = 2 + int(got[0] * 78 / total)
+                                        if pct != lastp[0]:
+                                            lastp[0] = pct
+                                            on_bytes(got[0], total, pct)
+                    if os.path.getsize(segp) == stop - start + 1:
+                        with lock:
+                            paths[i] = segp
+                        return
+                    raise RuntimeError("分片大小不符")
+                except Exception:
+                    try:
+                        os.remove(segp)
+                    except Exception:
+                        pass
+                    if attempt == 2:
+                        raise
+        except Exception as exc:
+            with lock:
+                errors.append(str(exc) or exc.__class__.__name__)
+
+    ts = []
+    for i in range(parts):
+        th = threading.Thread(target=worker, args=(i,), daemon=True)
+        th.start()
+        ts.append(th)
+    for th in ts:
+        th.join()
+    if errors or len(paths) != parts:
+        raise RuntimeError(errors[0] if errors else "分片下载不完整")
+    with open(pkg, "wb") as out:
+        for i in range(parts):
+            with open(paths[i], "rb") as fh:
+                shutil.copyfileobj(fh, out, 1024 * 1024)
+    if os.path.getsize(pkg) != total:
+        raise RuntimeError("下载大小不符")
+    return total
+
+
 def win7_store_install(entry, progress=None):
     import hashlib
     import tempfile
@@ -9865,65 +10045,124 @@ def win7_store_install(entry, progress=None):
     td = tempfile.mkdtemp(prefix="w7store_")
     pkg = os.path.join(td, aid + (".zip" if is_model else ".w7app"))
     max_bytes = (2300 * 1024 * 1024) if is_model else (32 * 1024 * 1024)
+    want = int(entry.get("size") or 0)
     chunk_size = (1024 * 1024) if is_model else 65536
     last = "没有可用下载源"
     got_pkg = False
-    for u in urls:
-        try:
-            if progress:
-                progress(2, "连接下载源 %s ..." % (urllib.parse.urlparse(u).netloc or u[:30]))
-            hdr = {"User-Agent": IE_UA, "Accept": "*/*", "Cache-Control": "no-cache"}
-            if "api.github.com" in u:
-                hdr["Accept"] = "application/vnd.github.raw"
-            req = urllib.request.Request(u, headers=hdr)
-            with urllib.request.urlopen(req, timeout=60 if is_model else 15) as r:
-                total = int(r.headers.get("Content-Length") or 0)
-                want = int(entry.get("size") or 0)
-                if want and total and total != want:
-                    raise RuntimeError("云端文件大小不符")
-                got = 0
-                last_pct = -1
-                with open(pkg, "wb") as fh:
-                    while True:
-                        chunk = r.read(chunk_size)
-                        if not chunk:
-                            break
-                        fh.write(chunk)
-                        got += len(chunk)
-                        if got > max_bytes:
-                            raise RuntimeError("模型包过大" if is_model else "应用包过大")
+    sha = str(entry.get("sha256") or "").strip().lower()
+
+    def check_sha(path):
+        if not sha:
+            return
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1024 * 1024), b""):
+                h.update(blk)
+        if h.hexdigest().lower() != sha:
+            raise RuntimeError("SHA256 校验失败")
+
+    if not is_model:
+        import queue
+        q = queue.Queue()
+        lock = threading.Lock()
+        cancel = threading.Event()
+        best = [0]
+        lastp = [-1]
+
+        def race_worker(i, u):
+            tmp = "%s.race%d" % (pkg, i)
+
+            def on_bytes(got, total):
+                with lock:
+                    if got <= best[0]:
+                        return
+                    best[0] = got
+                    pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
+                    if pct != lastp[0]:
+                        lastp[0] = pct
                         if progress:
-                            pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
-                            if is_model:
-                                if pct != last_pct:
-                                    last_pct = pct
-                                    progress(pct, "正在下载 %s  %s / %s" % (
-                                        os.path.basename(rel), _fmt_size(got), _fmt_size(want or total or got)))
-                            else:
-                                progress(pct, "正在下载 %s  %.1f / %.1f KB" % (
-                                    os.path.basename(rel), got / 1024.0, (want or total or got) / 1024.0))
-            if got < 64:
-                raise RuntimeError("下载内容为空")
-            sha = str(entry.get("sha256") or "").strip().lower()
-            if sha:
-                if progress:
-                    progress(84, "正在校验 SHA256 ...")
-                h = hashlib.sha256()
-                with open(pkg, "rb") as fh:
-                    for blk in iter(lambda: fh.read(1024 * 1024), b""):
-                        h.update(blk)
-                if h.hexdigest().lower() != sha:
-                    raise RuntimeError("SHA256 校验失败")
-            got_pkg = True
-            break
-        except Exception as exc:
-            last = str(exc) or exc.__class__.__name__
+                            progress(pct, "正在多线程下载 %s  %.1f / %.1f KB" % (
+                                os.path.basename(rel), got / 1024.0, (want or total or got) / 1024.0))
+
             try:
-                if os.path.exists(pkg):
-                    os.remove(pkg)
+                if progress:
+                    progress(2, "多镜像并行下载 %s ..." % os.path.basename(rel))
+                _store_download_stream(u, tmp, 15, 65536, max_bytes, want, on_bytes=on_bytes)
+                check_sha(tmp)
+                with lock:
+                    if cancel.is_set():
+                        try:
+                            os.remove(tmp)
+                        except Exception:
+                            pass
+                        return
+                    os.replace(tmp, pkg)
+                    cancel.set()
+                q.put((True, u, None))
+            except Exception as exc:
+                try:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
+                except Exception:
+                    pass
+                q.put((False, u, str(exc) or exc.__class__.__name__))
+
+        for i, u in enumerate(urls):
+            threading.Thread(target=race_worker, args=(i, u), daemon=True).start()
+        pending = len(urls)
+        while pending > 0:
+            try:
+                ok, u, err = q.get(timeout=25)
             except Exception:
-                pass
-            continue
+                last = "下载超时"
+                break
+            pending -= 1
+            if ok:
+                got_pkg = True
+                break
+            last = err or last
+        cancel.set()
+    else:
+        urls = win7_store_probe_urls(urls, 4.0)
+        for u in urls:
+            try:
+                if progress:
+                    progress(2, "连接下载源 %s ..." % (urllib.parse.urlparse(u).netloc or u[:30]))
+                lastp = [-1]
+
+                def on_bytes(got, total, pct=None):
+                    if pct is None:
+                        pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
+                    if pct != lastp[0]:
+                        lastp[0] = pct
+                        if progress:
+                            progress(pct, "正在下载 %s  %s / %s" % (
+                                os.path.basename(rel), _fmt_size(got), _fmt_size(want or total or got)))
+
+                try:
+                    got = _store_download_range(u, pkg, max_bytes, want, on_bytes=on_bytes)
+                except _StoreNoRange:
+                    got = _store_download_stream(u, pkg, 60, 1024 * 1024, max_bytes, want, on_bytes=on_bytes, is_model=True)
+                if sha:
+                    if progress:
+                        progress(84, "正在校验 SHA256 ...")
+                    check_sha(pkg)
+                got_pkg = True
+                break
+            except Exception as exc:
+                last = str(exc) or exc.__class__.__name__
+                try:
+                    if os.path.exists(pkg):
+                        os.remove(pkg)
+                except Exception:
+                    pass
+                try:
+                    for fn in os.listdir(td):
+                        if fn.startswith(os.path.basename(pkg) + ".seg"):
+                            os.remove(os.path.join(td, fn))
+                except Exception:
+                    pass
+                continue
     if not got_pkg:
         shutil.rmtree(td, ignore_errors=True)
         raise RuntimeError(last)
@@ -11044,7 +11283,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.16 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.17 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -13109,7 +13348,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.16", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.17", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.20"
+VERSION = "2.21"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -781,6 +781,11 @@ def draw_icon(c, x, y, s, kind, tags=()):
         poly([(24, 10), (27, 20), (24, 24), (21, 20)], "#FFE9A8")
         line(8, 36, 16, 44, "#3A7BD5", 3)
         line(40, 36, 32, 44, "#3A7BD5", 3)
+    elif kind == "link":
+        rect(8, 6, 40, 44, "#FFFFFF", "#5A7BA8", 2)
+        line(12, 14, 36, 14, "#B8CCE4", 2)
+        line(12, 20, 30, 20, "#B8CCE4", 2)
+        poly([(15, 27), (27, 27), (27, 21), (38, 31), (27, 41), (27, 35), (15, 35)], "#2F6FD8", "#1B4F9E", 1)
 
     else:
         rect(6, 6, 42, 42, "#ECE9D8", "#888888", 2)
@@ -2620,6 +2625,288 @@ def draw_wallpaper(c, W, H, kind="bliss"):
               [(0.0, "#9BDA5A"), (0.2, "#67BA3E"), (0.5, "#47992E"), (1.0, "#2C7420")])
 
 
+# ---------------------------------------------------------------- local files / shortcuts
+def win7_clean_name(name):
+    name = str(name or "").strip()
+    if not name or name in (".", ".."):
+        return ""
+    if any(ch in name for ch in '<>:"/\\|?*') or any(ord(ch) < 32 for ch in name):
+        return ""
+    return name.rstrip(". ")
+
+
+def win7_unique_path(d, base, ext=""):
+    base = win7_clean_name(base) or "新建"
+    p = os.path.join(d, base + ext)
+    k = 1
+    while os.path.exists(p):
+        k += 1
+        p = os.path.join(d, "%s (%d)%s" % (base, k, ext))
+    return p
+
+
+def win7_prompt(app, title, fields, on_ok):
+    n = max(1, len(fields))
+    w, h = 440, 112 + n * 34 + 54
+    win = app.mgr.create("prompt", title, w, h, icon="gear", resizable=False)
+    app.center_win(win, 3)
+    entries = []
+    for i, (lab, default) in enumerate(fields):
+        y = 18 + i * 34
+        tk.Label(win.content, text=lab, bg="#ECE9D8", fg="#000000", font=F(9), anchor="w").place(x=14, y=y + 3, width=96)
+        ent = tk.Entry(win.content, font=F(9), bg="#FFFFFF", relief="flat", highlightthickness=1,
+                       highlightbackground="#7F9DB9", highlightcolor="#316AC5")
+        ent.place(x=112, y=y, width=w - 130, height=24)
+        ent.insert(0, str(default or ""))
+        entries.append(ent)
+
+    def ok(e=None):
+        vals = [x.get().strip() for x in entries]
+        win.close()
+        on_ok(vals)
+
+    x = w - 14
+    for lab, fn in (("确定", ok), ("取消", win.close)):
+        b = XPButton(win.content, lab, command=fn, width=76, default=(lab == "确定"))
+        x -= 76
+        b.place(x=x, y=h - 33 - 12 - 23)
+        x -= 8
+    for ent in entries:
+        ent.bind("<Return>", ok)
+    win.after(60, entries[0].focus_set)
+    return win
+
+
+def win7_open_local_path(app, path):
+    path = os.path.abspath(str(path or ""))
+    if os.path.isdir(path):
+        return app.open_app("localfolder", path=path)
+    if not os.path.isfile(path):
+        app.msgbox("打开", "找不到文件或文件夹：\n" + path, "error")
+        return None
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".lnk":
+        try:
+            data = json.loads(open(path, "r", encoding="utf-8").read())
+        except Exception:
+            data = {}
+        return win7_open_shortcut(app, data, os.path.dirname(path))
+    if ext in W7_IMAGE_EXT:
+        return app.open_app("imageviewer", path=path, force_new=True)
+    if ext in W7_AUDIO_EXT or ext in W7_VIDEO_EXT:
+        return app.open_app("wmp", path=path, force_new=True)
+    if ext in (".exe", ".msi"):
+        app.launch_embedded(path, os.path.basename(path))
+        return None
+    if ext in (".txt", ".md", ".py", ".json", ".csv", ".log", ".ini", ".bat", ".cmd", ".html", ".htm", ""):
+        return app.open_app("notepad", path=path)
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(path)
+            return None
+    except Exception:
+        pass
+    return app.open_app("notepad", path=path)
+
+
+def win7_find_app_id(app, token):
+    t = str(token or "").strip().lower()
+    if not t:
+        return ""
+    aliases = {"notepad": "notepad", "notepad.exe": "notepad", "calc": "calc", "calc.exe": "calc",
+               "winmine": "minesweeper", "winmine.exe": "minesweeper", "mspaint": "paint", "mspaint.exe": "paint",
+               "cmd": "cmd", "cmd.exe": "cmd", "command": "cmd", "explorer": "mycomputer", "explorer.exe": "mycomputer",
+               "iexplore": "ie", "iexplore.exe": "ie", "wmplayer": "wmp", "wmplayer.exe": "wmp", "sol": "solitaire",
+               "sol.exe": "solitaire", "control": "display", "sysdm.cpl": "sysprops", "desk.cpl": "display",
+               "记事本": "notepad", "计算器": "calc", "画图": "paint", "命令提示符": "cmd", "我的电脑": "mycomputer",
+               "我的文档": "mydocs", "回收站": "recycle", "扫雷": "minesweeper", "纸牌": "solitaire",
+               "控制面板": "control", "任务管理器": "taskmgr", "应用商店": "appstore", "应用中心": "appcenter",
+               "系统属性": "sysprops", "图片查看器": "imageviewer", "媒体播放器": "wmp", "windows media player": "wmp"}
+    if t in aliases:
+        return aliases[t]
+    if t in APP_REG:
+        return t
+    for aid, d in APP_REG.items():
+        if str(d.get("title") or "").strip().lower() == t:
+            return aid
+    try:
+        for ic in getattr(app.desktop, "icons", []):
+            if str(ic.get("label") or "").strip().lower() == t:
+                if str(ic.get("id") or "").startswith("link:"):
+                    continue
+                return "icon:" + str(ic.get("id") or "")
+    except Exception:
+        pass
+    return ""
+
+
+def win7_open_shortcut(app, data, base_dir=""):
+    target = str((data or {}).get("target") or "").strip()
+    if not target:
+        app.msgbox("快捷方式", "快捷方式没有设置目标。", "error")
+        return None
+    low = target.lower()
+    if low.startswith("app:"):
+        aid = win7_find_app_id(app, target[4:])
+        if aid:
+            return app.open_app(aid.replace("icon:", "")) if not aid.startswith("icon:") else win7_open_shortcut(app, {"target": aid[5:]}, base_dir)
+    if low.startswith("http://") or low.startswith("https://") or low.startswith("www."):
+        w = app.open_app("ie")
+        if w is not None and hasattr(w, "ie_nav"):
+            w.ie_nav(target if not low.startswith("www.") else "http://" + target)
+        return w
+    p = os.path.expanduser(target)
+    if not os.path.isabs(p) and base_dir:
+        cand = os.path.join(base_dir, p)
+        if os.path.exists(cand):
+            p = cand
+    if os.path.exists(p):
+        return win7_open_local_path(app, p)
+    aid = win7_find_app_id(app, target)
+    if aid:
+        if aid.startswith("icon:"):
+            iid = aid[5:]
+            try:
+                for ic in app.desktop.icons:
+                    if ic.get("id") == iid:
+                        cb = ic.get("cb")
+                        if cb:
+                            cb()
+                        return None
+            except Exception:
+                pass
+        else:
+            return app.open_app(aid)
+    return app.run_command(target)
+
+
+def win7_create_shortcut_prompt(app, dest_dir, on_done=None):
+    try:
+        os.makedirs(dest_dir, exist_ok=True)
+    except Exception:
+        pass
+
+    def ok(vals):
+        name = win7_clean_name(vals[0]) if vals else ""
+        target = vals[1].strip() if len(vals) > 1 else ""
+        if not target:
+            app.msgbox("新建快捷方式", "目标不能为空。\n可填写程序名（如 notepad、计算器）、文件路径或网址。", "error")
+            return
+        if not name:
+            name = "新建快捷方式"
+        p = win7_unique_path(dest_dir, name, ".lnk")
+        data = {"type": "lnk", "name": name, "target": target}
+        try:
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=1)
+        except Exception as exc:
+            app.msgbox("新建快捷方式", "创建失败：\n" + str(exc)[:200], "error")
+            return
+        if on_done:
+            on_done(p)
+
+    win7_prompt(app, "新建快捷方式", [("名称:", "新建快捷方式"), ("目标:", "notepad")], ok)
+
+
+def win7_create_folder(app, dest_dir, on_done=None):
+    try:
+        os.makedirs(dest_dir, exist_ok=True)
+        p = win7_unique_path(dest_dir, "新建文件夹")
+        os.makedirs(p, exist_ok=False)
+    except Exception as exc:
+        app.msgbox("新建文件夹", "创建失败：\n" + str(exc)[:200], "error")
+        return None
+    if on_done:
+        on_done(p)
+    return p
+
+
+def win7_create_textfile(app, dest_dir, on_done=None):
+    try:
+        os.makedirs(dest_dir, exist_ok=True)
+        p = win7_unique_path(dest_dir, "新建文本文档", ".txt")
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write("")
+    except Exception as exc:
+        app.msgbox("新建文本文档", "创建失败：\n" + str(exc)[:200], "error")
+        return None
+    if on_done:
+        on_done(p)
+    return p
+
+
+def win7_rename_prompt(app, path, on_done=None):
+    path = os.path.abspath(str(path or ""))
+    if not os.path.exists(path):
+        return
+    base = os.path.basename(path)
+    isdir = os.path.isdir(path)
+    ext = "" if isdir else os.path.splitext(base)[1]
+    default = base if isdir else base[:-len(ext)] if ext else base
+    if not isdir and ext.lower() == ".lnk":
+        try:
+            data = json.loads(open(path, "r", encoding="utf-8").read())
+            default = str(data.get("name") or default)
+        except Exception:
+            pass
+
+    def ok(vals):
+        nm = win7_clean_name(vals[0]) if vals else ""
+        if not nm:
+            app.msgbox("重命名", "名称不能为空，也不能包含 \\ / : * ? \" < > | 等字符。", "error")
+            return
+        if ext and not nm.lower().endswith(ext.lower()):
+            nm = nm + ext
+        if nm == base:
+            return
+        np = os.path.join(os.path.dirname(path), nm)
+        if os.path.exists(np) and os.path.normcase(np) != os.path.normcase(path):
+            app.msgbox("重命名", "已存在同名文件或文件夹：\n" + nm, "error")
+            return
+        try:
+            os.rename(path, np)
+            if not isdir and ext.lower() == ".lnk":
+                try:
+                    data = json.loads(open(np, "r", encoding="utf-8").read())
+                    data["name"] = os.path.splitext(nm)[0]
+                    json.dump(data, open(np, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                except Exception:
+                    pass
+        except Exception as exc:
+            app.msgbox("重命名", "重命名失败：\n" + str(exc)[:200], "error")
+            return
+        if on_done:
+            on_done(np)
+
+    win7_prompt(app, "重命名", [("新名称:", default)], ok)
+
+
+def win7_delete_path(app, path, on_done=None, label=None):
+    path = os.path.abspath(str(path or ""))
+    if not os.path.exists(path):
+        return
+    nm = label or os.path.basename(path)
+
+    def done(res):
+        if not res:
+            return
+        try:
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            app.recycle_bin.append(nm)
+        except Exception as exc:
+            app.msgbox("删除", "删除失败：\n" + str(exc)[:200], "error")
+            return
+        if on_done:
+            on_done()
+
+    msgbox(app, "删除文件夹" if os.path.isdir(path) else "删除文件",
+           "确定要删除“%s”吗？\n%s 会进入回收站。" % (nm, "文件夹内的全部内容" if os.path.isdir(path) else "该文件"),
+           "question", buttons=[("删除", True, True), ("取消", False, False)], on_result=done)
+
+
 # ---------------------------------------------------------------- desktop
 class Desktop:
     def __init__(self, app):
@@ -2703,13 +2990,38 @@ class Desktop:
         icons = self._defs()
         ddir = self.app.desk_dir()
         try:
-            names = sorted(n for n in os.listdir(ddir) if n.lower().endswith(".txt"))
+            names = sorted(n for n in os.listdir(ddir) if not n.startswith("."))
         except Exception:
             names = []
         for n in names:
-            label = n[:-4] if n.lower().endswith(".txt") else n
-            icons.append(dict(id="file:" + n, label=label, icon="txt", file=os.path.join(ddir, n),
-                              cb=lambda p=os.path.join(ddir, n): self.app.open_app("notepad", path=p)))
+            p = os.path.join(ddir, n)
+            if os.path.isdir(p):
+                icons.append(dict(id="dir:" + n, label=n, icon="folder", path=p, dir=p,
+                                  cb=lambda pp=p: self.app.open_app("localfolder", path=pp)))
+            elif n.lower().endswith(".lnk"):
+                label = n[:-4]
+                data = {}
+                try:
+                    raw = json.loads(open(p, "r", encoding="utf-8").read())
+                    if isinstance(raw, dict):
+                        data = raw
+                        label = str(raw.get("name") or label)
+                except Exception:
+                    pass
+                icons.append(dict(id="link:" + n, label=label, icon="link", path=p, file=p, lnk=data,
+                                  cb=lambda pp=p, dd=data: win7_open_shortcut(self.app, dd, os.path.dirname(pp))))
+            elif os.path.isfile(p):
+                low = n.lower()
+                if low.endswith(".txt"):
+                    label = n[:-4]
+                    icon = "txt"
+                    cb = lambda pp=p: self.app.open_app("notepad", path=pp)
+                else:
+                    label = n
+                    k = win7_media_kind(p)
+                    icon = "pics" if k == "image" else ("media" if k in ("audio", "video") else "txt")
+                    cb = lambda pp=p: win7_open_local_path(self.app, pp)
+                icons.append(dict(id="file:" + n, label=label, icon=icon, file=p, path=p, cb=cb))
         for i, ic in enumerate(icons):
             col = i // rows
             row = i % rows
@@ -2808,8 +3120,16 @@ class Desktop:
         if ic:
             self.selected = ic["id"]
             self.redraw_icons()
+            editable = bool(ic.get("path") or ic.get("file") or ic.get("dir"))
             items = [
                 dict(label="打开", cmd=lambda: self.open_icon(ic)),
+            ]
+            if editable:
+                items += [
+                    dict(sep=True),
+                    dict(label="重命名", cmd=lambda: self.rename_icon(ic)),
+                ]
+            items += [
                 dict(sep=True),
                 dict(label="删除", cmd=lambda: self.delete_icon(ic)),
                 dict(sep=True),
@@ -2826,6 +3146,9 @@ class Desktop:
                 dict(label="刷新", cmd=self.refresh),
                 dict(sep=True),
                 dict(label="新建", sub=[
+                    dict(label="文件夹", icon="folder", cmd=self.new_folder),
+                    dict(label="快捷方式", icon="link", cmd=self.new_shortcut),
+                    dict(sep=True),
                     dict(label="文本文档", icon="txt", cmd=self.new_textfile),
                 ]),
                 dict(sep=True),
@@ -2834,42 +3157,53 @@ class Desktop:
         self.app.show_menu(items, rx, ry)
 
     def delete_icon(self, ic):
-        if not ic["id"].startswith("file:"):
+        p = ic.get("path") or ic.get("file") or ic.get("dir")
+        if not p or not os.path.exists(p):
             self.app.msgbox("删除文件", "无法删除此项目。\n\n该项目是系统项目，不能删除。", "error")
             return
-        p = ic.get("file")
-        try:
-            if p and os.path.exists(p):
-                os.remove(p)
-                self.app.recycle_bin.append(os.path.basename(p))
-        except Exception:
-            pass
-        self.selected = None
-        self.reload_icons()
+
+        def done():
+            self.selected = None
+            self.reload_icons()
+
+        win7_delete_path(self.app, p, done, ic.get("label"))
+
+    def rename_icon(self, ic):
+        p = ic.get("path") or ic.get("file") or ic.get("dir")
+        if not p or not os.path.exists(p):
+            self.app.msgbox("重命名", "系统项目不能重命名。", "error")
+            return
+
+        def done(np):
+            self.selected = None
+            self.reload_icons()
+            self.app.notify("重命名", "已重命名为：%s" % os.path.basename(np))
+
+        win7_rename_prompt(self.app, p, done)
 
     def props_icon(self, ic):
-        kind = "文件" if ic["id"].startswith("file:") else "系统项目"
-        extra = "\n位置: " + ic.get("file", "") if ic.get("file") else ""
+        p = ic.get("path") or ic.get("file") or ic.get("dir")
+        if p and os.path.isdir(p):
+            kind = "文件夹"
+        elif ic["id"].startswith("link:"):
+            kind = "快捷方式"
+        elif p:
+            kind = "文件"
+        else:
+            kind = "系统项目"
+        extra = "\n位置: " + p if p else ""
+        if ic["id"].startswith("link:"):
+            extra += "\n目标: " + str((ic.get("lnk") or {}).get("target") or "")
         self.app.msgbox(ic["label"] + " 属性", "名称: %s\n类型: %s%s" % (ic["label"], kind, extra), "info")
 
+    def new_folder(self):
+        return win7_create_folder(self.app, self.app.desk_dir(), lambda p: self.reload_icons())
+
+    def new_shortcut(self):
+        return win7_create_shortcut_prompt(self.app, self.app.desk_dir(), lambda p: self.reload_icons())
+
     def new_textfile(self):
-        ddir = self.app.desk_dir()
-        try:
-            os.makedirs(ddir, exist_ok=True)
-        except Exception:
-            pass
-        base = "新建文本文档"
-        name = base + ".txt"
-        k = 1
-        while os.path.exists(os.path.join(ddir, name)):
-            k += 1
-            name = "%s (%d).txt" % (base, k)
-        try:
-            with open(os.path.join(ddir, name), "w", encoding="utf-8") as fh:
-                fh.write("")
-        except Exception:
-            return
-        self.reload_icons()
+        return win7_create_textfile(self.app, self.app.desk_dir(), lambda p: self.reload_icons())
 
     def rearrange(self):
         self.reload_icons()
@@ -9232,7 +9566,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.20"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.21"},
     ]
     cur = [0]
     overlay = [None]
@@ -9492,6 +9826,179 @@ def build_taskmgr(win, opts):
     tk.Label(bf, text="Windows 任务管理器 · 进程数: %d" % len(app.mgr.wins), bg="#ECE9D8", font=F(8), fg="#555555").pack(side="left")
     tick()
     win.extra = {"refresh": refresh_procs, "samples": samples}
+
+
+def build_localfolder(win, opts):
+    app = win.app
+    try:
+        start_dir = os.path.abspath(opts.get("path") or app.desk_dir())
+    except Exception:
+        start_dir = app.desk_dir()
+    if not os.path.isdir(start_dir):
+        start_dir = app.desk_dir()
+    st = {"dir": start_dir, "entries": []}
+    bar = tk.Frame(win.content, bg="#ECE9D8")
+    bar.pack(side="top", fill="x", padx=8, pady=(8, 4))
+    loc = tk.Label(bar, text="", bg="#FFFFFF", fg="#123A68", font=F(9), anchor="w", relief="solid", bd=1)
+    loc.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=3)
+    XPButton(bar, "向上", command=lambda: go_up(), width=54, height=23).pack(side="left", padx=2)
+    XPButton(bar, "刷新", command=lambda: refresh(), width=54, height=23).pack(side="left", padx=2)
+
+    tb = tk.Frame(win.content, bg="#ECE9D8")
+    tb.pack(side="top", fill="x", padx=8, pady=(0, 4))
+    XPButton(tb, "新建文件夹", command=lambda: new_folder(), width=88, height=23).pack(side="left", padx=(0, 4))
+    XPButton(tb, "新建快捷方式", command=lambda: new_shortcut(), width=100, height=23).pack(side="left", padx=4)
+    XPButton(tb, "新建文本文档", command=lambda: new_text(), width=100, height=23).pack(side="left", padx=4)
+    XPButton(tb, "重命名", command=lambda: do_rename(), width=66, height=23).pack(side="right", padx=2)
+    XPButton(tb, "删除", command=lambda: do_delete(), width=66, height=23).pack(side="right", padx=2)
+
+    lb = tk.Listbox(win.content, font=F(10), bg="#FFFFFF", fg="#111111", selectbackground="#316AC5",
+                    selectforeground="#FFFFFF", activestyle="none", highlightthickness=1, highlightbackground="#9AA7B8")
+    lb.pack(fill="both", expand=True, padx=8, pady=(0, 5))
+    info = tk.Label(win.content, text="", bg="#ECE9D8", fg="#555555", font=F(8), anchor="w")
+    info.pack(side="bottom", fill="x", padx=8, pady=(0, 3))
+
+    def refresh(select_path=None):
+        st["entries"] = []
+        lb.delete(0, "end")
+        d = st["dir"]
+        loc.configure(text=d)
+        try:
+            win.set_title(os.path.basename(d) or d)
+        except Exception:
+            pass
+        try:
+            names = sorted(os.listdir(d), key=lambda n: (not os.path.isdir(os.path.join(d, n)), n.lower()))
+        except Exception:
+            names = []
+        for n in names:
+            if n.startswith("."):
+                continue
+            p = os.path.join(d, n)
+            if os.path.isdir(p):
+                st["entries"].append((n, p, "folder", n))
+                lb.insert("end", "  [文件夹]  " + n)
+            elif n.lower().endswith(".lnk"):
+                label = n[:-4]
+                target = ""
+                try:
+                    raw = json.loads(open(p, "r", encoding="utf-8").read())
+                    label = str(raw.get("name") or label)
+                    target = str(raw.get("target") or "")
+                except Exception:
+                    pass
+                st["entries"].append((label, p, "link", target))
+                lb.insert("end", "  [快捷方式]  %s  →  %s" % (label, target))
+            else:
+                k = win7_media_kind(p)
+                tag = "[图片]" if k == "image" else ("[媒体]" if k in ("audio", "video") else "[文件]")
+                st["entries"].append((n, p, "file", ""))
+                lb.insert("end", "  %s  %s" % (tag, n))
+        info.configure(text="%s  ·  %d 个项目  ·  右键可新建/重命名/删除" % (d, len(st["entries"])))
+        if select_path:
+            for i, (_, p, _, _) in enumerate(st["entries"]):
+                if os.path.normcase(p) == os.path.normcase(select_path):
+                    lb.selection_clear(0, "end")
+                    lb.selection_set(i)
+                    lb.see(i)
+                    break
+
+    def cur():
+        sel = lb.curselection()
+        if not sel or sel[0] >= len(st["entries"]):
+            return None
+        return st["entries"][sel[0]]
+
+    def enter_selected(e=None):
+        it = cur()
+        if not it:
+            return
+        _, p, kind, _ = it
+        if kind == "folder":
+            st["dir"] = p
+            refresh()
+        else:
+            win7_open_local_path(app, p)
+
+    def go_up():
+        d = os.path.dirname(st["dir"])
+        if d and os.path.isdir(d) and os.path.normcase(d) != os.path.normcase(st["dir"]):
+            old = st["dir"]
+            st["dir"] = d
+            refresh(old)
+
+    def new_folder():
+        def done(p):
+            refresh(p)
+        win7_create_folder(app, st["dir"], done)
+
+    def new_shortcut():
+        def done(p):
+            refresh(p)
+        win7_create_shortcut_prompt(app, st["dir"], done)
+
+    def new_text():
+        def done(p):
+            refresh(p)
+        win7_create_textfile(app, st["dir"], done)
+
+    def do_rename():
+        it = cur()
+        if not it:
+            return
+
+        def done(np):
+            refresh(np)
+        win7_rename_prompt(app, it[1], done)
+
+    def do_delete():
+        it = cur()
+        if not it:
+            return
+        win7_delete_path(app, it[1], lambda: refresh(), it[0])
+
+    def props():
+        it = cur()
+        if not it:
+            return
+        label, p, kind, target = it
+        typ = {"folder": "文件夹", "link": "快捷方式", "file": "文件"}.get(kind, "文件")
+        extra = "\n目标: " + target if kind == "link" else ""
+        app.msgbox(label + " 属性", "名称: %s\n类型: %s\n位置: %s%s" % (label, typ, p, extra), "info")
+
+    def open_menu(e):
+        idx = lb.nearest(e.y)
+        rx = e.x_root - app.root.winfo_rootx()
+        ry = e.y_root - app.root.winfo_rooty()
+        if 0 <= idx < len(st["entries"]):
+            lb.selection_clear(0, "end")
+            lb.selection_set(idx)
+            app.show_menu([
+                dict(label="打开", cmd=enter_selected),
+                dict(sep=True),
+                dict(label="重命名", cmd=do_rename),
+                dict(label="删除", cmd=do_delete),
+                dict(sep=True),
+                dict(label="属性", cmd=props),
+            ], rx, ry)
+        else:
+            app.show_menu([
+                dict(label="新建", sub=[
+                    dict(label="文件夹", icon="folder", cmd=new_folder),
+                    dict(label="快捷方式", icon="link", cmd=new_shortcut),
+                    dict(sep=True),
+                    dict(label="文本文档", icon="txt", cmd=new_text),
+                ]),
+                dict(sep=True),
+                dict(label="刷新", cmd=refresh),
+                dict(label="属性", icon="display", cmd=lambda: app.open_app("display")),
+            ], rx, ry)
+
+    lb.bind("<Double-Button-1>", enter_selected)
+    lb.bind("<Button-3>", open_menu)
+    lb.bind("<Return>", enter_selected)
+    refresh()
+    win.extra = {"refresh": refresh, "state": st, "go": lambda d: (st.__setitem__("dir", os.path.abspath(d)), refresh())}
 
 
 # ---------------------------------------------------------------- image viewer
@@ -12384,7 +12891,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.20 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.21 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -12478,6 +12985,7 @@ APP_REG = {
     "slides": dict(title="演示文稿1 - 演示", icon="media", w=900, h=600, build=build_slides, single=False),
     "taskmgr": dict(title="Windows 任务管理器", icon="taskmgr", w=640, h=470, build=build_taskmgr, single=True),
     "imageviewer": dict(title="图片查看器", icon="pics", w=780, h=560, build=build_imageviewer, single=True),
+    "localfolder": dict(title="文件夹", icon="folder", w=720, h=500, build=build_localfolder),
     "zipmgr": dict(title="压缩管理器", icon="folder", w=680, h=470, build=build_zipmgr, single=True),
     "calendar": dict(title="日历", icon="desktop", w=680, h=540, build=build_calendar, single=True),
     "game2048": dict(title="2048", icon="solitaire", w=440, h=520, build=build_game2048, single=True, resizable=False),
@@ -14647,7 +15155,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.20", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.21", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

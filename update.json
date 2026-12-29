@@ -1,15 +1,15 @@
 {
-  "version": "2.20",
+  "version": "2.21",
   "date": "2026-12-29",
-  "notes": "图片查看器支持“打开图片”选择本地图片，自动收录 IE 下载图片；C:\\下载 中双击图片/音视频直接用内置应用打开。",
-  "size": 174452,
-  "sha256": "11f281220081a8e213f51c6f7058679c7c7f0cb90699e8c56764310dea4de223",
-  "asset": "updates/Win7-2.19-to-2.20-patch.zip",
+  "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。",
+  "size": 182080,
+  "sha256": "778a93b182e173b095fe4afadfecf0fddb5f4d56e6e877577e6cc7f4554b3bf5",
+  "asset": "updates/Win7-2.20-to-2.21-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.20/updates/Win7-2.19-to-2.20-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.19-to-2.20-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.19-to-2.20-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.19-to-2.20-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.21/updates/Win7-2.20-to-2.21-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.20-to-2.21-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.20-to-2.21-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.20-to-2.21-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.20",
+      "date": "2026-12-29",
+      "notes": "图片查看器支持“打开图片”选择本地图片，自动收录 IE 下载图片；C:\\下载 中双击图片/音视频直接用内置应用打开。"
+    },
     {
       "version": "2.19",
       "date": "2026-12-29",

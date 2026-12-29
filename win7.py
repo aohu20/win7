@@ -10911,29 +10911,17 @@ WINXP_BROADCASTS = [
 
 
 def winxp_fetch_broadcast():
-    import queue
-    q = queue.Queue()
     for u in WINXP_BROADCASTS:
-        def work(u=u):
-            try:
-                req = urllib.request.Request(u, headers={"User-Agent": IE_UA, "Cache-Control": "no-cache"})
-                with urllib.request.urlopen(req, timeout=5) as r:
-                    raw = r.read(16384).decode("utf-8", "replace").strip()
-                q.put(raw if raw else None)
-            except Exception:
-                q.put(None)
-        threading.Thread(target=work, daemon=True).start()
-    deadline = time.time() + 6
-    for _ in range(len(WINXP_BROADCASTS)):
-        rem = deadline - time.time()
-        if rem <= 0:
-            break
         try:
-            txt = q.get(timeout=rem)
-        except queue.Empty:
-            break
-        if txt:
-            return txt[:600]
+            if "cdn.jsdelivr.net" in u:
+                u = u + "?v=%d" % int(time.time() // 60)
+            req = urllib.request.Request(u, headers={"User-Agent": IE_UA, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                raw = r.read(16384).decode("utf-8", "replace").strip()
+            if raw:
+                return raw[:600]
+        except Exception:
+            continue
     return None
 
 
@@ -10953,6 +10941,8 @@ def winxp_check_update():
     for u in WINXP_MANIFESTS:
         def work(u=u):
             try:
+                if "cdn.jsdelivr.net" in u:
+                    u = u + "?v=%d" % int(time.time() // 60)
                 hdr = {"User-Agent": IE_UA, "Cache-Control": "no-cache", "Accept": "*/*"}
                 if "api.github.com" in u:
                     hdr["Accept"] = "application/vnd.github.raw"

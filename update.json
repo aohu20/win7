@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "notes": "Win7 V2.11 更新：新增内置「Win7 应用商店」（内置应用共 29 个），独立云端仓库 aohu20/win7-apps 提供 55 款应用；支持分类筛选、搜索、详情、下载进度、SHA256 校验、安装/打开/卸载与离线缓存；从应用商店下载安装的应用自动在桌面创建快捷方式，卸载同步移除。资源包仍沿用 V2.1 的 6 个分卷（约 10.96 GB）。",
   "size": 152819,
-  "sha256": "4e06299240449d3d61d583cb0b7fb87a71a6a4301455cc73101b83bad7e2ae6e",
+  "sha256": "61454c25970ebb7e821638656756e7ae99211aeb8d74dd30c6833c94f9f0137e",
   "asset": "updates/Win7-2.1-to-2.11-patch.zip",
   "urls": [
     "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.1-to-2.11-patch.zip",

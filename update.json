@@ -1,14 +1,14 @@
 {
-  "version": "2.14",
+  "version": "2.15",
   "date": "2026-12-29",
-  "notes": "Win7 V2.14 更新：每个 AI 模型在桌面拥有独立快捷方式（共 10 个），双击自动打开 AI 模型启动器并选中、加载对应模型；应用商店安装模型后自动刷新桌面快捷方式；55 款应用继续保持独立桌面快捷方式。",
-  "size": 160901,
-  "sha256": "e3be5f207bf00bd434457758da39c4c64fd3296f60727372a207196d5a9f531b",
-  "asset": "updates/Win7-2.13-to-2.14-patch.zip",
+  "notes": "应用独立图标：天气查询、IP 查询、二维码生成器、飞机大战不再使用 IE 浏览器图标，改为各自独立图标；后续新增应用也必须使用独立图标。",
+  "size": 159027,
+  "sha256": "d8fd8ff7725c45561b382cb51961119cfe07d30e8965c7302706f77bca4d0d2e",
+  "asset": "updates/Win7-2.14-to-2.15-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.13-to-2.14-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.13-to-2.14-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.13-to-2.14-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.14-to-2.15-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.14-to-2.15-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.14-to-2.15-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -51,6 +51,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.14",
+      "date": "2026-12-29",
+      "notes": "每个 AI 模型独立桌面快捷方式（共 10 个），双击自动打开 AI 模型启动器并选中、加载对应模型；应用商店安装模型后自动刷新桌面快捷方式。"
+    },
     {
       "version": "1.0",
       "date": "2026-12-29",

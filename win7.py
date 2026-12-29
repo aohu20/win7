@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.14"
+VERSION = "2.15"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -743,6 +743,44 @@ def draw_icon(c, x, y, s, kind, tags=()):
         for a in range(8):
             ang = a * math.pi / 4
             line(24 + 12 * math.cos(ang), 24 + 12 * math.sin(ang), 24 + 17 * math.cos(ang), 24 + 17 * math.sin(ang), "#4F5F6F", 3)
+
+    elif kind == "weather":
+        oval(25, 5, 43, 23, "#FFD34D", "#D99A00", 2)
+        for a in range(8):
+            ang = a * math.pi / 4
+            line(34 + 10 * math.cos(ang), 14 + 10 * math.sin(ang), 34 + 13 * math.cos(ang), 14 + 13 * math.sin(ang), "#E0A100", 2)
+        oval(6, 18, 27, 39, "#FFFFFF", "#8CA6C4", 2)
+        oval(16, 12, 36, 32, "#FFFFFF", "#8CA6C4", 2)
+        oval(25, 21, 43, 39, "#FFFFFF", "#8CA6C4", 2)
+        rect(10, 25, 40, 38, "#FFFFFF", "", 0)
+        line(10, 38, 40, 38, "#8CA6C4", 2)
+        line(16, 42, 13, 47, "#3C8FE0", 2)
+        line(25, 42, 22, 47, "#3C8FE0", 2)
+        line(34, 42, 31, 47, "#3C8FE0", 2)
+
+    elif kind == "ip":
+        oval(3, 5, 39, 41, "#2E86DE", "#154A9E", 2)
+        arc(10, 5, 32, 41, 0, 360, "#BFE0FF", 1)
+        arc(3, 15, 39, 31, 0, 360, "#BFE0FF", 1)
+        line(21, 5, 21, 41, "#BFE0FF", 1)
+        line(3, 23, 39, 23, "#BFE0FF", 1)
+        rect(28, 28, 46, 43, "#FFFFFF", "#1E5FAE", 2)
+        txt(37, 35, "IP", 9, "#1E5FAE", True, "DejaVu Sans")
+
+    elif kind == "qrcode":
+        rect(4, 4, 44, 44, "#FFFFFF", "#222222", 2)
+        for qx, qy in ((8, 8), (31, 8), (8, 31)):
+            rect(qx, qy, qx + 9, qy + 9, "#111111")
+            rect(qx + 2, qy + 2, qx + 7, qy + 7, "#FFFFFF")
+            rect(qx + 4, qy + 4, qx + 5, qy + 5, "#111111")
+        for qx, qy in ((22, 8), (26, 14), (22, 22), (30, 22), (34, 28), (38, 34), (24, 30), (30, 38), (40, 17), (18, 38), (12, 22)):
+            rect(qx, qy, qx + 4, qy + 4, "#111111")
+
+    elif kind == "shooter":
+        poly([(5, 22), (18, 18), (24, 6), (30, 18), (43, 22), (30, 26), (24, 39), (18, 26)], "#E2533C", "#8F1810", 2)
+        poly([(24, 10), (27, 20), (24, 24), (21, 20)], "#FFE9A8")
+        line(8, 36, 16, 44, "#3A7BD5", 3)
+        line(40, 36, 32, 44, "#3A7BD5", 3)
 
     else:
         rect(6, 6, 42, 42, "#ECE9D8", "#888888", 2)
@@ -8484,7 +8522,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.14"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.15"},
     ]
     cur = [0]
     overlay = [None]
@@ -11001,7 +11039,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.14 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.15 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -13035,7 +13073,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.14", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.15", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

@@ -1,14 +1,15 @@
 {
-  "version": "2.17",
+  "version": "2.18",
   "date": "2026-12-29",
-  "notes": "应用商店下载提速：清单多镜像并发请求；应用多镜像并发下载竞速安装；AI 模型测速选最快镜像并支持 4 线程分片下载。",
-  "size": 161605,
-  "sha256": "57b2ade075ad6ae8f72f8a234a87f93138ea23734979917c921a9820a1d39179",
-  "asset": "updates/Win7-2.16-to-2.17-patch.zip",
+  "notes": "稳定性与商店体验大更新：看门狗卡死自动恢复与安全模式；模型下载暂停/继续/取消与断点续传；多镜像供应分片；原子更新回滚；全部更新与应用体检；版本化更新地址。",
+  "size": 167146,
+  "sha256": "25538f1c5c875f28124ba19b70226dd4d5e726d256315aeadddcc41bd6654a50",
+  "asset": "updates/Win7-2.17-to-2.18-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.16-to-2.17-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.16-to-2.17-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.16-to-2.17-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.18/updates/Win7-2.17-to-2.18-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.17-to-2.18-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.17-to-2.18-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.17-to-2.18-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -51,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.17",
+      "date": "2026-12-29",
+      "notes": "应用商店下载提速：清单多镜像并发；应用多镜像并发竞速；AI 模型测速与 4 线程分片下载。"
+    },
     {
       "version": "2.16",
       "date": "2026-12-29",

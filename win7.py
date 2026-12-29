@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.17"
+VERSION = "2.18"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -8527,7 +8527,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.17"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.18"},
     ]
     cur = [0]
     overlay = [None]
@@ -9917,7 +9917,23 @@ def win7_store_probe_urls(urls, timeout=4.0):
     return [urls[i] for _, i in ok] + [u for i, u in enumerate(urls) if i not in used]
 
 
-def _store_download_stream(u, dst, timeout, chunk_size, max_bytes, want, on_bytes=None, is_model=False):
+def _store_ctrl_check(control):
+    if not control:
+        return
+    c = control.get("cancel")
+    if c is not None and c.is_set():
+        raise RuntimeError("已取消下载")
+    p = control.get("pause")
+    if p is not None:
+        while p.is_set():
+            if c is not None and c.is_set():
+                raise RuntimeError("已取消下载")
+            time.sleep(0.15)
+        if c is not None and c.is_set():
+            raise RuntimeError("已取消下载")
+
+
+def _store_download_stream(u, dst, timeout, chunk_size, max_bytes, want, on_bytes=None, is_model=False, control=None):
     req = urllib.request.Request(u, headers=_store_headers(u))
     with urllib.request.urlopen(req, timeout=timeout) as r:
         total = int(r.headers.get("Content-Length") or 0)
@@ -9935,6 +9951,7 @@ def _store_download_stream(u, dst, timeout, chunk_size, max_bytes, want, on_byte
                     raise RuntimeError("模型包过大" if is_model else "应用包过大")
                 if on_bytes:
                     on_bytes(got, want or total)
+                _store_ctrl_check(control)
         if got < 64:
             raise RuntimeError("下载内容为空")
         if want and got != want:
@@ -9942,68 +9959,201 @@ def _store_download_stream(u, dst, timeout, chunk_size, max_bytes, want, on_byte
         return got
 
 
-def _store_download_range(u, pkg, max_bytes, want, on_bytes=None):
-    req = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=0-0"}))
-    with urllib.request.urlopen(req, timeout=20) as r:
-        if int(getattr(r, "status", 200) or 200) != 206:
-            raise _StoreNoRange()
-        cr = r.headers.get("Content-Range") or ""
-        m = re.match(r"bytes 0-0/(\d+)", cr)
-        if not m:
-            raise _StoreNoRange()
-        total = int(m.group(1))
-    if want and total != want:
+def win7_store_probe_sources(urls, want=0, max_bytes=0, timeout=4.5):
+    import queue
+    q = queue.Queue()
+    n = len(urls)
+
+    def work(i, u):
+        t = time.time()
+        try:
+            rq = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=0-0"}))
+            with urllib.request.urlopen(rq, timeout=timeout) as r:
+                status = int(getattr(r, "status", 200) or 200)
+                total = 0
+                if status == 206:
+                    m = re.match(r"bytes 0-0/(\d+)", r.headers.get("Content-Range") or "")
+                    if m:
+                        total = int(m.group(1))
+                r.read(1)
+            q.put((time.time() - t, i, True, total))
+        except Exception:
+            q.put((9e9, i, False, 0))
+
+    for i, u in enumerate(urls):
+        threading.Thread(target=work, args=(i, u), daemon=True).start()
+    ok = []
+    end = time.time() + timeout + 0.4
+    while time.time() < end and len(ok) < n:
+        left = end - time.time()
+        if left <= 0:
+            break
+        try:
+            cost, i, good, total = q.get(timeout=left)
+        except Exception:
+            break
+        if good:
+            ok.append((cost, i, total))
+    if not ok:
+        return list(urls), 0
+    ok.sort()
+    total = 0
+    for _, _, t in ok:
+        if t > 0:
+            total = t
+            break
+    if total and want and total != want:
         raise RuntimeError("云端文件大小不符")
-    if total > max_bytes:
+    if total and max_bytes and total > max_bytes:
         raise RuntimeError("模型包过大")
+    seen = set(i for _, i, _ in ok)
+    return [urls[i] for _, i, _ in ok] + [u for i, u in enumerate(urls) if i not in seen], total
+
+
+def win7_store_download_cache(aid):
+    d = os.path.join(win7_store_dir(), "_downloads", str(aid))
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
+def _store_download_model_cached(urls, pkg, cdir, max_bytes, want, sha, on_bytes=None, control=None):
+    url_list, total = win7_store_probe_sources(urls, want, max_bytes, 4.5)
+    if not total:
+        last = "没有可用下载源"
+        for u in url_list:
+            try:
+                _store_ctrl_check(control)
+                return _store_download_stream(u, pkg, 60, 1024 * 1024, max_bytes, want, on_bytes=on_bytes, is_model=True, control=control)
+            except Exception as exc:
+                msg = str(exc) or exc.__class__.__name__
+                if "已取消下载" in msg:
+                    raise
+                last = msg
+        raise RuntimeError(last)
     if total < 512 * 1024:
-        raise _StoreNoRange()
+        last = "没有可用下载源"
+        for u in url_list:
+            try:
+                _store_ctrl_check(control)
+                return _store_download_stream(u, pkg, 60, 1024 * 1024, max_bytes, want, on_bytes=on_bytes, is_model=True, control=control)
+            except Exception as exc:
+                msg = str(exc) or exc.__class__.__name__
+                if "已取消下载" in msg:
+                    raise
+                last = msg
+        raise RuntimeError(last)
     parts = 4 if total >= 2 * 1024 * 1024 else 2
-    seg = (total + parts - 1) // parts
-    paths = {}
+    seglen = (total + parts - 1) // parts
+    mfile = os.path.join(cdir, "meta.json")
+    mdata = None
+    try:
+        mdata = json.loads(open(mfile, "r", encoding="utf-8").read())
+    except Exception:
+        mdata = None
+    if not (isinstance(mdata, dict) and mdata.get("size") == total and mdata.get("parts") == parts and str(mdata.get("sha") or "") == sha and mdata.get("aid") == str(os.path.basename(cdir))):
+        try:
+            for fn in os.listdir(cdir):
+                fp = os.path.join(cdir, fn)
+                if os.path.isfile(fp):
+                    os.remove(fp)
+        except Exception:
+            pass
+        try:
+            json.dump({"aid": os.path.basename(cdir), "size": total, "parts": parts, "sha": sha}, open(mfile, "w", encoding="utf-8"))
+        except Exception:
+            pass
     lock = threading.Lock()
     got = [0]
     lastp = [-1]
     errors = []
+    for i in range(parts):
+        start = i * seglen
+        stop = min(total, start + seglen) - 1
+        exp = stop - start + 1
+        segp = os.path.join(cdir, "seg%d" % i)
+        try:
+            if os.path.isfile(segp):
+                sz = os.path.getsize(segp)
+                if sz > exp:
+                    with open(segp, "r+b") as fh:
+                        fh.truncate(exp)
+                    sz = exp
+                got[0] += sz
+        except Exception:
+            pass
+
+    def report():
+        if not on_bytes:
+            return
+        pct = min(80, 2 + int(got[0] * 78 / max(1, total)))
+        if pct != lastp[0]:
+            lastp[0] = pct
+            on_bytes(got[0], total, pct)
+
+    report()
 
     def worker(i):
-        start = i * seg
-        stop = min(total, start + seg) - 1
-        if start > stop:
+        start = i * seglen
+        stop = min(total, start + seglen) - 1
+        exp = stop - start + 1
+        segp = os.path.join(cdir, "seg%d" % i)
+        if exp <= 0:
             return
-        segp = "%s.seg%d" % (pkg, i)
+        fails = 0
+        last_e = "下载失败"
         try:
-            for attempt in range(3):
-                try:
-                    rq = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=%d-%d" % (start, stop)}))
-                    with urllib.request.urlopen(rq, timeout=45) as r:
-                        if int(getattr(r, "status", 200) or 200) != 206:
-                            raise RuntimeError("分片下载不支持")
-                        with open(segp, "wb") as fh:
-                            while True:
-                                b = r.read(1024 * 1024)
-                                if not b:
-                                    break
-                                fh.write(b)
-                                with lock:
-                                    got[0] += len(b)
-                                    if on_bytes and got[0] <= total:
-                                        pct = 2 + int(got[0] * 78 / total)
-                                        if pct != lastp[0]:
-                                            lastp[0] = pct
-                                            on_bytes(got[0], total, pct)
-                    if os.path.getsize(segp) == stop - start + 1:
-                        with lock:
-                            paths[i] = segp
-                        return
-                    raise RuntimeError("分片大小不符")
-                except Exception:
+            while True:
+                _store_ctrl_check(control)
+                cur = os.path.getsize(segp) if os.path.isfile(segp) else 0
+                if cur > exp:
+                    with open(segp, "r+b") as fh:
+                        fh.truncate(exp)
+                    cur = exp
+                if cur >= exp:
+                    return
+                req_start = start + cur
+                progressed = False
+                for k in range(len(url_list)):
+                    u = url_list[(i + k + fails) % len(url_list)]
                     try:
-                        os.remove(segp)
-                    except Exception:
-                        pass
-                    if attempt == 2:
-                        raise
+                        rq = urllib.request.Request(u, headers=_store_headers(u, {"Range": "bytes=%d-%d" % (req_start, stop)}))
+                        with urllib.request.urlopen(rq, timeout=35) as r:
+                            if int(getattr(r, "status", 200) or 200) != 206:
+                                raise RuntimeError("镜像不支持分片")
+                            mode = "ab" if cur > 0 else "wb"
+                            with open(segp, mode) as fh:
+                                while True:
+                                    b = r.read(512 * 1024)
+                                    if not b:
+                                        break
+                                    fh.write(b)
+                                    with lock:
+                                        got[0] += len(b)
+                                        report()
+                                    _store_ctrl_check(control)
+                        new_sz = os.path.getsize(segp)
+                        if new_sz > cur:
+                            progressed = True
+                            cur = new_sz
+                            if cur >= exp:
+                                return
+                        last_e = "分片连接中断"
+                    except Exception as exc:
+                        msg = str(exc) or exc.__class__.__name__
+                        if "已取消下载" in msg:
+                            raise
+                        last_e = msg
+                        try:
+                            cur = os.path.getsize(segp) if os.path.isfile(segp) else 0
+                        except Exception:
+                            cur = 0
+                if not progressed:
+                    fails += 1
+                    if fails >= 3:
+                        raise RuntimeError(last_e)
         except Exception as exc:
             with lock:
                 errors.append(str(exc) or exc.__class__.__name__)
@@ -10015,18 +10165,40 @@ def _store_download_range(u, pkg, max_bytes, want, on_bytes=None):
         ts.append(th)
     for th in ts:
         th.join()
-    if errors or len(paths) != parts:
-        raise RuntimeError(errors[0] if errors else "分片下载不完整")
+    for e in errors:
+        if "已取消下载" in e:
+            raise RuntimeError("已取消下载")
+    if errors:
+        raise RuntimeError(errors[0])
     with open(pkg, "wb") as out:
         for i in range(parts):
-            with open(paths[i], "rb") as fh:
+            segp = os.path.join(cdir, "seg%d" % i)
+            with open(segp, "rb") as fh:
                 shutil.copyfileobj(fh, out, 1024 * 1024)
     if os.path.getsize(pkg) != total:
         raise RuntimeError("下载大小不符")
     return total
 
 
-def win7_store_install(entry, progress=None):
+def win7_store_commit_dir(src, target):
+    backup = None
+    try:
+        if os.path.isdir(target):
+            backup = "%s.bak_%d" % (target, int(time.time() * 1000))
+            os.replace(target, backup)
+        os.replace(src, target)
+    except Exception:
+        try:
+            if backup and os.path.isdir(backup) and not os.path.exists(target):
+                os.replace(backup, target)
+        except Exception:
+            pass
+        raise
+    if backup:
+        shutil.rmtree(backup, ignore_errors=True)
+
+
+def win7_store_install(entry, progress=None, control=None):
     import hashlib
     import tempfile
     import zipfile
@@ -10044,9 +10216,12 @@ def win7_store_install(entry, progress=None):
         raise RuntimeError("没有可用下载地址")
     td = tempfile.mkdtemp(prefix="w7store_")
     pkg = os.path.join(td, aid + (".zip" if is_model else ".w7app"))
+    cdir = None
+    if is_model:
+        cdir = win7_store_download_cache(aid)
+        pkg = os.path.join(cdir, "pkg.zip")
     max_bytes = (2300 * 1024 * 1024) if is_model else (32 * 1024 * 1024)
     want = int(entry.get("size") or 0)
-    chunk_size = (1024 * 1024) if is_model else 65536
     last = "没有可用下载源"
     got_pkg = False
     sha = str(entry.get("sha256") or "").strip().lower()
@@ -10066,6 +10241,8 @@ def win7_store_install(entry, progress=None):
         q = queue.Queue()
         lock = threading.Lock()
         cancel = threading.Event()
+        if control is not None and control.get("cancel") is not None:
+            cancel = control.get("cancel")
         best = [0]
         lastp = [-1]
 
@@ -10081,13 +10258,13 @@ def win7_store_install(entry, progress=None):
                     if pct != lastp[0]:
                         lastp[0] = pct
                         if progress:
-                            progress(pct, "正在多线程下载 %s  %.1f / %.1f KB" % (
+                            progress(pct, "正在并行下载 %s  %.1f / %.1f KB" % (
                                 os.path.basename(rel), got / 1024.0, (want or total or got) / 1024.0))
 
             try:
                 if progress:
                     progress(2, "多镜像并行下载 %s ..." % os.path.basename(rel))
-                _store_download_stream(u, tmp, 15, 65536, max_bytes, want, on_bytes=on_bytes)
+                _store_download_stream(u, tmp, 15, 65536, max_bytes, want, on_bytes=on_bytes, control=control)
                 check_sha(tmp)
                 with lock:
                     if cancel.is_set():
@@ -10110,65 +10287,76 @@ def win7_store_install(entry, progress=None):
         for i, u in enumerate(urls):
             threading.Thread(target=race_worker, args=(i, u), daemon=True).start()
         pending = len(urls)
+        deadline = time.time() + 30
         while pending > 0:
             try:
-                ok, u, err = q.get(timeout=25)
+                ok, u, err = q.get(timeout=0.3)
             except Exception:
-                last = "下载超时"
-                break
+                if control and control.get("cancel") is not None and control.get("cancel").is_set():
+                    last = "已取消下载"
+                    break
+                if control and control.get("pause") is not None and control.get("pause").is_set():
+                    deadline = time.time() + 30
+                    continue
+                if time.time() > deadline:
+                    last = "下载超时"
+                    break
+                continue
             pending -= 1
             if ok:
                 got_pkg = True
                 break
             last = err or last
         cancel.set()
+        if control and control.get("cancel") is not None and control.get("cancel").is_set():
+            last = "已取消下载"
     else:
-        urls = win7_store_probe_urls(urls, 4.0)
-        for u in urls:
-            try:
-                if progress:
-                    progress(2, "连接下载源 %s ..." % (urllib.parse.urlparse(u).netloc or u[:30]))
-                lastp = [-1]
+        try:
+            if progress:
+                progress(2, "连接下载源并检测断点 ...")
+            lastp = [-1]
 
-                def on_bytes(got, total, pct=None):
-                    if pct is None:
-                        pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
-                    if pct != lastp[0]:
-                        lastp[0] = pct
-                        if progress:
-                            progress(pct, "正在下载 %s  %s / %s" % (
-                                os.path.basename(rel), _fmt_size(got), _fmt_size(want or total or got)))
-
-                try:
-                    got = _store_download_range(u, pkg, max_bytes, want, on_bytes=on_bytes)
-                except _StoreNoRange:
-                    got = _store_download_stream(u, pkg, 60, 1024 * 1024, max_bytes, want, on_bytes=on_bytes, is_model=True)
-                if sha:
+            def on_bytes(got, total, pct=None):
+                if pct is None:
+                    pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
+                if pct != lastp[0]:
+                    lastp[0] = pct
                     if progress:
-                        progress(84, "正在校验 SHA256 ...")
+                        progress(pct, "正在下载 %s  %s / %s" % (
+                            os.path.basename(rel), _fmt_size(got), _fmt_size(want or total or got)))
+
+            _store_download_model_cached(urls, pkg, cdir, max_bytes, want, sha, on_bytes=on_bytes, control=control)
+            if sha:
+                if progress:
+                    progress(84, "正在校验 SHA256 ...")
+                try:
                     check_sha(pkg)
-                got_pkg = True
-                break
-            except Exception as exc:
-                last = str(exc) or exc.__class__.__name__
+                except Exception:
+                    try:
+                        shutil.rmtree(cdir, ignore_errors=True)
+                    except Exception:
+                        pass
+                    raise
+            got_pkg = True
+        except Exception as exc:
+            last = str(exc) or exc.__class__.__name__
+            if "已取消下载" in last:
                 try:
-                    if os.path.exists(pkg):
-                        os.remove(pkg)
+                    shutil.rmtree(cdir, ignore_errors=True)
                 except Exception:
                     pass
-                try:
-                    for fn in os.listdir(td):
-                        if fn.startswith(os.path.basename(pkg) + ".seg"):
-                            os.remove(os.path.join(td, fn))
-                except Exception:
-                    pass
-                continue
+            try:
+                if os.path.exists(pkg):
+                    os.remove(pkg)
+            except Exception:
+                pass
     if not got_pkg:
         shutil.rmtree(td, ignore_errors=True)
         raise RuntimeError(last)
     if progress:
         progress(90, "正在解压并安装 ...")
     stage = os.path.join(base, "_tmp_%s_%d" % (aid, int(time.time() * 1000)))
+    done_ok = False
     try:
         os.makedirs(stage, exist_ok=True)
         if is_model:
@@ -10210,32 +10398,32 @@ def win7_store_install(entry, progress=None):
             with open(os.path.join(mdir, "store_meta.json"), "w", encoding="utf-8") as fh:
                 json.dump(meta, fh, ensure_ascii=False, indent=1)
             target = os.path.join(base, mid)
-            if os.path.isdir(target):
-                shutil.rmtree(target, ignore_errors=True)
-            os.replace(mdir, target)
+            win7_store_commit_dir(mdir, target)
             try:
                 os.rmdir(stage)
             except Exception:
                 pass
             if progress:
                 progress(100, "模型安装完成")
+            done_ok = True
             return dict(meta, _dir=target, model_id=mid, kind="model")
         if not os.path.isfile(os.path.join(stage, "main.py")):
             raise RuntimeError("应用包缺少 main.py")
         with open(os.path.join(stage, "store_meta.json"), "w", encoding="utf-8") as fh:
             json.dump(meta, fh, ensure_ascii=False, indent=1)
         target = os.path.join(base, aid)
-        if os.path.isdir(target):
-            shutil.rmtree(target, ignore_errors=True)
-        os.replace(stage, target)
+        win7_store_commit_dir(stage, target)
         if progress:
             progress(100, "安装完成")
+        done_ok = True
         return dict(meta, _dir=target, kind="app")
     except Exception:
         shutil.rmtree(stage, ignore_errors=True)
         raise
     finally:
         shutil.rmtree(td, ignore_errors=True)
+        if is_model and cdir and done_ok:
+            shutil.rmtree(cdir, ignore_errors=True)
 
 
 def win7_store_launch(app, meta):
@@ -10337,6 +10525,10 @@ def build_appstore(win, opts):
     q_ent.pack(side="left", fill="x", expand=True, padx=(6, 8), ipady=3)
     refresh_btn = XPButton(bar, "刷新云端列表", command=lambda: refresh_store(True), width=104, height=24)
     refresh_btn.pack(side="right")
+    update_all_btn = XPButton(bar, "全部更新", command=lambda: do_update_all(), width=92, height=24)
+    update_all_btn.pack(side="right", padx=(0, 6))
+    check_btn = XPButton(bar, "应用体检", command=lambda: do_check_installed(), width=80, height=24)
+    check_btn.pack(side="right", padx=(0, 6))
     body = tk.Frame(root, bg=bg)
     body.pack(fill="both", expand=True, padx=12, pady=4)
     left = tk.Frame(body, bg=bg, width=150)
@@ -10363,6 +10555,10 @@ def build_appstore(win, opts):
     open_btn.pack(side="left", padx=4)
     uninstall_btn = XPButton(btns, "卸载", command=lambda: do_uninstall(), width=66, height=25)
     uninstall_btn.pack(side="left", padx=4)
+    pause_btn = XPButton(btns, "暂停", command=lambda: do_pause(), width=58, height=25)
+    pause_btn.pack(side="left", padx=4)
+    cancel_btn = XPButton(btns, "取消", command=lambda: do_cancel(), width=58, height=25)
+    cancel_btn.pack(side="left", padx=4)
     aihub_btn = XPButton(btns, "AI 模型启动器", command=lambda: app.open_app("aihub"), width=104, height=25)
     aihub_btn.pack(side="right")
     right = tk.Frame(body, bg="#FFFFFF", width=245, highlightthickness=1, highlightbackground="#B9CADD")
@@ -10382,7 +10578,8 @@ def build_appstore(win, opts):
     tk.Label(right, text="云端仓库：\nhttps://github.com/aohu20/win7-apps\n镜像：jsDelivr / GitHub Raw / ghfast", bg="#F3F7FB",
              fg="#61788E", font=F(8), anchor="w", justify="left", wraplength=215).pack(side="bottom", fill="x", padx=8, pady=8, ipady=4)
     st = {"loading": False, "busy": False, "index": None, "installed": {}, "err": None, "filter": "all",
-          "query": "", "sel": None, "prog": 0, "status": "正在读取本地已安装应用...", "online": False, "job": None}
+          "query": "", "sel": None, "prog": 0, "status": "正在读取本地已安装应用...", "online": False, "job": None,
+          "control": None, "queue": [], "q_total": 0, "q_ok": [], "q_fail": [], "check": None, "active": None}
     visible = []
 
     def set_status(text, color="#3D5A78"):
@@ -10516,12 +10713,27 @@ def build_appstore(win, opts):
         except Exception:
             pass
 
+    def pending_updates():
+        out = []
+        inst = st["installed"]
+        for a in ((st["index"] or {}).get("apps") or []):
+            im = inst.get(a["id"])
+            if im and ver_tuple(a["version"]) > ver_tuple(im.get("version")):
+                out.append(a)
+        return out
+
     def sync_buttons():
         a = selected_entry()
         inst = st["installed"]
         busy = st["busy"]
         loading = st["loading"]
         try:
+            ups = pending_updates()
+            _setbtn(update_all_btn, "全部更新 (%d)" % len(ups) if ups else "全部更新", busy or loading or not ups)
+            _setbtn(check_btn, "体检中" if st.get("check") is None and st.get("checking") else "应用体检", busy or loading or st.get("checking"))
+            ctrl = st.get("control")
+            _setbtn(pause_btn, "继续" if ctrl and ctrl.get("pause") is not None and ctrl["pause"].is_set() else "暂停", not busy or not ctrl)
+            _setbtn(cancel_btn, "取消", not busy or not ctrl)
             is_model = bool(a and a.get("kind") == "model")
             if a and a["id"] in inst:
                 up = ver_tuple(a["version"]) > ver_tuple(inst[a["id"]].get("version"))
@@ -10589,23 +10801,29 @@ def build_appstore(win, opts):
         render_list()
         draw_progress()
 
-    def do_install():
-        a = selected_entry()
+    def do_install(entry=None):
+        a = entry or selected_entry()
         if not a or st["busy"]:
             return
         st["busy"] = True
         st["prog"] = 0
+        st["active"] = a
+        st["control"] = {"pause": threading.Event(), "cancel": threading.Event()}
         set_status("准备下载 %s ..." % a["name"])
         sync_buttons()
         target_id = a["id"]
+        ctrl = st["control"]
 
         def cb(pct, msg):
-            st["prog"] = int(pct)
+            if ctrl["pause"].is_set():
+                pct = max(int(pct), int(st.get("prog") or 0))
+            else:
+                st["prog"] = int(pct)
             st["status"] = msg
 
         def work():
             try:
-                meta = win7_store_install(a, cb)
+                meta = win7_store_install(a, cb, ctrl)
                 st["_install"] = (target_id, meta, None)
             except Exception as exc:
                 st["_install"] = (target_id, None, str(exc) or exc.__class__.__name__)
@@ -10613,6 +10831,98 @@ def build_appstore(win, opts):
 
         threading.Thread(target=work, daemon=True).start()
         poll_install(0)
+
+    def do_pause():
+        ctrl = st.get("control")
+        if not st["busy"] or not ctrl:
+            return
+        p = ctrl["pause"]
+        if p.is_set():
+            p.clear()
+            set_status("继续下载 %s ..." % (st.get("active") or {}).get("name", ""))
+        else:
+            p.set()
+            set_status("已暂停下载，点击“继续”恢复；进度已保留。")
+        sync_buttons()
+
+    def do_cancel():
+        ctrl = st.get("control")
+        if not st["busy"] or not ctrl:
+            return
+        ctrl["cancel"].set()
+        ctrl["pause"].clear()
+        set_status("正在取消下载并清理临时文件...")
+        sync_buttons()
+
+    def do_update_all():
+        if st["busy"] or st["loading"]:
+            return
+        ups = pending_updates()
+        if not ups:
+            set_status("所有已安装应用和模型都是最新版本。", "#2E6B3E")
+            return
+        st["queue"] = list(ups[1:])
+        st["q_total"] = len(ups)
+        st["q_ok"] = []
+        st["q_fail"] = []
+        set_status("批量更新 %d 项：准备 %s ..." % (len(ups), ups[0]["name"]))
+        do_install(ups[0])
+
+    def do_check_installed():
+        if st["busy"] or st.get("checking"):
+            return
+        inst = win7_store_installed()
+        if not inst:
+            msgbox(app, "应用体检", "当前没有已安装的应用或模型。", "info")
+            return
+        st["checking"] = True
+        st["check"] = None
+        sync_buttons()
+
+        def work():
+            ok = []
+            bad = []
+            for aid, m in sorted(inst.items()):
+                nm = str(m.get("name") or aid)
+                try:
+                    d = str(m.get("_dir") or "")
+                    if m.get("kind") == "model":
+                        if not os.path.isdir(d) or not [f for f in os.listdir(d) if os.path.isfile(os.path.join(d, f))]:
+                            raise RuntimeError("模型目录缺失或为空")
+                    else:
+                        mp = os.path.join(d, "main.py")
+                        if not os.path.isfile(mp):
+                            raise RuntimeError("缺少 main.py")
+                        src = open(mp, "r", encoding="utf-8").read()
+                        compile(src, mp, "exec")
+                        if "def build" not in src:
+                            raise RuntimeError("缺少 build 入口")
+                    ok.append(nm)
+                except Exception as exc:
+                    bad.append("%s：%s" % (nm, str(exc)[:80]))
+            st["check"] = {"ok": ok, "bad": bad}
+
+        threading.Thread(target=work, daemon=True).start()
+
+        def poll_check():
+            if not getattr(win, "alive", False):
+                return
+            if st.get("check") is None:
+                win.after(150, poll_check)
+                return
+            st["checking"] = False
+            r = st["check"] or {}
+            ok = r.get("ok") or []
+            bad = r.get("bad") or []
+            sync_buttons()
+            if bad:
+                set_status("应用体检：%d 项正常，%d 项异常" % (len(ok), len(bad)), "#B03030")
+                msgbox(app, "应用体检", "正常 %d 项，异常 %d 项：\n\n%s" % (len(ok), len(bad), "\n".join(bad)[:900]), "error")
+            else:
+                set_status("应用体检：已安装 %d 项全部正常。" % len(ok), "#2E6B3E")
+                msgbox(app, "应用体检", "已检查 %d 项，全部正常。\n应用源码可编译且入口完整，模型目录完整。" % len(ok), "info")
+
+        poll_check()
 
     def poll_install(n):
         if not getattr(win, "alive", False):
@@ -10657,15 +10967,52 @@ def build_appstore(win, opts):
                 except Exception:
                     pass
         else:
-            set_status("安装失败：%s" % str(err)[:100], "#B03030")
-            try:
-                msgbox(app, "应用商店", "安装失败：\n%s\n\n请检查网络后点击“刷新云端列表”重试。" % str(err)[:300], "error")
-            except Exception:
-                pass
+            es = str(err or "未知错误")
+            if st.get("q_total"):
+                st["q_fail"].append("%s：%s" % ((st.get("active") or {}).get("name", aid), es[:80]))
+            if "已取消下载" in es:
+                set_status("已取消下载，临时文件已清理。", "#9A5B00")
+            else:
+                set_status("安装失败：%s" % es[:100], "#B03030")
+                if not st.get("q_total"):
+                    try:
+                        msgbox(app, "应用商店", "安装失败：\n%s\n\n请检查网络后点击“刷新云端列表”重试。" % es[:300], "error")
+                    except Exception:
+                        pass
+        if meta and st.get("q_total"):
+            st["q_ok"].append((st.get("active") or {}).get("name", aid))
+        st["control"] = None
         render_cats()
         render_list(True)
         sync_buttons()
         draw_progress()
+        if st.get("queue"):
+            nxt = st["queue"].pop(0)
+            st["prog"] = 0
+            set_status("批量更新：准备 %s ..." % nxt["name"])
+            do_install(nxt)
+            return
+        if st.get("q_total"):
+            total = st["q_total"]
+            okn = len(st["q_ok"])
+            badn = len(st["q_fail"])
+            fails = list(st["q_fail"])
+            st["q_total"] = 0
+            st["q_ok"] = []
+            st["q_fail"] = []
+            if badn:
+                set_status("批量更新完成：成功 %d 项，失败 %d 项" % (okn, badn), "#B03030")
+                try:
+                    msgbox(app, "批量更新", "成功 %d 项，失败 %d 项 / 共 %d 项\n\n%s" % (okn, badn, total, "\n".join(fails)[:700]), "error")
+                except Exception:
+                    pass
+            else:
+                set_status("批量更新完成：%d 项全部更新成功。" % okn, "#2E6B3E")
+                try:
+                    msgbox(app, "批量更新", "%d 项全部更新成功。" % okn, "info")
+                except Exception:
+                    pass
+            sync_buttons()
 
     def do_open():
         a = selected_entry()
@@ -10741,8 +11088,17 @@ def build_appstore(win, opts):
     cat_count = len((st["index"] or {}).get("apps") or [])
     win.extra = {"state": st, "refresh": refresh_store, "install": do_install, "open": do_open,
                  "uninstall": do_uninstall, "render": render_list, "visible": lambda: visible,
-                 "filtered": filtered, "install_dir": win7_store_dir, "poll_install": poll_install}
-    refresh_store(False)
+                 "filtered": filtered, "install_dir": win7_store_dir, "poll_install": poll_install,
+                 "pause": do_pause, "cancel": do_cancel, "update_all": do_update_all, "check": do_check_installed,
+                 "pending_updates": pending_updates}
+    if getattr(app, "safe_mode", False):
+        st["installed"] = win7_store_installed()
+        set_status("安全模式：显示本地缓存列表，不自动连接云端。", "#9A5B00")
+        render_cats()
+        render_list()
+        sync_buttons()
+    else:
+        refresh_store(False)
 
 
 def win7_ai_model_list():
@@ -11283,7 +11639,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.17 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.18 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -11437,6 +11793,66 @@ def winxp_save_config(d):
 
 
 WINXP_STORE_FOLDER = "Win7存储点位"
+
+
+def win7_diag_dir():
+    d = os.path.join(winxp_data_dir(), "诊断")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
+def win7_log(msg):
+    try:
+        with open(os.path.join(win7_diag_dir(), "win7.log"), "a", encoding="utf-8") as fh:
+            fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), str(msg)[:2000]))
+    except Exception:
+        pass
+
+
+def win7_log_exc(where, exc_type, exc, tb):
+    try:
+        import traceback
+        txt = "".join(traceback.format_exception(exc_type, exc, tb))
+        with open(os.path.join(win7_diag_dir(), "win7.log"), "a", encoding="utf-8") as fh:
+            fh.write("%s [%s]\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), where, txt[:12000]))
+    except Exception:
+        pass
+
+
+def win7_hang_flag():
+    return os.path.join(win7_diag_dir(), "hang.flag")
+
+
+def win7_dump_hang(reason):
+    try:
+        import faulthandler
+        fn = os.path.join(win7_diag_dir(), "卡死日志_%s.txt" % time.strftime("%Y%m%d_%H%M%S"))
+        with open(fn, "a", encoding="utf-8") as fh:
+            fh.write("Win7 %s 检测到界面无响应：%s\n" % (VERSION, reason))
+            fh.flush()
+            try:
+                faulthandler.dump_traceback(file=fh, all_threads=True)
+            except Exception:
+                fh.write("（无法导出线程堆栈）\n")
+        try:
+            with open(win7_hang_flag(), "w", encoding="utf-8") as fh:
+                fh.write("%s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), reason))
+        except Exception:
+            pass
+        return fn
+    except Exception:
+        return ""
+
+
+def win7_clear_hang_flag():
+    try:
+        if os.path.isfile(win7_hang_flag()):
+            os.remove(win7_hang_flag())
+    except Exception:
+        pass
 
 
 def winxp_pick_data_dir(root):
@@ -11841,10 +12257,13 @@ def win7_update_urls(meta):
         if isinstance(u, str) and u.startswith("http") and u not in urls:
             urls.append(u)
 
+    asset = str(meta.get("asset") or "").strip().lstrip("/")
+    ver = str(meta.get("version") or "").strip()
+    if asset and "/" in asset and ver and re.match(r"^[0-9A-Za-z._-]+$", ver):
+        add("https://cdn.jsdelivr.net/gh/%s@v%s/%s" % (WINXP_REPO, ver, urllib.parse.quote(asset)))
     for u in (meta.get("urls") or []):
         add(u)
-    urls.sort(key=lambda x: (0 if "jsdelivr" in x else (1 if "raw.githubusercontent" in x else 2)))
-    asset = str(meta.get("asset") or "").strip().lstrip("/")
+    urls.sort(key=lambda x: (0 if "jsdelivr" in x and "@v" in x else (1 if "jsdelivr" in x else (2 if "raw.githubusercontent" in x else 3))))
     if asset:
         if "/" in asset:
             enc = urllib.parse.quote(asset)
@@ -12109,6 +12528,11 @@ class XPApp:
         root.title("Windows 7")
         root.protocol("WM_DELETE_WINDOW", self.quit_app)
         self.running = True
+        self.safe_mode = bool(opts.get("safe"))
+        self._prev_hang = bool(not opts.get("shot") and os.path.isfile(win7_hang_flag()))
+        self._diag_ready = bool(not opts.get("shot"))
+        self._last_beat = time.time()
+        self._hang_logged = 0.0
         self.menus = []
         self._popup = None
         self._shutdown_c = None
@@ -12155,12 +12579,123 @@ class XPApp:
         self._save_sig = self._save_tuple()
         if self.persist_enabled:
             self._autosave_id = root.after(15000, self._autosave)
+        self._diag_start()
+        if not self.safe_mode and not self._prev_hang:
+            self._schedule_auto_services()
+        elif self._prev_hang and not opts.get("shot"):
+            root.after(350, self._check_prev_hang)
+
+    def _schedule_auto_services(self):
+        if self.safe_mode:
+            return
         if self.persist_enabled and sys.platform.startswith("win") and not self.wheels_prompted and qtweb_wheels_present():
-            root.after(900, self._start_ie_probe)
-        if self.persist_enabled and not opts.get("no_upd"):
-            root.after(3000, lambda: self.check_update(silent=True))
-        if not opts.get("no_upd") and not opts.get("shot"):
-            root.after(1200, self.check_broadcast)
+            self.root.after(900, self._start_ie_probe)
+        if self.persist_enabled and not self.opts.get("no_upd"):
+            self.root.after(3000, lambda: self.check_update(silent=True))
+        if not self.opts.get("no_upd") and not self.opts.get("shot"):
+            self.root.after(1200, self.check_broadcast)
+
+    def _diag_start(self):
+        if not self._diag_ready:
+            return
+        try:
+            self._start_ts = time.time()
+            win7_log("启动 %s，数据目录 %s" % (VERSION, winxp_data_dir()))
+        except Exception:
+            pass
+        try:
+            def ex_hook(t, v, tb):
+                win7_log_exc("main", t, v, tb)
+                try:
+                    sys.__excepthook__(t, v, tb)
+                except Exception:
+                    pass
+            sys.excepthook = ex_hook
+            try:
+                def th_hook(args):
+                    win7_log_exc("thread:" + str(getattr(args.thread, "name", "?")), args.exc_type, args.exc_value, args.exc_traceback)
+                threading.excepthook = th_hook
+            except Exception:
+                pass
+            self.root.report_callback_exception = self._report_cb_exception
+        except Exception:
+            pass
+        try:
+            self._beat_tick()
+            threading.Thread(target=self._watchdog_loop, daemon=True).start()
+        except Exception:
+            pass
+
+    def _report_cb_exception(self, exc_type, exc, tb):
+        win7_log_exc("tk-callback", exc_type, exc, tb)
+        try:
+            if not self.opts.get("shot"):
+                self.notify("程序异常已记录", "%s：%s（详见 诊断/win7.log）" % (exc_type.__name__, str(exc)[:80]))
+        except Exception:
+            pass
+
+    def _beat_tick(self):
+        if not self.running:
+            return
+        self._last_beat = time.time()
+        try:
+            self.root.after(400, self._beat_tick)
+        except Exception:
+            pass
+
+    def _watchdog_loop(self):
+        def envf(name, default):
+            try:
+                return max(0.3, float(os.environ.get(name) or default))
+            except Exception:
+                return float(default)
+        warn = envf("WIN7_HANG_WARN_SEC", 12.0)
+        kill = max(warn + 1.0, envf("WIN7_HANG_KILL_SEC", 30.0))
+        while self.running:
+            time.sleep(min(1.0, max(0.05, warn / 4.0)))
+            if not self.running:
+                break
+            gap = time.time() - self._last_beat
+            if gap >= warn:
+                if time.time() - self._hang_logged > 45.0:
+                    self._hang_logged = time.time()
+                    win7_dump_hang("主线程 %.1f 秒无响应" % gap)
+                if gap >= kill:
+                    win7_log("主线程 %.1f 秒无响应，自动结束进程以触发安全恢复" % gap)
+                    win7_dump_hang("主线程 %.1f 秒无响应，自动结束" % gap)
+                    try:
+                        self.root.destroy()
+                    except Exception:
+                        pass
+                    os._exit(99)
+            elif gap < 2.0 and self._hang_logged and os.path.isfile(win7_hang_flag()):
+                try:
+                    os.remove(win7_hang_flag())
+                except Exception:
+                    pass
+                win7_log("界面已恢复响应")
+
+    def _check_prev_hang(self):
+        if not getattr(self, "running", False):
+            return
+        if not os.path.isfile(win7_hang_flag()):
+            return
+        try:
+            info = open(win7_hang_flag(), "r", encoding="utf-8").read().strip().replace("\n", " / ")
+        except Exception:
+            info = "上次运行无响应"
+        win7_clear_hang_flag()
+
+        def done(safe):
+            self.safe_mode = bool(safe)
+            win7_log("上次卡死恢复选择：%s" % ("安全模式" if safe else "正常模式"))
+            if safe:
+                self.notify("安全模式", "已跳过自动更新、系统广播、IE 内核探测和商店自动刷新。")
+            else:
+                self._schedule_auto_services()
+
+        self.msgbox("Windows 7 诊断", "上次运行检测到界面无响应并已自动恢复。\n\n记录：%s\n\n安全模式会跳过自动更新、系统广播、IE 内核探测和商店自动刷新；诊断日志位于数据目录的“诊断”文件夹。" % info[:160], "question",
+                    buttons=[("安全模式", True, True), ("正常启动", False, False)], on_result=done)
 
     # ---- save data
     def _save_tuple(self):
@@ -13348,7 +13883,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.17", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.18", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:
@@ -14039,6 +14574,11 @@ class XPApp:
 
     def quit_app(self):
         try:
+            if getattr(self, "_diag_ready", False):
+                win7_log("正常退出，运行 %.1f 秒" % (time.time() - getattr(self, "_start_ts", time.time())))
+        except Exception:
+            pass
+        try:
             self.persist(force=True)
             if self._autosave_id:
                 self.root.after_cancel(self._autosave_id)
@@ -14337,6 +14877,7 @@ def main():
     ap.add_argument("--embed-state", default="", help="(internal) state file written by the embedded view")
     ap.add_argument("--upd", action="store_true", help="check for cloud updates right after startup")
     ap.add_argument("--no-upd", action="store_true", help="skip the automatic cloud update check at startup")
+    ap.add_argument("--safe", action="store_true", help="safe mode: skip auto update, broadcast, IE probe and store auto refresh")
     args = ap.parse_args()
     if args.wxie:
         sys.exit(run_wxie(args.wxie, args.embed, args.embed_cmd, args.embed_state))

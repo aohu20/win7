@@ -1,15 +1,15 @@
 {
-  "version": "2.29",
+  "version": "2.30",
   "date": "2026-12-29",
-  "notes": "修复应用商店下载的应用关不掉：before_close 回调返回 None 被误判为取消关闭，现仅明确返回 False 才取消；已安装应用无需重装即可正常关闭。",
-  "size": 241011,
-  "sha256": "bbc5bc7471813a29321fd8ca949424e287d940f3947c3726e84c149534eab8e8",
-  "asset": "updates/Win7-2.28-to-2.29-patch.zip",
+  "notes": "修复应用中心打开无响应（资源统计改后台线程、不阻塞窗口）；命令提示符打开后强制激活置前并隐藏宿主命令行窗口；商店下载应用桌面右键菜单新增“卸载”，不再提示系统项目不可删除。",
+  "size": 237708,
+  "sha256": "f222448b8a69d842b27e7f336c38595a268aada71ad6f76db1018fb962ddb604",
+  "asset": "updates/Win7-2.29-to-2.30-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.29/updates/Win7-2.28-to-2.29-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.28-to-2.29-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.28-to-2.29-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.28-to-2.29-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.30/updates/Win7-2.29-to-2.30-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.29-to-2.30-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.29-to-2.30-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.29-to-2.30-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.29",
+      "date": "2026-12-29",
+      "notes": "修复应用商店下载的应用关不掉：before_close 回调返回 None 被误判为取消关闭，现仅明确返回 False 才取消；已安装应用无需重装即可正常关闭。"
+    },
     {
       "version": "2.28",
       "date": "2026-12-29",

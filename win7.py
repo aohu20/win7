@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.29"
+VERSION = "2.30"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2979,7 +2979,7 @@ class Desktop:
                 if str(meta.get("kind") or "app") == "model":
                     continue
                 icons.append(dict(id="store_" + aid, label=str(meta.get("name") or aid),
-                                  icon=str(meta.get("icon") or "gear"),
+                                  icon=str(meta.get("icon") or "gear"), store_id=aid, store_meta=meta,
                                   cb=lambda m=meta: win7_store_launch(app, m)))
         except Exception:
             pass
@@ -3136,12 +3136,20 @@ class Desktop:
                     dict(sep=True),
                     dict(label="重命名", cmd=lambda: self.rename_icon(ic)),
                 ]
-            items += [
-                dict(sep=True),
-                dict(label="删除", cmd=lambda: self.delete_icon(ic)),
-                dict(sep=True),
-                dict(label="属性", cmd=lambda: self.props_icon(ic)),
-            ]
+            if ic.get("store_id"):
+                items += [
+                    dict(sep=True),
+                    dict(label="卸载", cmd=lambda: self.uninstall_icon(ic)),
+                    dict(sep=True),
+                    dict(label="属性", cmd=lambda: self.props_icon(ic)),
+                ]
+            else:
+                items += [
+                    dict(sep=True),
+                    dict(label="删除", cmd=lambda: self.delete_icon(ic)),
+                    dict(sep=True),
+                    dict(label="属性", cmd=lambda: self.props_icon(ic)),
+                ]
         else:
             self.selected = None
             self.redraw_icons()
@@ -3162,6 +3170,30 @@ class Desktop:
                 dict(label="属性", icon="display", cmd=lambda: self.app.open_app("display")),
             ]
         self.app.show_menu(items, rx, ry)
+
+    def uninstall_icon(self, ic):
+        aid = ic.get("store_id")
+        if not aid:
+            return
+        label = ic.get("label") or aid
+        meta = ic.get("store_meta") or {}
+        kind = str(meta.get("kind") or "app")
+        txt = "确定卸载模型“%s”吗？\n模型目录会被删除，之后需要重新从独立云端下载。" % label if kind == "model" else "确定卸载“%s”吗？\n应用目录会被删除，应用内保存的数据也会一并删除。" % label
+        def done(ok):
+            if not ok:
+                return
+            try:
+                win7_store_remove(self.app, aid)
+            except Exception:
+                pass
+            self.selected = None
+            self.reload_icons()
+            try:
+                self.app.notify("应用商店", ("已卸载模型：" if kind == "model" else "已卸载：") + label)
+            except Exception:
+                pass
+        msgbox(self.app, "卸载模型" if kind == "model" else "卸载应用", txt, "question",
+               buttons=[("卸载", True, True), ("取消", False, False)], on_result=done)
 
     def delete_icon(self, ic):
         p = ic.get("path") or ic.get("file") or ic.get("dir")
@@ -9597,7 +9629,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.29"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.30"},
     ]
     cur = [0]
     overlay = [None]
@@ -12847,31 +12879,83 @@ def build_appcenter(win, opts):
     bf = tk.Frame(right, bg="#FFFFFF")
     bf.pack(side="bottom", fill="x", padx=10, pady=6)
 
-    def stats():
-        apps_dir = os.path.join(root_dir, "apps")
-        libs_dir = os.path.join(root_dir, "wheels_extra")
-        models_dir = os.path.join(root_dir, "models")
-        if not os.path.isdir(apps_dir):
-            libs_dir = os.path.dirname(root_dir)
+    apps_dir = os.path.join(root_dir, "apps")
+    libs_dir = os.path.join(root_dir, "wheels_extra")
+    models_dir = os.path.join(root_dir, "models")
+    if not os.path.isdir(apps_dir):
+        libs_dir = os.path.dirname(root_dir)
+    empty_stt = {"apps_dir": apps_dir, "libs_dir": libs_dir, "models_dir": models_dir,
+                 "apps": (0, 0), "libs": (0, 0), "models": (0, 0), "total": 0, "models_rows": []}
+    st_cache = {"data": None, "busy": False, "q": queue.Queue()}
+
+    def compute_stats():
         wa = _dir_stat(apps_dir) if os.path.isdir(apps_dir) else (0, 0)
         wl = _dir_stat(libs_dir) if os.path.isdir(libs_dir) else (0, 0)
         wm = _dir_stat(models_dir) if os.path.isdir(models_dir) else (0, 0)
+        rows = []
+        try:
+            for nm in sorted(os.listdir(models_dir)):
+                p = os.path.join(models_dir, nm)
+                if os.path.isdir(p) and not os.path.islink(p):
+                    c, sz = _dir_stat(p)
+                    rows.append((nm, c, sz))
+        except Exception:
+            pass
         total = wa[1] + wl[1] + wm[1]
         return {"apps_dir": apps_dir, "libs_dir": libs_dir, "models_dir": models_dir,
-                "apps": wa, "libs": wl, "models": wm, "total": total}
+                "apps": wa, "libs": wl, "models": wm, "total": total, "models_rows": rows}
+
+    def stats():
+        return st_cache["data"] or empty_stt
 
     mode = [0]
     cur_items = []
     def render_center():
-        stt = stats()
-        total_gb = stt["total"] / (1024 ** 3)
-        stat_lbl.configure(text="资源总计 %.2f GB / 目标 ≥ 9 GB%s" % (total_gb, " ✓" if stt["total"] >= 9 * 1024 ** 3 else ""))
+        stt = st_cache["data"]
         prog.delete("all")
         w = max(300, prog.winfo_width())
+        if stt is None:
+            stat_lbl.configure(text="资源统计中…（后台进行，不影响窗口操作）" if st_cache["busy"] else "等待统计…")
+            prog.create_rectangle(0, 4, w - 2, 22, fill="#E6ECF3", outline="#AEBBCB")
+            prog.create_text(w // 2, 13, text="正在后台统计资源，不会阻塞应用中心", fill="#163A70", font=F(8, True))
+            return
+        total_gb = stt["total"] / (1024 ** 3)
+        stat_lbl.configure(text="资源总计 %.2f GB / 目标 ≥ 9 GB%s" % (total_gb, " ✓" if stt["total"] >= 9 * 1024 ** 3 else ""))
         prog.create_rectangle(0, 4, w - 2, 22, fill="#E6ECF3", outline="#AEBBCB")
         pct = max(0.0, min(1.0, total_gb / 9.0))
         prog.create_rectangle(1, 5, int((w - 4) * pct) + 1, 21, fill="#3A9B4A" if pct >= 1.0 else "#4F8FE0", outline="")
         prog.create_text(w // 2, 13, text="已打包资源 %.2f GB（系统最低空间要求 9 GB）" % total_gb, fill="#163A70", font=F(8, True))
+
+    def poll_stats():
+        try:
+            d = st_cache["q"].get_nowait()
+        except queue.Empty:
+            if st_cache["busy"] and win.alive:
+                win.after(120, poll_stats)
+            return
+        st_cache["data"] = d
+        st_cache["busy"] = False
+        if win.alive:
+            render_center()
+            if mode[0] in (4, 5):
+                fill(mode[0])
+
+    def start_stats(force=False):
+        if st_cache["busy"]:
+            return
+        if st_cache["data"] is not None and not force:
+            render_center()
+            return
+        st_cache["busy"] = True
+        render_center()
+        def work():
+            try:
+                d = compute_stats()
+            except Exception:
+                d = dict(empty_stt)
+            st_cache["q"].put(d)
+        threading.Thread(target=work, daemon=True).start()
+        win.after(120, poll_stats)
     def fill(idx):
         mode[0] = idx
         top_txt.configure(text=["内置应用", "应用商店（独立云端）", "桌面软件（真实应用）", "离线开发库（wheels）", "离线 AI 模型", "资源包与 9GB 状态"][idx])
@@ -12932,17 +13016,22 @@ def build_appcenter(win, opts):
                 names = sorted(os.listdir(models_dir))
             except Exception:
                 names = []
+            mrows = {r[0]: (r[1], r[2]) for r in (stt.get("models_rows") or [])}
             for nm in names:
                 p = os.path.join(models_dir, nm)
                 if not os.path.isdir(p):
                     continue
-                cnt, sz = _dir_stat(p)
+                if nm in mrows:
+                    cnt, sz = mrows[nm]
+                    sz_txt = "%10s  %d 文件" % (_fmt_size(sz), cnt)
+                else:
+                    sz_txt = "   统计中…"
                 cur_items.append(("dir", p, nm))
-                lb.insert("end", "%-24s %10s  %d 文件  %s" % (nm, _fmt_size(sz), cnt, MODEL_LABELS.get(nm, "")))
+                lb.insert("end", "%-24s %s  %s" % (nm, sz_txt, MODEL_LABELS.get(nm, "")))
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.29 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.30 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -13005,9 +13094,9 @@ def build_appcenter(win, opts):
     fill(0)
     XPButton(bf, "打开 / 运行", command=open_selected, width=96, height=24).pack(side="left", padx=2)
     XPButton(bf, "打开所在目录", command=open_folder, width=100, height=24).pack(side="left", padx=2)
-    XPButton(bf, "刷新统计", command=lambda: (fill(mode[0]),), width=84, height=24).pack(side="right", padx=2)
-    win.extra = {"stats": stats, "fill": fill, "open": open_selected}
-    win.after(100, render_center)
+    XPButton(bf, "刷新统计", command=lambda: (start_stats(True),), width=84, height=24).pack(side="right", padx=2)
+    win.extra = {"stats": stats, "fill": fill, "open": open_selected, "refresh": start_stats}
+    win.after(80, start_stats)
 
 def win7_soundlib_dir():
     p = os.path.join(assets_root(), "sounds_extra")
@@ -15496,6 +15585,10 @@ class XPApp:
         win = self.mgr.create(app_id, d["title"], d["w"], d["h"], icon=d["icon"],
                               resizable=d.get("resizable", True))
         d["build"](win, merged)
+        try:
+            self.mgr.activate(win)
+        except Exception:
+            pass
         return win
 
     def center_win(self, win, ydiv=3):
@@ -15680,7 +15773,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.29", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.30", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:
@@ -16656,6 +16749,18 @@ def run_shots(app, outdir):
         pass
 
 
+def win7_hide_host_console():
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.ShowWindow(hwnd, 0)
+    except Exception:
+        pass
+
+
 def main():
     import argparse
     global FORCE_DRAWN
@@ -16683,6 +16788,7 @@ def main():
         sys.exit(run_wxie(args.wxie, args.embed, args.embed_cmd, args.embed_state))
     if args.qtweb:
         sys.exit(run_qtweb(args.qtweb, args.embed, args.embed_cmd, args.embed_state))
+    win7_hide_host_console()
     if args.save:
         os.environ["WINXP_SAVE"] = args.save
     if args.classic:

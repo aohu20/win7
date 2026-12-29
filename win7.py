@@ -9657,7 +9657,7 @@ def win7_store_parse(data):
         if not isinstance(a, dict):
             continue
         aid = str(a.get("id") or "").strip()
-        if not re.match(r"^[a-z0-9][a-z0-9_-]{0,30}$", aid):
+        if not re.match(r"^[a-z0-9][a-z0-9._-]{0,40}$", aid):
             continue
         item = dict(a)
         item["id"] = aid

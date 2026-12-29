@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "notes": "Win7 V2.12 更新：应用商店新增「AI 模型」分类，10 个离线 AI 模型（DistilBERT、DistilGPT-2、BERT 中英文、GPT-2、Whisper Small、FLAN-T5、Qwen2.5 0.5B、Qwen2.5 Coder 0.5B、GPT-2 Medium，共约 7 GB）全部进入应用商店，共 55 款应用 + 10 个模型（65 个条目）。模型从独立云端 aohu20/win7-apps 的 Release models-v1 按需下载，支持进度、大小与 SHA256 校验、安装到 Win7_Sim/模型、卸载；应用仍自动创建桌面快捷方式。",
   "size": 155282,
-  "sha256": "9b1cdb4cc35d74bcf9bfb209189ead5f37175858a6c2209028cc08819050e449",
+  "sha256": "e210c520b746f837ea7a228a4bd66ffb8c4ce842f702745cfcfc6053a8ab4df9",
   "asset": "updates/Win7-2.11-to-2.12-patch.zip",
   "urls": [
     "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.11-to-2.12-patch.zip",

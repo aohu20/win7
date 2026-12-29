@@ -22,7 +22,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.0"
+VERSION = "2.1"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -763,6 +763,29 @@ def draw_win7_logo(c, cx, cy, s, tags=(), glow=False):
     for i, (x, y) in enumerate(((xs[0], ys[0]), (xs[1], ys[0]), (xs[0], ys[1]), (xs[1], ys[1]))):
         c.create_rectangle(x, y, x + pw, y + pw, fill=WIN7_COLORS[i], outline="", tags=tags)
     c.create_rectangle(cx - s / 2.0, cy - s / 2.0, cx + s / 2.0, cy + s / 2.0, outline="#FFFFFF", width=max(1, int(s * 0.045)), tags=tags)
+
+
+def draw_win7_flag(c, cx, cy, s, tags=(), glow=False):
+    u = s / 100.0
+    def pp(seq):
+        out = []
+        for x, y in seq:
+            out += [cx + x * u, cy + y * u]
+        return out
+    if glow:
+        for rx, ry in ((64, 46), (52, 37), (40, 29)):
+            c.create_oval(cx - rx * u, cy - ry * u, cx + rx * u, cy + ry * u,
+                          fill="#19528F", outline="", tags=tags)
+    panes = [
+        ("#F25022", [(-47, -34), (-27, -31), (-5, -27), (-6, -14), (-7, -1), (-27, -2), (-47, -4)]),
+        ("#7FBA00", [(4, -28), (26, -33), (47, -38), (47, -23), (47, -7), (27, -4), (6, -1)]),
+        ("#00A4EF", [(-47, 4), (-27, 4), (-6, 5), (-6, 22), (-6, 38), (-27, 36), (-47, 32)]),
+        ("#FFB900", [(6, 4), (27, 2), (47, -1), (47, 15), (47, 32), (27, 35), (6, 39)]),
+    ]
+    for col, seq in panes:
+        c.create_polygon(pp(seq), fill=col, outline="#FFFFFF", width=max(1, int(1.2 * u)), tags=tags)
+    c.create_line(cx - 48 * u, cy - 2.5 * u, cx + 48 * u, cy - 4.5 * u, fill="#FFFFFF", width=max(1, int(2.4 * u)), tags=tags)
+    c.create_line(cx - 1.5 * u, cy - 29 * u, cx + 1 * u, cy + 37 * u, fill="#FFFFFF", width=max(1, int(2.4 * u)), tags=tags)
 
 
 class XPButton(tk.Canvas):
@@ -1831,7 +1854,7 @@ class StartMenu:
                 dict(label="画图", icon="paint", cmd=lambda: app.open_app("paint")),
                 dict(label="计算器", icon="calc", cmd=lambda: app.open_app("calc")),
                 dict(label="命令提示符", icon="cmd", cmd=lambda: app.open_app("cmd")),
-                dict(label="WINXP-X86 真内核", icon="cmd", cmd=lambda: app.open_app("x86kernel")),
+                dict(label="Win7-X86 真内核", icon="cmd", cmd=lambda: app.open_app("x86kernel")),
             ]),
             dict(label="游戏", icon="folder", sub=[
                 dict(label="扫雷", icon="mine", cmd=lambda: app.open_app("minesweeper")),
@@ -2136,7 +2159,8 @@ class Win7StartMenu:
             dict(label="系统", icon="folder", sub=[
                 dict(label="控制面板", icon="control", cmd=lambda: app.open_app("control")),
                 dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
-                dict(label="应用中心（5GB 资源）", icon="gear", cmd=lambda: app.open_app("appcenter")),
+                dict(label="应用中心（9GB 资源）", icon="gear", cmd=lambda: app.open_app("appcenter")),
+                dict(label="系统备份与还原", icon="folder", cmd=lambda: app.open_app("backupmgr")),
                 dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
                 dict(label="显示属性", icon="display", cmd=lambda: app.open_app("display")),
                 dict(label="Windows 7 信息", icon="win7", cmd=lambda: app.show_win7_assistant_info()),
@@ -2167,6 +2191,7 @@ class Win7StartMenu:
             ("right", "我的音乐", "media", lambda: app.open_app("mymusic")),
             ("right", "计算机", "computer", lambda: app.open_app("mycomputer")),
             ("right", "控制面板", "control", lambda: app.open_app("control")),
+            ("right", "系统备份与还原", "folder", lambda: app.open_app("backupmgr")),
             ("right", "运行...", "run", app.show_run_dialog),
             ("right", "Windows Update", "ie", lambda: app.check_update(False)),
             ("right", "Windows 7 信息", "win7", lambda: app.show_win7_assistant_info()),
@@ -2439,6 +2464,29 @@ def draw_asset_wallpaper(c, W, H, kind):
     return True
 
 
+def draw_dark_wallpaper(c, W, H, kind, tint="#071C36", alpha=0.74, bright=0.82):
+    """Draw a wallpaper blended toward dark tint (for logon/loading screens); returns True on success."""
+    try:
+        from PIL import Image, ImageTk, ImageEnhance
+        p = os.path.join(assets_root(), "wallpaper", "%s.jpg" % kind)
+        if not os.path.isfile(p):
+            return False
+        im = Image.open(p).convert("RGB")
+        sc = max(W / float(im.width), H / float(im.height))
+        nw, nh = max(W, int(round(im.width * sc))), max(H, int(round(im.height * sc)))
+        im = im.resize((nw, nh), Image.LANCZOS)
+        ox, oy = (nw - W) // 2, (nh - H) // 2
+        im = im.crop((ox, oy, ox + W, oy + H))
+        im = ImageEnhance.Brightness(im).enhance(bright)
+        im = Image.blend(im, Image.new("RGB", (W, H), tint), alpha)
+        img = ImageTk.PhotoImage(im, master=c)
+        c._dark_wall_img = img
+        c.create_image(W // 2, H // 2, image=img, tags="wall")
+        return True
+    except Exception:
+        return False
+
+
 def draw_wallpaper(c, W, H, kind="bliss"):
     if draw_asset_wallpaper(c, W, H, kind):
         return
@@ -2575,6 +2623,7 @@ class Desktop:
             dict(id="solitaire", label="纸牌", icon="solitaire", cb=lambda: app.open_app("solitaire")),
             dict(id="sysprops", label="系统属性", icon="sysprops", cb=lambda: app.open_app("sysprops")),
             dict(id="appcenter", label="应用中心", icon="gear", cb=lambda: app.open_app("appcenter")),
+            dict(id="backupmgr", label="备份和还原", icon="folder", cb=lambda: app.open_app("backupmgr")),
             dict(id="control", label="控制面板", icon="control", cb=lambda: app.open_app("control")),
             dict(id="wordpad", label="写字板", icon="notepad", cb=lambda: app.open_app("wordpad")),
             dict(id="spreadsheet", label="表格", icon="docs", cb=lambda: app.open_app("spreadsheet")),
@@ -3152,7 +3201,7 @@ def build_notepad(win, opts):
         ("查看(V)", menus_view),
         ("帮助(H)", [dict(label="关于记事本", cmd=lambda: msgbox(
             app, "关于记事本",
-            "Windows 7 记事本（Python 复刻版）\n\n版本 5.1 (Build 2600)\n单文件 tkinter 实现：支持新建、打开、保存、\n撤销、查找替换之外的常用编辑功能。", "info"))]),
+            "Windows 7 记事本（Python 复刻版）\n\n版本 6.1 (Build 7601)\n单文件 tkinter 实现：支持新建、打开、保存、\n撤销、查找替换之外的常用编辑功能。", "info"))]),
     ])
     status.pack(side="bottom", fill="x")
     body.pack(side="top", fill="both", expand=True)
@@ -4286,8 +4335,8 @@ def build_cmd(win, opts):
             out("")
             return None
         if cmd == "winver":
-            app.msgbox("关于 Windows", "Microsoft (R) Windows\n版本 5.1 (Build 2600.xpsp_sp3_qfe.130704-0421 : Service Pack 3)\n"
-                       "版权所有 (C) 1985-2001 Microsoft Corp.\n\n此产品已授权给：\n  Administrator\n  52273-640-0000356-23914", "info")
+            app.msgbox("关于 Windows", "Microsoft (R) Windows\n版本 6.1 (Build 7601: Service Pack 1)\n"
+                       "版权所有 (C) 2009 Microsoft Corporation。保留所有权利。\n\n此产品已授权给：\n  Administrator\n  00426-OEM-8992662-00173", "info")
             return None
         if cmd == "date":
             out("当前日期: %s" % time.strftime("%Y-%m-%d %A"))
@@ -4364,7 +4413,7 @@ def build_cmd(win, opts):
             out("")
             out("主机名:           DANJIE-PC")
             out("OS 名称:          Microsoft Windows 7 Ultimate")
-            out("OS 版本:          5.1.2600 Service Pack 3 Build 2600")
+            out("OS 版本:          6.1.7601 Service Pack 1 Build 7601")
             out("OS 制造商:        Microsoft Corporation")
             out("系统制造商:       丹劫电脑")
             out("系统型号:         Python Virtual Machine")
@@ -4372,8 +4421,8 @@ def build_cmd(win, opts):
             out("处理器:           1 个处理器已安装。")
             out("                  [01]: x86 Family 15 Model 2 Stepping 9 GenuineIntel ~2400 Mhz")
             out("BIOS 版本:        tkinter BIOS 1.0")
-            out("物理内存总量:     512 MB")
-            out("可用的物理内存:   %d MB" % random.randint(280, 380))
+            out("物理内存总量:     4096 MB")
+            out("可用的物理内存:   %d MB" % random.randint(1800, 2600))
             out("")
             return None
         if cmd == "title":
@@ -4525,7 +4574,7 @@ def build_explorer(win, opts):
                 dict(type="item", label="本地磁盘 (C:)", icon="hd",
                      detail="本地磁盘\n文件系统: NTFS\n可用空间: 38.2 GB\n总大小: 40.0 GB", open_view=dict(kind="drive", path=["C:"])),
                 dict(type="item", label="本地磁盘 (D:)", icon="hd",
-                     detail="本地磁盘\n文件系统: FAT32\n可用空间: 19.5 GB\n总大小: 20.0 GB", open_view=dict(kind="drive", path=["D:"])),
+                     detail="本地磁盘\n文件系统: FAT32\n可用空间: 19.9 GB\n总大小: 20.0 GB", open_view=dict(kind="drive", path=["D:"])),
                 dict(type="header", label="有可移动存储的设备"),
                 dict(type="item", label="3.5 软盘 (A:)", icon="floppy", detail="3.5 英寸软盘",
                      action=lambda: app.msgbox("3.5 软盘 (A:)", "请将磁盘插入驱动器 A:。", "error")),
@@ -4825,7 +4874,7 @@ def build_explorer(win, opts):
         if k == "mycomputer":
             panel.set_sections([
                 ("系统任务", "sys", [("查看系统信息", lambda: app.open_app("sysprops")),
-                                    ("添加或删除程序", lambda: app.msgbox("添加或删除程序", "当前安装的程序：\n· Windows 7 Professional\n· Internet Explorer 8\n· Windows Media Player 11\n· 扫雷 / 纸牌 / 画图", "info")),
+                                    ("添加或删除程序", lambda: app.msgbox("添加或删除程序", "当前安装的程序：\n· Windows 7 Ultimate\n· Internet Explorer 8\n· Windows Media Player 12\n· 扫雷 / 纸牌 / 2048 / 俄罗斯方块\n· 写字板 / 表格 / 演示 / 应用中心 / 系统备份与还原", "info")),
                                     ("更改一个设置", lambda: app.open_app("display"))]),
                 ("其它位置", "sys", [("我的文档", lambda: navigate(dict(kind="mydocs"))),
                                     ("我的图片", lambda: navigate(dict(kind="mypics"))),
@@ -4883,7 +4932,7 @@ def build_explorer(win, opts):
 
 # ---------------------------------------------------------------- internet explorer
 IE_SEARCH_URL = "https://cn.bing.com/search?q="
-IE_UA = ("Mozilla/5.0 (Windows NT 5.1) AppleWebKit/537.36 (KHTML, like Gecko) "
+IE_UA = ("Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) "
          "Chrome/120.0.0.0 Safari/537.36")
 _IE_SKIP = {"script", "style", "noscript", "svg", "template", "iframe", "object", "canvas", "select",
             "option", "textarea", "button", "audio", "video", "map", "math"}
@@ -6796,7 +6845,7 @@ def build_wmp(win, opts):
 
     top = tk.Frame(win.content, bg="#2A2A2A", height=26)
     tk.Label(top, text="现在播放", bg="#2A2A2A", fg="#CCCCCC", font=F(8)).pack(side="left", padx=10)
-    tk.Label(top, text="Windows Media Player", bg="#2A2A2A", fg="#888888", font=F(8)).pack(side="right", padx=10)
+    tk.Label(top, text="Windows Media Player 12", bg="#2A2A2A", fg="#888888", font=F(8)).pack(side="right", padx=10)
     viz = tk.Canvas(win.content, width=W, height=158, bg="#000000", highlightthickness=0, bd=0)
     ctrl = tk.Canvas(win.content, width=W, height=58, bg="#2A2A2A", highlightthickness=0, bd=0)
     pl_frame = tk.Frame(win.content, bg="#111111")
@@ -6832,7 +6881,7 @@ def build_wmp(win, opts):
             c.create_rectangle(x0, 150 - h, x1, 150, fill=lerp("#1D55C8", "#FF9A2E", min(1.0, v * 1.25)),
                                outline="", tags="v")
         c.create_text(14, 16, text=cur_name(), anchor="w", fill="#FFFFFF", font=(UI_FONT, 12, "bold"), tags="v")
-        c.create_text(14, 36, text=("正在播放" if st["playing"] else "已暂停") + "  ·  Windows Media Player", anchor="w",
+        c.create_text(14, 36, text=("正在播放" if st["playing"] else "已暂停") + "  ·  Windows Media Player 12", anchor="w",
                       fill="#9FB6D8", font=F(8), tags="v")
 
     def draw_ctrl():
@@ -6966,11 +7015,11 @@ def build_sysprops(win, opts):
     c1.create_text(84, 58, text="Ultimate" if is7 else "Professional", anchor="w", fill="#444444", font=("DejaVu Sans", 10, "italic"))
     c1.create_line(24, 84, 370, 84, fill="#C8C8C8")
     if is7:
-        used = max(int(app.save.get("win7_size_mb") or 5120), 5120)
+        used = max(int(app.save.get("win7_size_mb") or 9216), 9216)
         lines = [("系统:", True), ("    Microsoft Windows 7", False), ("    Ultimate 版本 (Build 7601: Service Pack 1)", False),
                  ("注册到:", True), ("    Administrator", False), ("    00330-80000-00000-AA123", False),
                  ("计算机:", True), ("    Intel(R) Core(TM) i3 CPU 2.93GHz", False),
-                 ("    4096 MB 的内存", False), ("    硬盘空间: 最低 5 GB（已用 %d MB）" % used, False)]
+                 ("    8192 MB 的内存", False), ("    硬盘空间: 最低 9 GB（已用 %d MB）" % used, False)]
         lines.append(("版本: 独立版（Windows 7 云端版）", False))
     else:
         lines = [("系统:", True), ("    Microsoft Windows 7", False), ("    Professional 版本 2002", False),
@@ -7012,7 +7061,8 @@ def build_sysprops(win, opts):
 
 # ---------------------------------------------------------------- display properties
 WALLPAPERS = [("Windows 7", "win7"), ("雪湖日出", "win7_lake"),
-              ("山涧瀑布", "win7_fall"), ("繁花", "win7_flower"), ("晨曦", "dawn")]
+              ("山涧瀑布", "win7_fall"), ("繁花", "win7_flower"), ("晨曦", "dawn")] + [
+    ("Win7 高清壁纸 %02d" % i, "win7hd%02d" % i) for i in range(1, 32)]
 
 
 def wallpaper_list():
@@ -7534,7 +7584,7 @@ def file_dialog(app, title, init_dir=None, init_file="", on_ok=None, mode="open"
     return win
 
 # ---------------------------------------------------------------- application registry
-# ---------------------------------------------------------------- WINXP-X86 real-mode kernel (pure-Python host + Unicorn x86 CPU)
+# ---------------------------------------------------------------- Win7-X86 real-mode kernel (pure-Python host + Unicorn x86 CPU)
 X86_BOOT_HEX = (
     "66e98f0000009057494e585058383600020401000200020080f84000120002000000000000000000800029584e495757"
     "494e585020583836202046415431362020200000000000004b45524e454c202042494e426f6f74696e672057494e5850"
@@ -7583,7 +7633,7 @@ X86_HELLO_HEX = (
     "0d0a2450726f6772616d2066696e69736865642c2072657475726e696e6720746f206b65726e656c202852455446292e"
     "2e2e0d0a24"
 )
-X86_README = ("WINXP-X86 disk image (FAT16, 16 MB)\r\n"
+X86_README = ("Win7-X86 disk image (FAT16, 16 MB)\r\n"
               "Commands: HELP, DIR, TYPE file, RUN file.COM, WRITE [file], CLS, VER, EXIT\r\n"
               "Kernel and programs are real x86 machine code, executed on Unicorn CPU.\r\n")
 
@@ -7903,7 +7953,7 @@ class X86VM(object):
                     self.puts("\r\n")
         elif ah == 4:
             nm = self._cstr(ds, dx) or "NOTE.TXT"
-            txt = ("WINXP-X86 kernel note file\r\nwritten at %s\r\n" % time.strftime("%Y-%m-%d %H:%M:%S") +
+            txt = ("Win7-X86 kernel note file\r\nwritten at %s\r\n" % time.strftime("%Y-%m-%d %H:%M:%S") +
                    "This content lives in real sectors of the FAT16 disk image (winxp_x86.img),\r\n" +
                    "written by the kernel through INT 13h BIOS disk writes.\r\n")
             data = txt.encode("utf-8")
@@ -7978,12 +8028,12 @@ def build_x86kernel(win, opts):
                     if app._x86_pip_done:
                         ok = x86_has_unicorn()
                         emsg = (app._x86_install_res[1] if isinstance(getattr(app, "_x86_install_res", None), tuple) else "") or ""
-                        app.msgbox("WINXP-X86", ("unicorn 安装成功，请重新从开始菜单打开 WINXP-X86 真内核。" if ok else
+                        app.msgbox("Win7-X86", ("unicorn 安装成功，请重新从开始菜单打开 Win7-X86 真内核。" if ok else
                                     "unicorn 安装失败。\n" + emsg[:200] + "\n可手动执行：python -m pip install --no-index --find-links wheels unicorn"), "info" if ok else "error")
                     else:
                         win.after(500, poll)
                 win.after(500, poll)
-        app.msgbox("WINXP-X86", "运行真内核需要额外库 unicorn（约 16 MB）。\n安装包已自带 wheels/unicorn 离线轮子，优先离线安装，缺失时再联网。\n现在自动安装吗？", "question",
+        app.msgbox("Win7-X86", "运行真内核需要额外库 unicorn（约 16 MB）。\n安装包已自带 wheels/unicorn 离线轮子，优先离线安装，缺失时再联网。\n现在自动安装吗？", "question",
                    buttons=[("安装", True, True), ("取消", False, False)], on_result=after)
         return
     img = os.path.join(winxp_data_dir(), "winxp_x86.img")
@@ -7991,7 +8041,7 @@ def build_x86kernel(win, opts):
     try:
         vm = X86VM(img, boot)
     except Exception as exc:
-        app.msgbox("WINXP-X86", "无法创建虚拟机：\n" + str(exc)[:200], "error")
+        app.msgbox("Win7-X86", "无法创建虚拟机：\n" + str(exc)[:200], "error")
         return
     try:
         if vm.fat.find("KERNEL.BIN") is None:
@@ -8409,7 +8459,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.0"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.1"},
     ]
     cur = [0]
     overlay = [None]
@@ -8621,7 +8671,7 @@ def build_taskmgr(win, opts):
         samples.append(base)
         cpu_lbl.configure(text="CPU 使用率: %d%%" % int(base))
         mem_pct = max(12, min(92, int(22 + n * 6)))
-        mem_lbl.configure(text="内存: %d%%（%d MB / 4096 MB）" % (mem_pct, int(4096 * mem_pct / 100.0)))
+        mem_lbl.configure(text="内存: %d%%（%d MB / 8192 MB）" % (mem_pct, int(4096 * mem_pct / 100.0)))
         graph.delete("all")
         w = max(300, graph.winfo_width())
         h = 108
@@ -9313,6 +9363,133 @@ def build_tetris(win, opts):
     win.extra = {"move": move, "rotate": rotate, "drop": hard_drop, "new": new_game, "state": st, "grid": grid}
 
 
+# ---------------------------------------------------------------- system backup & restore app
+def build_backupmgr(win, opts):
+    app = win.app
+    root = tk.Frame(win.content, bg="#ECE9D8")
+    root.pack(side="top", fill="both", expand=True, padx=10, pady=8)
+    head = tk.Frame(root, bg="#DDE9F7", height=50)
+    head.pack(side="top", fill="x")
+    tk.Label(head, text="系统备份与还原", bg="#DDE9F7", fg="#163A70", font=F(14, True)).pack(side="left", padx=12)
+    tk.Label(head, text="创建系统还原点 · 备份自动保留 10 天，到期自动删除", bg="#DDE9F7", fg="#4F6480", font=F(9)).pack(side="left", padx=(0, 8))
+    info_lbl = tk.Label(root, text="", bg="#ECE9D8", fg="#264B7A", font=F(9), anchor="w", justify="left")
+    info_lbl.pack(side="top", fill="x", pady=(6, 2))
+    bar = tk.Frame(root, bg="#ECE9D8")
+    bar.pack(side="top", fill="x", pady=4)
+    status_lbl = tk.Label(root, text="", bg="#ECE9D8", fg="#555555", font=F(8), anchor="w")
+    status_lbl.pack(side="top", fill="x")
+    lf = tk.Frame(root, bg="#FFFFFF", highlightthickness=1, highlightbackground="#AEBBCB")
+    lf.pack(side="top", fill="both", expand=True, pady=4)
+    lb = tk.Listbox(lf, font=F(9), bg="#FFFFFF", selectbackground="#316AC5", selectforeground="#FFFFFF",
+                    highlightthickness=0, bd=0, activestyle="none")
+    sb = tk.Scrollbar(lf, orient="vertical", command=lb.yview)
+    lb.configure(yscrollcommand=sb.set)
+    lb.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=5)
+    sb.pack(side="right", fill="y")
+    detail = tk.Label(root, text="", bg="#ECE9D8", fg="#333333", font=F(9), anchor="w", justify="left")
+    detail.pack(side="top", fill="x", pady=(0, 4))
+    items = []
+
+    def refresh(select_path=None):
+        backup_purge_expired()
+        items[:] = backup_list()
+        lb.delete(0, "end")
+        total = 0
+        for it in items:
+            total += it["size"]
+            lb.insert("end", "  %s   %-22s %7s   剩余 %d 天   %s" % (
+                it["created"], it["note"][:22], _fmt_size(it["size"]), it["days_left"], it["name"][-24:]))
+        info_lbl.configure(text="备份文件夹：%s\n保留策略：%d 天（到期自动删除）  当前备份：%d 个 / %s" % (
+            backup_dir(), BACKUP_RETENTION_DAYS, len(items), _fmt_size(total)))
+        status_lbl.configure(text="提示：还原前会自动创建一份“还原前自动备份”；备份包含存档 win7_save.json 与 Win7_Sim 文档/桌面/图片/音乐。")
+        if items:
+            idx = 0
+            if select_path:
+                for i, it in enumerate(items):
+                    if it["path"] == select_path:
+                        idx = i
+                        break
+            lb.selection_clear(0, "end")
+            lb.selection_set(idx)
+            lb.see(idx)
+            on_sel()
+        else:
+            detail.configure(text="暂无备份，单击“立即备份”创建第一个系统还原点。")
+
+    def selected():
+        sel = lb.curselection()
+        if not sel or sel[0] >= len(items):
+            return None
+        return items[sel[0]]
+
+    def on_sel(e=None):
+        it = selected()
+        if it is None:
+            return
+        detail.configure(text="选中：%s  |  创建：%s  |  到期自动删除：%s  |  版本 %s  |  %s" % (
+            it["name"], it["created"], it["expires"], it["version"] or "-", it["note"]))
+
+    def do_create(quiet=False, note="手动备份"):
+        res = backup_create(app, note)
+        if not res.get("ok"):
+            if not quiet:
+                app.msgbox("系统备份", "创建备份失败：\n" + str(res.get("error") or "未知错误"), "error")
+            return res
+        refresh(res.get("path"))
+        if not quiet:
+            app.msgbox("系统备份", "已创建系统备份：\n%s\n大小：%s\n包含 %d 个文件\n\n备份将在 10 天后（%s）自动删除。" % (
+                res["name"], _fmt_size(res["size"]), res["files"], res["meta"].get("expires", "")), "info")
+        return res
+
+    def do_delete():
+        it = selected()
+        if it is None:
+            app.msgbox("系统备份", "请先选中要删除的备份。", "info")
+            return
+        def cb(r):
+            if r:
+                try:
+                    os.remove(it["path"])
+                except Exception:
+                    pass
+                refresh()
+        app.msgbox("删除备份", "确定删除所选备份？\n%s" % it["name"], "question",
+                   buttons=[("删除", True, True), ("取消", False, False)], on_result=cb)
+
+    def do_restore_raw(path):
+        ok, msg = backup_restore(app, path)
+        try:
+            if win.alive:
+                refresh()
+        except Exception:
+            pass
+        return ok, msg
+
+    def do_restore():
+        it = selected()
+        if it is None:
+            app.msgbox("系统还原", "请先选中要还原的备份。", "info")
+            return
+        def cb(r):
+            if r:
+                ok, msg = do_restore_raw(it["path"])
+                app.msgbox("系统还原", msg if ok else ("还原失败：\n" + msg), "info" if ok else "error")
+        app.msgbox("系统还原", "确定将系统还原到：\n%s（%s）？\n\n当前文档、桌面、图片、音乐和存档将回到该备份状态；\n还原前会自动创建一份安全备份。" % (
+            it["name"], it["created"]), "question",
+            buttons=[("还原", True, True), ("取消", False, False)], on_result=cb)
+
+    XPButton(bar, "立即备份", command=lambda: do_create(False), width=88, default=True).pack(side="left", padx=(0, 6))
+    XPButton(bar, "刷新", command=lambda: refresh(), width=62).pack(side="left", padx=(0, 6))
+    XPButton(bar, "还原所选", command=do_restore, width=84).pack(side="left", padx=(0, 6))
+    XPButton(bar, "删除所选", command=do_delete, width=84).pack(side="left", padx=(0, 6))
+    XPButton(bar, "应用中心", command=lambda: app.open_app("appcenter"), width=84).pack(side="right")
+    lb.bind("<<ListboxSelect>>", on_sel)
+    lb.bind("<Double-Button-1>", lambda e: do_restore())
+    win.extra = {"refresh": refresh, "list": backup_list, "create": lambda note="手动备份": do_create(True, note),
+                 "create_dialog": lambda: do_create(False), "restore_raw": do_restore_raw, "items": items}
+    refresh()
+
+
 # ---------------------------------------------------------------- control panel
 def build_control(win, opts):
     app = win.app
@@ -9326,6 +9503,7 @@ def build_control(win, opts):
     body.pack(side="top", fill="both", expand=True, padx=10, pady=8)
     items = [
         ("系统和安全", "sysprops", "查看系统属性、Windows Update 与安全状态", lambda: app.open_app("sysprops")),
+        ("备份和还原", "folder", "创建系统备份、还原系统；备份保留 10 天后自动删除", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
         ("应用程序", "gear", "打开应用中心，查看内置与真实桌面应用、离线库和模型", lambda: app.open_app("appcenter")),
         ("任务管理器", "taskmgr", "查看 CPU / 内存占用并结束程序", lambda: app.open_app("taskmgr")),
@@ -9363,6 +9541,8 @@ BUNDLED_APPS_INFO = [
     ("OBS Studio 33.0.3", "OBS-Studio-33.0.3-Windows-x64.zip", "录屏与直播推流（便携 ZIP）", "录制直播"),
     ("Shotcut 26.11.15", "shotcut-win64-26.11.15.zip", "视频剪辑（便携 ZIP）", "视频剪辑"),
     ("FFmpeg GPL", "ffmpeg-master-latest-win64-gpl.zip", "音视频转码命令行工具（便携 ZIP）", "媒体转码"),
+    ("Audacity 4.0.2", "audacity-win-4.0.2-x86_64.7z", "音频录制与编辑（便携 7z）", "音频编辑"),
+    ("Notepad++ 8.9.9.1", "npp.8.9.9.1.portable.x64.zip", "代码与文本编辑器（便携 ZIP）", "代码编辑"),
 ]
 MODEL_LABELS = {
     "gpt2": "GPT-2 124M 英文文本生成",
@@ -9370,6 +9550,11 @@ MODEL_LABELS = {
     "bert-base-chinese": "BERT 中文语义理解",
     "bert-base-uncased": "BERT 英文语义理解",
     "whisper-small": "Whisper Small 语音识别",
+    "qwen2.5-0.5b-instruct": "Qwen2.5 0.5B 中英对话",
+    "qwen2.5-coder-0.5b-instruct": "Qwen2.5 Coder 0.5B 代码生成",
+    "flan-t5-base": "FLAN-T5 Base 指令理解",
+    "distilbert-base-uncased": "DistilBERT 英文语义理解",
+    "gpt2-medium": "GPT-2 Medium 355M 英文文本生成",
 }
 
 
@@ -9413,7 +9598,7 @@ def build_appcenter(win, opts):
     cats = tk.Listbox(left, font=F(10), bg="#FFFFFF", highlightthickness=1, highlightbackground="#9AA7B8",
                       selectbackground="#316AC5", selectforeground="#FFFFFF", activestyle="none", width=28)
     cats.pack(side="top", fill="both", expand=True)
-    for c in ["内置应用（%d）" % len(APP_REG), "桌面软件（真实应用）", "离线开发库（wheels）", "离线 AI 模型", "资源包与 5GB 状态"]:
+    for c in ["内置应用（%d）" % len(APP_REG), "桌面软件（真实应用）", "离线开发库（wheels）", "离线 AI 模型", "资源包与 9GB 状态"]:
         cats.insert("end", "  " + c)
     right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#9AA7B8")
     right.pack(side="left", fill="both", expand=True, pady=6)
@@ -9447,16 +9632,16 @@ def build_appcenter(win, opts):
     def render_center():
         stt = stats()
         total_gb = stt["total"] / (1024 ** 3)
-        stat_lbl.configure(text="资源总计 %.2f GB / 目标 ≥ 5 GB%s" % (total_gb, " ✓" if stt["total"] >= 5 * 1024 ** 3 else ""))
+        stat_lbl.configure(text="资源总计 %.2f GB / 目标 ≥ 9 GB%s" % (total_gb, " ✓" if stt["total"] >= 9 * 1024 ** 3 else ""))
         prog.delete("all")
         w = max(300, prog.winfo_width())
         prog.create_rectangle(0, 4, w - 2, 22, fill="#E6ECF3", outline="#AEBBCB")
-        pct = max(0.0, min(1.0, total_gb / 5.0))
+        pct = max(0.0, min(1.0, total_gb / 9.0))
         prog.create_rectangle(1, 5, int((w - 4) * pct) + 1, 21, fill="#3A9B4A" if pct >= 1.0 else "#4F8FE0", outline="")
-        prog.create_text(w // 2, 13, text="已打包资源 %.2f GB（系统最低空间要求 5 GB）" % total_gb, fill="#163A70", font=F(8, True))
+        prog.create_text(w // 2, 13, text="已打包资源 %.2f GB（系统最低空间要求 9 GB）" % total_gb, fill="#163A70", font=F(8, True))
     def fill(idx):
         mode[0] = idx
-        top_txt.configure(text=["内置应用", "桌面软件（真实应用）", "离线开发库（wheels）", "离线 AI 模型", "资源包与 5GB 状态"][idx])
+        top_txt.configure(text=["内置应用", "桌面软件（真实应用）", "离线开发库（wheels）", "离线 AI 模型", "资源包与 9GB 状态"][idx])
         lb.delete(0, "end")
         cur_items.clear()
         stt = stats()
@@ -9518,13 +9703,13 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.0 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 5 GB；系统属性显示最低 5 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.1 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
             lb.insert("end", "离线 AI 模型: %s" % _fmt_size(stt["models"][1]))
             lb.insert("end", "资源合计: %s（%.2f GB）" % (_fmt_size(stt["total"]), stt["total"] / (1024 ** 3)))
-            lb.insert("end", "系统最低空间要求: 5 GB（5120 MB）")
+            lb.insert("end", "系统最低空间要求: 9 GB（9216 MB）")
             lb.insert("end", "")
             lb.insert("end", "目录: " + root_dir)
         render_center()
@@ -9600,7 +9785,7 @@ APP_REG = {
     "recycle": dict(title="回收站", icon="recycle", w=740, h=460, build=build_explorer, single=True,
                     opts=dict(view="recycle")),
     "ie": dict(title="Microsoft Internet Explorer", icon="ie", w=820, h=580, build=build_ie, single=True),
-    "wmp": dict(title="Windows Media Player", icon="wmp", w=544, h=456, build=build_wmp, single=True, resizable=False),
+    "wmp": dict(title="Windows Media Player 12", icon="wmp", w=544, h=456, build=build_wmp, single=True, resizable=False),
     "sysprops": dict(title="系统属性", icon="sysprops", w=420, h=470, build=build_sysprops, single=True, resizable=False),
     "display": dict(title="显示 属性", icon="display", w=440, h=480, build=build_display, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),
@@ -9615,6 +9800,7 @@ APP_REG = {
     "tetris": dict(title="俄罗斯方块", icon="solitaire", w=520, h=520, build=build_tetris, single=True, resizable=False),
     "control": dict(title="控制面板", icon="control", w=780, h=520, build=build_control, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
+    "backupmgr": dict(title="系统备份与还原", icon="folder", w=760, h=520, build=build_backupmgr, single=True),
 }
 
 
@@ -9714,7 +9900,7 @@ def save_path():
 def load_save():
     d = dict(version=VERSION, wallpaper="win7", volume=62, recycle_bin=[], minesweeper={}, solitaire_wins=0,
              wheels_prompted=False, dl_files=[], os_version="win7", win7_declined=False, xp_small="",
-             win7_keep=True, win7_size_mb=5120)
+             win7_keep=True, win7_size_mb=9216)
     try:
         with open(save_path(), "r", encoding="utf-8") as fh:
             raw = json.load(fh)
@@ -9776,6 +9962,206 @@ def save_data(**kw):
         return True
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------- system backup / restore (10-day retention)
+BACKUP_RETENTION_DAYS = 10
+
+
+def backup_dir():
+    d = os.path.join(winxp_data_dir(), "系统备份")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
+def backup_purge_expired(now=None):
+    """Delete backups older than BACKUP_RETENTION_DAYS; returns removed file names."""
+    now = time.time() if now is None else now
+    removed = []
+    try:
+        names = os.listdir(backup_dir())
+    except Exception:
+        return removed
+    limit = BACKUP_RETENTION_DAYS * 86400
+    for nm in names:
+        if not nm.lower().endswith(".zip"):
+            continue
+        fp = os.path.join(backup_dir(), nm)
+        try:
+            if os.path.isfile(fp) and now - os.path.getmtime(fp) >= limit:
+                os.remove(fp)
+                removed.append(nm)
+        except Exception:
+            pass
+    return removed
+
+
+def backup_list():
+    import zipfile
+    backup_purge_expired()
+    d = backup_dir()
+    now = time.time()
+    out = []
+    try:
+        names = os.listdir(d)
+    except Exception:
+        names = []
+    for nm in names:
+        if not nm.lower().endswith(".zip"):
+            continue
+        fp = os.path.join(d, nm)
+        try:
+            sz = os.path.getsize(fp)
+            mt = os.path.getmtime(fp)
+        except Exception:
+            continue
+        meta = {}
+        try:
+            with zipfile.ZipFile(fp, "r") as z:
+                if "backup_meta.json" in z.namelist():
+                    meta = json.loads(z.read("backup_meta.json").decode("utf-8", "replace"))
+        except Exception:
+            meta = {}
+        left = mt + BACKUP_RETENTION_DAYS * 86400 - now
+        out.append({"name": nm, "path": fp, "size": sz, "mtime": mt,
+                    "created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mt)),
+                    "expires": time.strftime("%Y-%m-%d %H:%M", time.localtime(mt + BACKUP_RETENTION_DAYS * 86400)),
+                    "days_left": max(0, int(math.ceil(left / 86400.0))),
+                    "note": str(meta.get("note") or "系统备份"),
+                    "version": str(meta.get("version") or "")})
+    out.sort(key=lambda x: x["mtime"], reverse=True)
+    return out
+
+
+def backup_create(app=None, note="", purge=True):
+    import zipfile
+    if purge:
+        backup_purge_expired()
+    d = backup_dir()
+    now = time.time()
+    base = "Win7备份_" + time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
+    name = base + ".zip"
+    path = os.path.join(d, name)
+    n = 2
+    while os.path.exists(path):
+        name = base + "_%d.zip" % n
+        path = os.path.join(d, name)
+        n += 1
+    tmp = path + ".tmp"
+    if app is not None:
+        try:
+            app.persist(force=True)
+        except Exception:
+            pass
+    meta = {"created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "ts": now, "version": VERSION,
+            "note": note or "手动备份", "retention_days": BACKUP_RETENTION_DAYS,
+            "expires": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now + BACKUP_RETENTION_DAYS * 86400))}
+    count = 0
+    data_size = 0
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+            z.writestr("backup_meta.json", json.dumps(meta, ensure_ascii=False, indent=1))
+            sp = save_path()
+            if os.path.isfile(sp):
+                z.write(sp, "win7_save.json")
+                count += 1
+            elif app is not None:
+                z.writestr("win7_save.json", json.dumps(getattr(app, "save", {}), ensure_ascii=False, indent=1))
+                count += 1
+            sim = os.path.join(winxp_data_dir(), "Win7_Sim")
+            if os.path.isdir(sim):
+                for root, dirs, files in os.walk(sim):
+                    dirs[:] = [x for x in dirs if x != "__pycache__"]
+                    for fn in files:
+                        fp = os.path.join(root, fn)
+                        arc = "Win7_Sim/" + os.path.relpath(fp, sim).replace(os.sep, "/")
+                        try:
+                            z.write(fp, arc)
+                            count += 1
+                            data_size += os.path.getsize(fp)
+                        except Exception:
+                            pass
+        size = os.path.getsize(tmp)
+        os.replace(tmp, path)
+    except Exception as exc:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        return {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "path": path, "name": name, "size": size, "files": count, "data_size": data_size, "meta": meta}
+
+
+def backup_restore(app, path):
+    import zipfile
+    if not path or not os.path.isfile(path):
+        return False, "找不到备份文件。"
+    safety = None
+    if app is not None:
+        try:
+            safety = backup_create(app, "还原前自动备份", purge=False)
+        except Exception:
+            safety = None
+    tmp = os.path.join(backup_dir(), "_restore_tmp")
+    try:
+        if os.path.isdir(tmp):
+            shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(tmp, exist_ok=True)
+        with zipfile.ZipFile(path, "r") as z:
+            for info in z.infolist():
+                nm = info.filename.replace("\\", "/")
+                if nm.endswith("/"):
+                    continue
+                parts = [x for x in nm.split("/") if x not in ("", ".")]
+                if not parts or ".." in parts:
+                    continue
+                if parts[0] not in ("win7_save.json", "Win7_Sim", "backup_meta.json"):
+                    continue
+                dest = os.path.join(tmp, *parts)
+                dd = os.path.dirname(dest)
+                if dd and not os.path.isdir(dd):
+                    os.makedirs(dd, exist_ok=True)
+                with z.open(info) as src, open(dest, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+    except Exception as exc:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return False, "备份文件损坏或无法读取：" + str(exc)[:160]
+    try:
+        ts = os.path.join(tmp, "win7_save.json")
+        if os.path.isfile(ts):
+            os.replace(ts, save_path())
+        new_sim = os.path.join(tmp, "Win7_Sim")
+        if os.path.isdir(new_sim):
+            target = os.path.join(winxp_data_dir(), "Win7_Sim")
+            old = target + ".bak_restore"
+            if os.path.isdir(old):
+                shutil.rmtree(old, ignore_errors=True)
+            if os.path.isdir(target):
+                os.replace(target, old)
+            try:
+                shutil.move(new_sim, target)
+            except Exception:
+                if os.path.isdir(old) and not os.path.isdir(target):
+                    os.replace(old, target)
+                raise
+            shutil.rmtree(old, ignore_errors=True)
+    except Exception as exc:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return False, "还原失败：" + str(exc)[:160]
+    shutil.rmtree(tmp, ignore_errors=True)
+    if app is not None:
+        try:
+            app._reload_after_restore()
+        except Exception:
+            pass
+    msg = "系统已还原到备份时间点。"
+    if safety and safety.get("ok"):
+        msg += "\n还原前已自动创建安全备份：%s" % safety["name"]
+    return True, msg
 
 
 # ---------------------------------------------------------------- cloud update
@@ -10177,6 +10563,10 @@ class XPApp:
         root.bind("<Configure>", self._on_root_configure, add="+")
         global WIN7_ICON_MODE
         self._init_fs()
+        try:
+            backup_purge_expired()
+        except Exception:
+            pass
         self.vfs = make_vfs()
         WIN7_ICON_MODE[0] = bool(self.win7)
         self.mgr = WinManager(self)
@@ -10221,6 +10611,33 @@ class XPApp:
                      dl_files=self.dl_files, os_version=sig[7], win7_declined=sig[8],
                      xp_small=sig[9], win7_keep=sig[10], win7_size_mb=sig[11]):
             self._save_tuple_apply(sig)
+
+    def _reload_after_restore(self):
+        try:
+            d = load_save()
+            d["os_version"] = "win7"
+            self.save = d
+            self.volume = d["volume"]
+            self.recycle_bin = list(d["recycle_bin"])
+            self.ms_best = dict(d["minesweeper"])
+            self.sol_wins = int(d["solitaire_wins"])
+            self.wheels_prompted = bool(d.get("wheels_prompted"))
+            self.dl_files = [dict(x) for x in d.get("dl_files", [])]
+            try:
+                self.mgr.close_all()
+            except Exception:
+                pass
+            self.desktop.set_wallpaper(d.get("wallpaper") or "win7")
+            self.desktop.reload_icons()
+            self._save_sig = self._save_tuple()
+            self.persist(force=True)
+            self.raise_chrome()
+            try:
+                self.taskbar.request_redraw() if hasattr(self.taskbar, "request_redraw") else None
+            except Exception:
+                pass
+        except Exception:
+            pass
 
     def _save_tuple_apply(self, sig):
         self._save_sig = sig
@@ -10686,6 +11103,10 @@ class XPApp:
             return
         try:
             self.persist()
+        except Exception:
+            pass
+        try:
+            backup_purge_expired()
         except Exception:
             pass
         try:
@@ -11296,23 +11717,32 @@ class XPApp:
         top_widget(c)
         self._welcome = c
         play_sound("logoff")
-        stops = [(0.0, "#5E9BF0"), (0.35, "#3A78E0"), (1.0, "#1E52B8")]
+        bg_kind = "win7hd12" if os.path.isfile(os.path.join(assets_root(), "wallpaper", "win7hd12.jpg")) else "win7"
+        if not draw_dark_wallpaper(c, W, H, bg_kind, tint="#061C38", alpha=0.72, bright=0.86):
+            c.create_rectangle(0, 0, W, H, fill="#0A2342", outline="")
         for y in range(H):
-            c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
-        c.create_rectangle(0, 86, W, 90, fill="#F58220", outline="")
-        c.create_rectangle(0, 90, W, 92, fill="#FFFFFF", outline="")
-        c.create_text(60, 54, text="欢迎", anchor="w", fill="#FFFFFF", font=(UI_FONT, 26, "bold"))
-        c.create_text(W - 50, 56, text="要开始，请单击您的用户名", anchor="e", fill="#E8F1FF", font=F(10))
-        c.create_rectangle(0, H - 104, W, H, fill="#2A66D0", outline="")
-        c.create_line(0, H - 104, W, H - 104, fill="#FFFFFF")
-        c.create_text(60, H - 52, text="关闭计算机后，请单击“关闭计算机”按钮", anchor="w", fill="#CFE0FA", font=F(9))
-        lg = asset_photo(c, "img/logo_h.png", 196, 39)
-        if lg is not None:
-            c.create_image(W - 46, H - 52, image=lg, anchor="e")
-        ux, uy = 70, 220
-        c.create_rectangle(ux - 14, uy - 12, ux + 330, uy + 86, outline="#FFFFFF", width=2)
-        draw_user(c, ux, uy, 64)
-        c.create_text(ux + 84, uy + 30, text="Administrator", anchor="w", fill="#FFFFFF", font=(UI_FONT, 17, "bold"))
+            c.create_line(0, y, W, y, fill=grad_color([(0.0, "#071C36"), (0.55, "#0B2748"), (1.0, "#04101F")], y / float(max(1, H - 1))),
+                          stipple="gray25")
+        top_widget(c)
+        try:
+            self.root.after(40, lambda: self._welcome is c and top_widget(c))
+        except Exception:
+            pass
+        draw_win7_flag(c, 44, 42, 38)
+        c.create_text(74, 34, text="Windows 7 Ultimate", anchor="w", fill="#FFFFFF", font=(UI_FONT, 17, "bold"))
+        c.create_text(74, 56, text="独立云端版 · Build 7601: Service Pack 1", anchor="w", fill="#CFE6FF", font=F(9))
+        cx, cy = W // 2, int(H * 0.42)
+        c.create_rectangle(cx - 130, cy - 118, cx + 130, cy + 42, fill="#102F54", outline="#9CC9F5", width=2)
+        draw_user(c, cx - 40, cy - 100, 80)
+        c.create_text(cx, cy + 8, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 20, "bold"))
+        c.create_text(cx, cy + 30, text="管理员账户", fill="#BFD8F2", font=F(8))
+        c.create_text(cx, cy + 68, text="要开始，请单击此处登录", fill="#E6F2FF", font=F(11))
+        c.create_polygon(rr_points(cx - 58, cy + 92, cx + 58, cy + 124, 10, 4), fill="#2E7CD6", outline="#BFE0FF",
+                         width=2, smooth=True)
+        c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
+        c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
+        c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.1", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:
@@ -11320,12 +11750,16 @@ class XPApp:
             play_sound("logon")
             c.delete("all")
             for y in range(H):
-                c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
-            c.create_text(W // 2, H // 2 - 10, text="正在加载个人设置...", fill="#FFFFFF", font=F(15))
-            c.create_text(W // 2, H // 2 + 30, text="Administrator", fill="#DCEBFF", font=F(10))
+                c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
+                                                          y / float(H - 1)))
+            draw_win7_flag(c, W // 2, H // 2 - 52, 112, glow=True)
+            top_widget(c)
+            c.create_text(W // 2, H // 2 + 44, text="欢迎", fill="#FFFFFF", font=(UI_FONT, 24))
+            c.create_text(W // 2, H // 2 + 80, text="正在准备桌面...", fill="#BFD8F2", font=F(10))
             self.root.after(900, self._finish_login)
 
         c.bind("<Button-1>", login)
+        c.bind("<Return>", login)
         c.focus_set()
 
     def _finish_login(self):
@@ -11457,17 +11891,17 @@ class XPApp:
         top_widget(c)
         self._power_c = c
         play_sound("shutdown")
-        stops = [(0.0, "#4A86E8"), (0.4, "#2A63C8"), (1.0, "#123A8C")]
+        stops = [(0.0, "#12335C"), (0.45, "#0A1E38"), (1.0, "#020812")]
         for y in range(H):
             c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
         cx = W // 2
-        lg = asset_photo(c, "img/logo_h.png", 320, 63)
-        if lg is not None:
-            c.create_image(cx, H // 2 - 64, image=lg)
-        else:
-            draw_flag(c, cx - 92, H // 2 - 86, 42)
-            c.create_text(cx - 40, H // 2 - 70, text="Windows", anchor="w", fill="#FFFFFF", font=("DejaVu Sans", 24, "bold italic"))
-            c.create_text(cx - 40, H // 2 - 42, text="XP", anchor="w", fill="#F28C1E", font=("DejaVu Sans", 15, "bold italic"))
+        for k in range(14):
+            t = k / 13.0
+            rr = 132 - 90 * t
+            col = lerp("#061426", "#195A9E", t)
+            c.create_oval(cx - rr, H // 2 - 70 - int(rr * 0.72), cx + rr, H // 2 - 70 + int(rr * 0.72),
+                          fill=col, outline="")
+        draw_win7_flag(c, cx, H // 2 - 70, 128)
         pending = None
         try:
             pending = winxp_pending_update()
@@ -11510,7 +11944,7 @@ class XPApp:
         self.root.after(1800, later)
 
     # ---- windows 7 upgrade assistant
-    WIN7_MIN_MB = 5120
+    WIN7_MIN_MB = 9216
 
     def _free_mb(self):
         try:
@@ -11529,7 +11963,7 @@ class XPApp:
 
     def show_win7_assistant_info(self):
         self.msgbox("关于 Windows 7",
-                    "当前系统：Windows 7 Ultimate（Build 7601: Service Pack 1）\n独立版 · Python · tkinter 复刻版\n\n最低空间要求：5 GB（5120 MB）\n· 双击桌面图标打开程序\n· 右键桌面可更换壁纸、新建文本文档\n· 开始菜单可进入系统属性、显示属性与 Windows Update\n\nWindows 7 独立云端版，已是最新版本。",
+                    "当前系统：Windows 7 Ultimate（Build 7601: Service Pack 1）\n独立版 · Python · tkinter 复刻版\n\n最低空间要求：9 GB（9216 MB）\n· 双击桌面图标打开程序\n· 右键桌面可更换壁纸、新建文本文档\n· 开始菜单可进入系统属性、显示属性与 Windows Update\n\nWindows 7 独立云端版，已是最新版本。",
                     "info")
 
     def _destroy_upgrade_overlay(self):
@@ -11609,7 +12043,7 @@ class XPApp:
                 yy += 28
             c.create_rectangle(bx, yy + 8, x0 + cw - 34, yy + 74, fill="#FFF4F1", outline="#E0A69D")
             c.create_text(bx + 14, yy + 28, text="保留数据请返回选择“升级并保留数据”。", anchor="w", fill="#7A2A20", font=F(9, True))
-            c.create_text(bx + 14, yy + 52, text="Windows 7 至少需要 5 GB 可用空间；当前可用：%d MB" % free,
+            c.create_text(bx + 14, yy + 52, text="Windows 7 至少需要 9 GB 可用空间；当前可用：%d MB" % free,
                           anchor="w", fill="#B01818" if free < need else "#245C2A", font=F(9))
             bw2 = (cw - 96) // 2
             r_by = y0 + ch - 74
@@ -11623,9 +12057,9 @@ class XPApp:
         else:
             c.create_text(bx, by + 10, text="检测到你的电脑可以升级到 Windows 7 Ultimate（Build 7601）。", anchor="w", fill="#0E2C50", font=F(11, True))
             if free < need:
-                c.create_text(bx, by + 40, text="磁盘空间不足：Windows 7 至少需要 5 GB 可用空间，当前仅 %d MB。" % free, anchor="w", fill="#B01818", font=F(9, True))
+                c.create_text(bx, by + 40, text="磁盘空间不足：Windows 7 至少需要 9 GB 可用空间，当前仅 %d MB。" % free, anchor="w", fill="#B01818", font=F(9, True))
             else:
-                c.create_text(bx, by + 40, text="Windows 7 至少需要 5 GB 可用空间；当前可用：%d MB（满足要求）。" % free, anchor="w", fill="#245C2A", font=F(9))
+                c.create_text(bx, by + 40, text="Windows 7 至少需要 9 GB 可用空间；当前可用：%d MB（满足要求）。" % free, anchor="w", fill="#245C2A", font=F(9))
             opts = [
                 ("升级并保留数据（推荐）", "保留桌面文件、文档、图片、音乐、下载文件和现有设置，直接升级到 Windows 7。", "#1B5CA8"),
                 ("全新安装（不保留数据）", "清空桌面文件、文档、下载、回收站、存档和设置，安装全新的 Windows 7。", "#7A2A20"),
@@ -11650,7 +12084,7 @@ class XPApp:
             self._upg_draw_button(r_ret[0], r_ret[1], r_ret[2], r_ret[3], "升级并保留数据（推荐）", hov == "retain", "primary")
             self._upg_draw_button(r_clean[0], r_clean[1], r_clean[2], r_clean[3], "全新安装（不保留数据）", hov == "clean", "normal")
             self._upg_draw_button(r_dec[0], r_dec[1], r_dec[2], r_dec[3], "暂不升级，安装 XP 小更新", hov == "decline", "normal")
-            c.create_text(x0 + cw // 2, y0 + ch - 12, text="Windows 7 最低可用空间要求：5 GB", anchor="center", fill="#6A7F95", font=F(8))
+            c.create_text(x0 + cw // 2, y0 + ch - 12, text="Windows 7 最低可用空间要求：9 GB", anchor="center", fill="#6A7F95", font=F(8))
         self._upgrade_hits = hits
         c.create_rectangle(0, 0, W - 1, H - 1, outline="#0A203C")
 
@@ -11720,7 +12154,7 @@ class XPApp:
                         "· 新增壁纸「晨曦（XP 小更新）」，可在 显示属性 中选用\n"
                         "· 系统属性新增 XP 小更新状态显示\n"
                         "· 桌面与开始菜单保留“升级到 Windows 7”入口，可随时升级\n\n"
-                        "升级 Windows 7 至少需要 5 GB 可用空间，升级时可选保留或不保留数据。",
+                        "升级 Windows 7 至少需要 9 GB 可用空间，升级时可选保留或不保留数据。",
                         "info")
         else:
             self.msgbox("Windows 7 小更新",
@@ -11731,7 +12165,7 @@ class XPApp:
         free = self._free_mb()
         if free < self.WIN7_MIN_MB:
             self.msgbox("磁盘空间不足",
-                        "安装 Windows 7 至少需要 5 GB 可用空间。\n当前存储位置可用空间：%d MB。\n"
+                        "安装 Windows 7 至少需要 9 GB 可用空间。\n当前存储位置可用空间：%d MB。\n"
                         "请清理磁盘空间后再试，你的数据未被改动。" % free, "error")
             return
         self._destroy_upgrade_overlay()
@@ -11786,7 +12220,7 @@ class XPApp:
         dur = 2.2
         phases = [
             (0.00, "正在收集信息"),
-            (0.08, "正在复制 Windows 文件（至少 5 GB）"),
+            (0.08, "正在复制 Windows 文件（至少 9 GB）"),
             (0.38, "正在展开 Windows 文件"),
             (0.64, "正在安装功能"),
             (0.84, "正在配置更新"),
@@ -11819,7 +12253,7 @@ class XPApp:
             grad_round(c, bx + 3, by + 3, bx + 3 + fw, by + 19, 6, [(0.0, "#7FC4FF"), (0.5, "#2F86DC"), (1.0, "#1A5FB0")], outline=None)
             c.create_text(W // 2, by + 40, text="%d%%" % int(frac * 100), fill="#FFFFFF", font=F(10, True))
             c.create_text(W // 2, H - 54, text="请不要关闭计算机，安装期间数据正在写入 Win7存储点位", fill="#8FA9C4", font=F(8))
-            c.create_text(W // 2, H - 34, text="Windows 7 最低空间要求 5 GB", fill="#5C7A99", font=F(8))
+            c.create_text(W // 2, H - 34, text="Windows 7 最低空间要求 9 GB", fill="#5C7A99", font=F(8))
             if frac >= 1.0:
                 try:
                     c.destroy()
@@ -11875,10 +12309,10 @@ class XPApp:
     def _win7_install_done(self, retain):
         if retain:
             msg = ("Windows 7 安装完成！\n\n已保留原有数据：桌面文件、我的文档、图片、音乐、下载文件和设置均已保留。\n"
-                   "系统最低占用空间：5 GB（已满足）。\n壁纸已切换为 Windows 7，可在显示属性中更换。")
+                   "系统最低占用空间：9 GB（已满足）。\n壁纸已切换为 Windows 7，可在显示属性中更换。")
         else:
             msg = ("Windows 7 安装完成！\n\n已按你的选择执行全新安装：原桌面文件、文档、图片、音乐、下载、回收站、存档和设置已清空，无法恢复。\n"
-                   "系统最低占用空间：5 GB（已满足）。")
+                   "系统最低占用空间：9 GB（已满足）。")
         self.msgbox("Windows 7 安装完成", msg, "info")
 
     # ---- boot splash
@@ -11891,25 +12325,49 @@ class XPApp:
         self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style)
         cx, cy = W // 2, H // 2
         if style == "win7":
-            c.create_text(cx, int(H * 0.36), text="正在启动 Windows", fill="#FFFFFF", font=("DejaVu Sans", 22))
-            ly = int(H * 0.36) + 66
-            glows = []
-            for rr, stip in ((70, "gray12"), (88, "gray25"), (106, "gray12")):
-                glows.append(c.create_oval(cx - rr, ly - rr * 0.7, cx + rr, ly + rr * 0.7, fill="#1A5FA8", outline="", stipple=stip))
-            draw_win7_logo(c, cx, ly, 56)
-            c.create_text(cx, H - 62, text="版权所有 © 2010 Microsoft Corporation", fill="#8FA6BF", font=F(9))
-            c.create_text(cx, H - 40, text="Windows 7 Ultimate · Python · tkinter 复刻版", fill="#59728C", font=F(8))
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
+            fs = int(round(min(190, max(120, H * 0.22))))
+            fcy = int(H * 0.45)
+            rings = []
+            for k in range(18):
+                t = k / 17.0
+                rr = fs * (1.42 - 0.88 * t)
+                col = lerp("#02050A", "#123E72", t * 0.9)
+                rings.append((c.create_oval(cx - rr, fcy - rr * 0.72, cx + rr, fcy + rr * 0.72,
+                                            fill=col, outline=""), t, rr))
+            c.create_text(cx, int(H * 0.30), text="正在启动 Windows", fill="#F4F9FF", font=("DejaVu Sans", 25))
+            c.create_oval(cx - fs * 0.58, fcy - fs * 0.42, cx + fs * 0.58, fcy + fs * 0.42,
+                          fill="#0E355F", outline="")
+            draw_win7_flag(c, cx, fcy, fs, tags=("bootflag",))
+            sparks = []
+            for k in range(10):
+                ang = k * math.pi / 5.0
+                rr = fs * (0.56 + 0.035 * (k % 3))
+                sx, sy = cx + rr * math.cos(ang), fcy + rr * 0.62 * math.sin(ang)
+                sid = c.create_oval(sx - 2, sy - 2, sx + 2, sy + 2, fill="#D6EEFF", outline="")
+                sparks.append((sid, ang, rr, k))
+            dots = [c.create_oval(cx - 28 + i * 24, int(H * 0.655) - 4, cx - 20 + i * 24, int(H * 0.655) + 4,
+                                  fill="#3A83D6", outline="") for i in range(3)]
+            c.create_text(cx, H - 62, text="版权所有 © 2009 Microsoft Corporation", fill="#7F98B5", font=F(9))
+            c.create_text(cx, H - 40, text="Windows 7 Ultimate · 独立云端版 V%s · Python · tkinter" % VERSION, fill="#4F6B8A", font=F(8))
 
             def tick7():
                 if self._boot is None or self._boot.get("c") is not c:
                     return
                 el = time.time() - self._boot["t0"]
-                phase = int(el * 3) % 3
-                for i, gid in enumerate(glows):
+                pulse = 0.5 + 0.5 * math.sin(el * 4.2)
+                for i, (gid, t, rr) in enumerate(rings):
                     try:
-                        c.itemconfigure(gid, stipple="gray25" if i == phase else "gray12")
+                        col = lerp("#02050A", "#123E72", t * (0.72 + 0.28 * pulse))
+                        c.itemconfigure(gid, fill=col)
                     except Exception:
                         pass
+                for sid, ang, rr, k in sparks:
+                    aa = ang + el * 0.55 * (1 if k % 2 == 0 else -1)
+                    sx, sy = cx + rr * math.cos(aa), fcy + rr * 0.62 * math.sin(aa)
+                    c.coords(sid, sx - 2, sy - 2, sx + 2, sy + 2)
+                for i, did in enumerate(dots):
+                    c.itemconfigure(did, fill="#C8E9FF" if int(el * 4) % 3 == i else "#2E6DB5")
                 if el * 1000 >= self._boot["dur"]:
                     then_fn = self._boot.get("then")
                     self.cancel_boot()

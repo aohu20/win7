@@ -1,6 +1,6 @@
-# Windows 7 模拟器（独立云端版 · V2.0）
+# Windows 7 模拟器（独立云端版 · V2.1）
 
-纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.0 扩充为 **≥5 GB 完整资源包**。
+纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
 ## 运行
 
@@ -18,6 +18,30 @@ python win7.py
 - `--classic` 使用自绘矢量素材
 - `--no-splash` 跳过启动画面
 - `--upd` 启动后检查云端更新
+
+## V2.1 大更新（再增约 5.3 GB，总计约 10.96 GB / 10.21 GiB）
+
+### 新增素材（全部来自官方/开源渠道）
+
+- **离线 AI 模型 +5（共 10 个，约 7.0 GB）**：`qwen2.5-0.5b-instruct`（Qwen2.5 0.5B 中英对话）、`qwen2.5-coder-0.5b-instruct`（代码生成）、`flan-t5-base`（指令理解）、`distilbert-base-uncased`、`gpt2-medium`；连同原有 GPT-2、DistilGPT-2、BERT 中英文、Whisper Small。均取自 Hugging Face 官方模型仓库（hf-mirror.com 镜像）。
+- **真实桌面应用 +2（共 6 款，约 1.0 GB）**：`Audacity 4.0.2`（音频编辑，GitHub 官方 Release）、`Notepad++ 8.9.9.1 便携版`（GitHub 官方 Release）；连同 Blender 4.2.3、OBS Studio 33.0.3、Shotcut 26.11.15、FFmpeg GPL。
+- **离线 Python 库 +5（共 198 个 wheels，约 2.0 GB）**：新增 `paddlepaddle`、`onnxruntime-gpu`、`jaxlib`、`pyarrow`、`polars`（PyPI 官方 Windows amd64 / CPython 3.10）。
+- **Win7 高清壁纸 +31（共 36 张）**：来自 gfdgd-xi/windows7-wallpapers，在「显示属性」中直接切换。
+- **壁纸素材与启动/登录/关机界面重做**：启动画面改为黑色背景 + “正在启动 Windows” + 发光四色旗动画 + 环绕星点 + 三点进度；登录/注销欢迎页改为 Win7 压暗壁纸 + 品牌 + Administrator 磁贴 + 登录按钮；关机/重启画面改四色旗光晕，不再使用 XP Logo。
+- **剩余 XP 文案清理**：winver → Windows 7 Build 7601；systeminfo → 6.1.7601 / 4096 MB；记事本 → 版本 6.1；Windows Media Player 12；Win7-X86 真内核；UAA 与添加/删除程序列表同步更新。
+- **系统最低空间要求提升为 9 GB（9216 MB）**，内存显示 8192 MB；应用中心目标 ≥ 9 GB（实测 10.00+ GB ✓）。
+
+### 新增「系统备份与还原」（备份 10 天后自动删除）
+
+- 入口：开始菜单 → 系统 → 系统备份与还原；控制面板 → 备份和还原；桌面「备份和还原」图标。
+- 一键创建系统还原点：打包 `win7_save.json` 与 `Win7_Sim`（我的文档 / 桌面 / 图片 / 音乐等）到「Win7存储点位/系统备份/Win7备份_YYYYmmdd-HHMMSS.zip」，内含 `backup_meta.json`。
+- 备份自动保留 **10 天**：列表显示剩余天数与到期时间；程序启动、自动保存周期（15 秒）以及备份管理器中都会自动清理到期备份。
+- 支持选中备份后还原（还原前自动创建“还原前自动备份”安全快照），还原完成后即时重载存档与 Win7_Sim。
+- 测试已验证：创建、ZIP 内容、还原文档与存档、到期备份自动清理、应用全部 28 个打开无异常。
+
+### 分卷下载
+
+GitHub Release `v2.1` 提供 **6 个分卷 ZIP**（单个 <2 GB），全部解压到同一目录合并成 `Win7/`。详见 `使用说明.txt`。
 
 ## V2.0 大更新（≥5 GB）
 
@@ -70,10 +94,10 @@ V1.0 → V2.0 小补丁：`updates/Win7-1.0-to-2.0-patch.zip`（仅程序与说�
 ## 功能
 
 - Windows 7 玻璃任务栏与开始菜单（真实开始球素材）、Windows 7 系统属性、显示属性
-- 5 张 Windows 7 主题壁纸（官方 Harmony、雪湖日出、山涧瀑布、繁花、晨曦）
+- 36 张 Windows 7 壁纸（官方 Harmony、雪湖日出、山涧瀑布、繁花、晨曦 + 31 张高清壁纸）
 - 真实 Windows 7 图标集（53 类图标，16/24/32/48/64 多尺寸）
-- Windows 7 开机动画（正在启动 Windows + 四色旗）
-- 记事本、写字板、表格、演示、画图、计算器、扫雷、纸牌、2048、俄罗斯方块、命令提示符、资源管理器、Internet Explorer、Windows Media Player、图片查看器、压缩管理器、日历、任务管理器、控制面板、应用中心、回收站
+- Windows 7 开机动画（正在启动 Windows + 发光四色旗 + 环绕星点 + 三点进度）与登录/关机动效
+- 记事本、写字板、表格、演示、画图、计算器、扫雷、纸牌、2048、俄罗斯方块、命令提示符、资源管理器、Internet Explorer、Windows Media Player 12、图片查看器、压缩管理器、日历、任务管理器、控制面板、应用中心、系统备份与还原、回收站
 - 首次启动选择存储位置，固定创建「Win7存储点位」
 - 桌面右键菜单、右键删除文件/图标、新建文本文档、更换壁纸
 - 云端更新：GitHub 仓库 `aohu20/win7` 的 `update.json`、Release 完整包与补丁包；jsDelivr / raw / ghfast 多源
@@ -83,7 +107,7 @@ V1.0 → V2.0 小补丁：`updates/Win7-1.0-to-2.0-patch.zip`（仅程序与说�
 - Windows 7 图标：B00merang Artwork / Windows-7（GPL-3.0）
 - Windows 7 开始球：B00merang Project / windows-7
 - Windows 7 壁纸：gfdgd-xi / windows7-wallpapers（Harmony 等）
-- 真实应用：Blender、OBS Studio、Shotcut、FFmpeg 官方发布包
+- 真实应用：Blender、OBS Studio、Shotcut、FFmpeg、Audacity、Notepad++ 官方发布包
 - 离线库与模型：PyPI、Hugging Face 官方模型仓库
 详见 `assets/CREDITS.txt`。
 
@@ -109,3 +133,11 @@ V1.0 → V2.0 小补丁：`updates/Win7-1.0-to-2.0-patch.zip`（仅程序与说�
 - 从 Windows XP 模拟器 V2.0 拆分出的独立 Windows 7 版本
 - 独立数据目录与独立仓库 `aohu20/win7`，独立更新清单
 - 默认即进入 Windows 7：Win7 壁纸、Win7 图标、Win7 开始菜单、Win7 任务栏、Win7 系统属性、Win7 开机动画
+
+### V2.1（2026-12-29）
+
+- 再增约 5.3 GB 官方开源资源：+5 模型（Qwen2.5 0.5B / Coder 0.5B、FLAN-T5 Base、DistilBERT、GPT-2 Medium）、+2 真实应用（Audacity 4.0.2、Notepad++ 8.9.9.1）、+5 离线库（paddlepaddle、onnxruntime-gpu、jaxlib、pyarrow、polars），总包约 10.96 GB（10.21 GiB）。
+- 新增 31 张 Win7 高清壁纸，显示属性壁纸列表 36 张。
+- 重做启动画面、登录欢迎画面、关机画面为 Windows 7 风格，清理剩余 XP 文案。
+- 新增「系统备份与还原」应用（含控制面板/开始菜单/桌面入口），备份自动保留 10 天后删除。
+- 最低空间要求 9 GB（9216 MB），应用中心目标 ≥ 9 GB。

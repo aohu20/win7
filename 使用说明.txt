@@ -1,24 +1,38 @@
-Windows 7 独立版 V2.0（≥5GB 完整资源包）使用说明
+Windows 7 独立版 V2.1（≥9GB 完整资源包）使用说明
 ====================================================
 
-本版本完整包分为 4 个分卷 ZIP（都在 GitHub Release v2.0）：
-  Win7-2.0-part1.zip  —— win7.py、README、assets、wheels（真 IE 内核）、apps（4 款真实开源应用）
-  Win7-2.0-part2.zip  —— wheels_extra（193 个离线 Python 库 wheels）
-  Win7-2.0-part3.zip  —— models（GPT-2、DistilGPT-2、BERT 中文）
-  Win7-2.0-part4.zip  —— models（BERT 英文、Whisper Small 语音识别）
+本版本完整包约为 10.96 GB（10.21 GiB），分为 6 个分卷 ZIP（都在 GitHub Release v2.1）：
+  Win7-2.1-part1.zip  —— win7.py、README、broadcast、使用说明、assets（含 31 张新壁纸）、wheels、wheels_extra 前半
+  Win7-2.1-part2.zip  —— wheels_extra 后半、apps（6 款真实开源应用）
+  Win7-2.1-part3.zip ~ part6.zip —— models（10 个离线 AI 模型，共 7.0 GB）
 
 安装/解压：
-  1. 将 4 个分卷压缩包解压到【同一个目录】，它们会合并成完整的 Win7/ 文件夹（约 5.3 GB）。
+  1. 将 6 个分卷压缩包解压到【同一个目录】，它们会合并成完整的 Win7/ 文件夹（约 10.21 GiB）。
   2. 进入 Win7 文件夹，运行：python win7.py
-  3. 首次启动按提示选择存储位置，会创建「Win7存储点位」文件夹（win7_save.json 存档）。
+  3. 首次启动按提示选择存储位置，会创建「Win7存储点位」文件夹（win7_save.json 存档、Win7_Sim 文档、系统备份）。
 
-从 V1.0 升级：
-  - 可在 V1.0 中点击 Windows Update 自动下载 V2.0 补丁（仅更新程序代码与界面，约 0.5 MB）。
-  - 若需要 ≥5GB 的完整应用与离线资源包，请下载上述 4 个分卷并合并解压；解压后原有存档在「Win7存储点位」中可继续使用。
-  - V2.0 新增的应用中心会显示当前资源总量与 5GB 目标进度。
+从旧版本升级：
+  - V1.0 / V2.0 可在 Windows Update 自动下载 V2.1 补丁（Win7-2.0-to-2.1-patch.zip，更新程序、说明与 31 张新壁纸，约 17 MB）。
+  - 新增的模型、离线库和 Audacity / Notepad++ 位于完整分卷中；下载 V2.1 全部分卷并解压覆盖即可，原有存档在「Win7存储点位」中保留。
+  - 应用中心会显示当前资源总量与 9GB 目标进度。
+
+系统备份与还原（新增）：
+  - 打开方式：开始菜单 → 系统 → 系统备份与还原；控制面板 → 备份和还原；桌面「备份和还原」图标。
+  - 单击「立即备份」创建系统还原点，备份包含存档 win7_save.json 与 Win7_Sim（我的文档/桌面/图片/音乐等），保存在「Win7存储点位/系统备份」。
+  - 备份自动保留 10 天，到期后启动时或运行中自动删除；列表中显示每条备份的剩余天数与到期时间。
+  - 选中备份后点「还原所选」可回退；还原前会自动再创建一份「还原前自动备份」。
+  - 还原会覆盖当前存档与 Win7_Sim 文档，请谨慎操作。
+
+Windows 7 界面更新：
+  - 启动画面：黑色背景 + 正在启动 Windows + 发光四色旗动画 + 轨道星点 + 三点进度。
+  - 登录/注销欢迎画面：Win7 高清壁纸压暗 + Windows 7 品牌 + Administrator 用户磁贴 + 登录按钮。
+  - 关机/重启画面：四色旗光晕 + Windows 正在关机/重新启动。
+  - 显示属性壁纸列表扩展为 36 张（新增 31 张 Win7 高清壁纸）。
+  - winver / systeminfo / 记事本 / WMP 12 / Win7-X86 真内核等文案与版本号统一为 Windows 7。
 
 真实应用说明：
   Win7/apps/ 中附带的是官方开源 Windows 安装包/便携包，需在 Windows 上解压或安装后使用；在 Linux 云端测试环境只能查看文件与信息。
+  apps/：Blender 4.2.3、OBS Studio 33.0.3、Shotcut 26.11.15、FFmpeg GPL、Audacity 4.0.2、Notepad++ 8.9.9.1。
   离线 Python 库离线安装示例：
     python -m pip install --no-index --find-links wheels_extra numpy pandas pillow opencv-python
-  离线 AI 模型配合 wheels_extra 中的 torch / transformers 使用，目录为 Win7/models/。
+  离线 AI 模型目录为 Win7/models/（gpt2、distilgpt2、gpt2-medium、bert-base-chinese、bert-base-uncased、whisper-small、qwen2.5-0.5b-instruct、qwen2.5-coder-0.5b-instruct、flan-t5-base、distilbert-base-uncased）。

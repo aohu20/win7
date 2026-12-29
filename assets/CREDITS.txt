@@ -49,3 +49,9 @@ V2.0 额外资源来源
 - 真实桌面应用（apps/）：Blender 4.2.3 官方发布包（mirrors.ocf.berkeley.edu/blender）；OBS Studio 33.0.3、Shotcut 26.11.15、FFmpeg GPL 官方 GitHub Releases（obsproject/obs-studio、mltframework/shotcut、BtbN/FFmpeg-Builds），均为各自开源许可证。
 - 离线 Python 库（wheels_extra/）：PyPI 官方仓库下载的 Windows amd64 / CPython 3.10 wheels，遵循各包许可证。
 - 离线 AI 模型（models/）：Hugging Face 官方模型 gpt2（MIT）、distilgpt2（Apache-2.0）、bert-base-chinese / bert-base-uncased（Apache-2.0）、openai/whisper-small（MIT），通过 hf-mirror.com 镜像获取。
+
+V2.1 新增资源来源
+- 离线 AI 模型（models/，新增 5 个）：Qwen/Qwen2.5-0.5B-Instruct、Qwen/Qwen2.5-Coder-0.5B-Instruct（Apache-2.0）、google/flan-t5-base（Apache-2.0）、distilbert-base-uncased（Apache-2.0）、openai-community/gpt2-medium（MIT），均来自 Hugging Face 官方模型仓库，经 hf-mirror.com 镜像下载。
+- 真实应用（apps/，新增 2 个）：Audacity 4.0.2（audacity/audacity GitHub Release，GPL-2.0）、Notepad++ 8.9.9.1 便携版（notepad-plus-plus/notepad-plus-plus GitHub Release，GPL-3.0）。
+- 离线 Python 库（wheels_extra/，新增 5 个）：paddlepaddle（Apache-2.0）、onnxruntime-gpu（MIT）、jaxlib（Apache-2.0）、pyarrow（Apache-2.0）、polars（MIT），均从 PyPI 官方仓库下载 Windows amd64 / CPython 3.10 wheels。
+- Windows 7 高清壁纸（assets/wallpaper/win7hd01..31.jpg，31 张）：gfdgd-xi/windows7-wallpapers 仓库（GitHub），仅用于非商业教育性桌面模拟。

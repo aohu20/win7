@@ -1,5 +1,7 @@
-欢迎使用 Windows 7 独立版 V2.0！
-V2.0 大更新：新增 11 个内置应用（写字板、表格、演示、任务管理器、图片查看器、压缩管理器、日历、2048、俄罗斯方块、控制面板、应用中心），内置应用总数 27 个。
-随包附带 4 款真实 Windows 开源应用：Blender 4.2.3、OBS Studio 33.0.3、Shotcut 26.11.15、FFmpeg GPL。
-附带 193 个离线 Python 库 wheels（torch / TensorFlow / PySide6 / OpenCV / Pandas 等）与 5 个离线 AI 模型（GPT-2、DistilGPT-2、BERT 中英文、Whisper Small）。
-完整资源包约 5.3 GB（≥5 GB），系统属性显示最低 5 GB 空间要求；完整包分 4 个分卷，解压到同一目录即可合并为 Win7 文件夹。
+欢迎使用 Windows 7 独立版 V2.1！
+V2.1 大更新：新增约 5.3 GB 官方开源资源，完整资源包约 10.96 GB（10.21 GiB），系统最低空间要求提升到 9 GB（可用空间不足时升级助手会提示）。
+离线 AI 模型新增 Qwen2.5 0.5B Instruct、Qwen2.5 Coder 0.5B、FLAN-T5 Base、DistilBERT、GPT-2 Medium，共 10 个模型（7.0 GB）。
+真实桌面应用新增 Audacity 4.0.2、Notepad++ 8.9.9.1，共 6 款（1.0 GB）；离线 Python 库新增 paddlepaddle、onnxruntime-gpu、jaxlib、pyarrow、polars，共 198 个 wheels（2.0 GB）。
+新增 31 张 Windows 7 高清壁纸（显示属性里共 36 张可选）；新增「系统备份与还原」应用：一键创建系统备份、还原到备份时间点，备份自动保留 10 天后删除，启动和运行中自动清理到期备份。
+重做 Windows 7 启动画面、登录欢迎画面与关机画面（四色旗光晕动画与 Win7 品牌界面），并清理剩余 XP 文案：winver / systeminfo / 记事本 / Windows Media Player 12 / Win7-X86 真内核等。
+完整资源包分 6 个分卷（GitHub Release v2.1），全部解压到同一目录即可合并为 Win7 文件夹。

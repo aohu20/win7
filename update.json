@@ -1,15 +1,15 @@
 {
-  "version": "2.21",
+  "version": "2.22",
   "date": "2026-12-29",
-  "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。",
-  "size": 182080,
-  "sha256": "740bf7212daef213eb36ae76c5e8c0538341288f40a4bc8f46a3b7be10f722a8",
-  "asset": "updates/Win7-2.20-to-2.21-patch.zip",
+  "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。",
+  "size": 94699010,
+  "sha256": "da3092726d132f7cfc7243cfa0cc9b1e4b0db8a58ae820089e1508cae89f0227",
+  "asset": "updates/Win7-2.21-to-2.22-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.21/updates/Win7-2.20-to-2.21-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.20-to-2.21-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.20-to-2.21-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.20-to-2.21-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.22/updates/Win7-2.21-to-2.22-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.21-to-2.22-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.21-to-2.22-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.21-to-2.22-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.21",
+      "date": "2026-12-29",
+      "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。"
+    },
     {
       "version": "2.20",
       "date": "2026-12-29",

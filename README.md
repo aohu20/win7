@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.21）
+# Windows 7 模拟器（独立云端版 · V2.22）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -18,6 +18,13 @@ python win7.py
 - `--classic` 使用自绘矢量素材
 - `--no-splash` 跳过启动画面
 - `--upd` 启动后检查云端更新
+
+## V2.22 更新（额外库全部随包 · 每次启动自动检测安装）
+
+- `wheels/` 文件夹补齐全部额外库：PyQt6、PyQt6-WebEngine、PyQt6-sip、PyQt6-Qt6、WebEngine Qt6 二进制、unicorn，以及 wxPython 4.2.2/4.3.2/4.4.0（覆盖 Windows amd64 Python 3.8/3.10/3.11/3.12/3.13）。
+- 每次启动自动检测当前 Python 是否已安装 PyQt6/WebEngine、wxPython、unicorn；缺少任意一项时后台自动从 `wheels/` 离线 pip 安装，不再弹窗询问，安装完成后自动刷新真 IE 内核缓存。
+- 优先完全离线安装；只有离线安装失败时才回退在线 PyPI 源重试。非 Windows 系统不执行自动安装。
+- 手动“安装真 IE 内核”和 WIN7-X86 缺库安装也会优先使用同一份 `wheels/`。
 
 ## V2.21 更新（右键新建快捷方式 / 文件夹与重命名）
 

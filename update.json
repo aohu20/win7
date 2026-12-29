@@ -1,15 +1,15 @@
 {
-  "version": "2.30",
+  "version": "2.31",
   "date": "2026-12-29",
-  "notes": "修复应用中心打开无响应（资源统计改后台线程、不阻塞窗口）；命令提示符打开后强制激活置前并隐藏宿主命令行窗口；商店下载应用桌面右键菜单新增“卸载”，不再提示系统项目不可删除。",
-  "size": 237708,
-  "sha256": "f222448b8a69d842b27e7f336c38595a268aada71ad6f76db1018fb962ddb604",
-  "asset": "updates/Win7-2.29-to-2.30-patch.zip",
+  "notes": "每日迭代：应用商店新增幸运转盘；密码生成器 1.2 新增易混字符排除/批量生成/历史双击复制；修复汇率换算与 IP 查询线程/导入缺陷；全部 56 款应用使用唯一独立图标，商店刷新同步已安装图标；商店标题不再写死应用数量。",
+  "size": 239237,
+  "sha256": "e122bad9679e673e025a2ff81cf41cb8eda198df7ff2ffe2c63cebec3a0283b9",
+  "asset": "updates/Win7-2.30-to-2.31-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.30/updates/Win7-2.29-to-2.30-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.29-to-2.30-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.29-to-2.30-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.29-to-2.30-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.31/updates/Win7-2.30-to-2.31-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.30-to-2.31-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.30-to-2.31-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.30-to-2.31-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.30",
+      "date": "2026-12-29",
+      "notes": "修复应用中心打开无响应（资源统计改后台线程、不阻塞窗口）；命令提示符打开后强制激活置前并隐藏宿主命令行窗口；商店下载应用桌面右键菜单新增“卸载”，不再提示系统项目不可删除。"
+    },
     {
       "version": "2.29",
       "date": "2026-12-29",

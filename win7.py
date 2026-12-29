@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.30"
+VERSION = "2.31"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -743,6 +743,48 @@ def draw_icon(c, x, y, s, kind, tags=()):
         for a in range(8):
             ang = a * math.pi / 4
             line(24 + 12 * math.cos(ang), 24 + 12 * math.sin(ang), 24 + 17 * math.cos(ang), 24 + 17 * math.sin(ang), "#4F5F6F", 3)
+
+    elif kind == "luckywheel":
+        oval(3, 3, 45, 45, "#FFE9A8", "#B8860B", 2)
+        for i, col in enumerate(("#E74C3C", "#F39C12", "#F1C40F", "#2ECC71", "#3498DB", "#9B59B6")):
+            c.create_arc(x + 5 * u, y + 5 * u, x + 43 * u, y + 43 * u, start=90 - i * 60, extent=-60,
+                         style="pieslice", fill=col, outline="#FFFFFF",
+                         width=max(1, int(round(1.2 * u))) if s > 24 else 1, tags=tc)
+        oval(18, 18, 30, 30, "#FFFFFF", "#B8860B", 2)
+        poly([(24, 1), (18, 10), (30, 10)], "#D6362B", "#7A140E", 2)
+
+    elif kind == "passwordkey":
+        rect(4, 4, 44, 44, "#263B5E", "#0F1F3A", 2)
+        oval(12, 8, 32, 28, "#FFD34D", "#B8860B", 3)
+        oval(18, 14, 26, 22, "#263B5E", "#B8860B", 1)
+        line(22, 27, 22, 41, "#FFD34D", 3)
+        line(22, 35, 31, 35, "#FFD34D", 3)
+        line(22, 40, 35, 40, "#FFD34D", 3)
+
+    elif kind == "currency":
+        oval(4, 4, 44, 44, "#2F7D4E", "#174A2A", 2)
+        oval(8, 8, 40, 40, "#3FA866", "#1D6B3B", 1)
+        txt(24, 25, "¥$", 14, "#FFFFFF", True, "DejaVu Sans")
+
+    elif kind.startswith("app_"):
+        aid = kind[4:]
+        code = "".join(ch for ch in aid.upper() if ch.isalnum())[:2] or "AP"
+        h = sum(ord(ch) * (i + 3) for i, ch in enumerate(aid))
+        pal = ("#2563EB", "#B45309", "#0F766E", "#7C3AED", "#BE123C", "#0369A1", "#4D7C0F", "#9D174D",
+               "#4338CA", "#A16207", "#047857", "#B91C1C", "#1D4ED8", "#6D28D9", "#C2410C", "#15803D",
+               "#0E7490", "#A21CAF", "#374151", "#92400E")
+        col = pal[h % len(pal)]
+        sh = (h // 7) % 4
+        if sh == 0:
+            rect(4, 4, 44, 44, col, "#FFFFFF", 2)
+        elif sh == 1:
+            oval(4, 4, 44, 44, col, "#FFFFFF", 2)
+        elif sh == 2:
+            poly([(6, 13), (24, 4), (42, 13), (42, 35), (24, 44), (6, 35)], col, "#FFFFFF", 2)
+        else:
+            poly([(24, 3), (45, 24), (24, 45), (3, 24)], col, "#FFFFFF", 2)
+        rect(15, 4, 33, 9, "#FFFFFF", "", 0)
+        txt(24, 26, code, 13, "#FFFFFF", True, "DejaVu Sans")
 
     elif kind == "weather":
         oval(25, 5, 43, 23, "#FFD34D", "#D99A00", 2)
@@ -9629,7 +9671,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.30"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.31"},
     ]
     cur = [0]
     overlay = [None]
@@ -11833,7 +11875,7 @@ def build_appstore(win, opts):
     head = tk.Frame(root, bg="#DCE9F8", height=58)
     head.pack(fill="x")
     tk.Label(head, text="Win7 应用商店", bg="#DCE9F8", fg="#123A68", font=F(16, True)).pack(side="left", padx=14, pady=8)
-    tk.Label(head, text="55 款应用 + 10 个 AI 模型从独立云端 aohu20/win7-apps 按需下载 · 校验 SHA256 · 应用自动创建桌面快捷方式", bg="#DCE9F8",
+    tk.Label(head, text="应用与 AI 模型从独立云端 aohu20/win7-apps 按需下载 · 校验 SHA256 · 自动创建桌面快捷方式", bg="#DCE9F8",
              fg="#45678B", font=F(9)).pack(side="left", padx=4)
     cloud_lbl = tk.Label(head, text="独立云端：连接中...", bg="#DCE9F8", fg="#2E6B3E", font=F(9, True))
     cloud_lbl.pack(side="right", padx=14)
@@ -12132,6 +12174,29 @@ def build_appstore(win, opts):
             set_status("云端连接失败，继续显示缓存列表：%s" % str(err)[:70], "#9A5B00")
         st["installed"] = win7_store_installed()
         st["err"] = err
+        try:
+            idx_icon = {x["id"]: str(x.get("icon") or "") for x in (st["index"].get("apps") or []) if x.get("kind") != "model"}
+            changed = False
+            for _aid, _im in list(st["installed"].items()):
+                _ic = idx_icon.get(_aid)
+                if _ic and _im.get("_dir") and _im.get("icon") != _ic:
+                    _mp = os.path.join(_im["_dir"], "store_meta.json")
+                    try:
+                        _mm = json.loads(open(_mp, "r", encoding="utf-8").read())
+                        _mm["icon"] = _ic
+                        with open(_mp, "w", encoding="utf-8") as _fh:
+                            json.dump(_mm, _fh, ensure_ascii=False, indent=1)
+                        changed = True
+                    except Exception:
+                        pass
+            if changed:
+                st["installed"] = win7_store_installed()
+                try:
+                    app.desktop.reload_icons()
+                except Exception:
+                    pass
+        except Exception:
+            pass
         render_cats()
         render_list()
         draw_progress()
@@ -13031,7 +13096,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.30 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.31 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -15773,7 +15838,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.30", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.31", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

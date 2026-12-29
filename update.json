@@ -1,13 +1,48 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "date": "2026-12-29",
-  "notes": "Windows 7 独立云端版上线：从 Windows XP 模拟器单独拆出，拥有独立仓库、独立更新通道与独立存储位置（Win7存储点位 / win7_save.json）。默认进入 Windows 7：官方 Harmony 壁纸等 5 张 Win7 主题壁纸、真实 Win7 图标集与开始球、玻璃任务栏、Win7 开始菜单与系统属性、Win7 开机动画；完整内置 IE 内核安装包。",
-  "size": 0,
-  "sha256": "",
-  "asset": "",
-  "urls": [],
-  "full_asset": "Win7-1.0.zip",
-  "full_size": 183746413,
-  "full_sha256": "78ebc8ee1ffc741e9a69ed9b8630daefe1edb99fb0ad561eecf96f3387b801a7",
-  "history": []
+  "notes": "Win7 V2.0 大更新（≥5GB）：新增 11 个内置应用（写字板、表格、演示、任务管理器、图片查看器、压缩管理器、日历、2048、俄罗斯方块、控制面板、应用中心），内置应用共 27 个；附带 Blender、OBS Studio、Shotcut、FFmpeg 四款真实 Windows 开源应用、193 个离线 Python 库 wheels、5 个离线 AI 模型；系统最低空间要求提升到 5 GB；完整资源包 4 个分卷约 5.65 GB。",
+  "size": 134746,
+  "sha256": "6e5b597b9be8f7b8c85168aae8e8c9456144f54b04de391dcb6e6e71accdf00d",
+  "asset": "updates/Win7-1.0-to-2.0-patch.zip",
+  "urls": [
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-1.0-to-2.0-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-1.0-to-2.0-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-1.0-to-2.0-patch.zip"
+  ],
+  "full_asset": "Win7-2.0-part1.zip",
+  "full_size": 5650965099,
+  "parts": [
+    {
+      "name": "Win7-2.0-part1.zip",
+      "size": 1209035941,
+      "sha256": "adc726c0fc6a40d6ce5129a28563a24e8b0ffbfa6dd00480f4ed169b3c58711f",
+      "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part1.zip"
+    },
+    {
+      "name": "Win7-2.0-part2.zip",
+      "size": 1711426459,
+      "sha256": "9ac24ed78dc64075f0a4ec70ca5a02dc86486e7a48edcf6b8e044f34cf4b629a",
+      "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part2.zip"
+    },
+    {
+      "name": "Win7-2.0-part3.zip",
+      "size": 1318488602,
+      "sha256": "c94901c823507a1e6d1154fcea5e1b952cb661bd2209f68f8ca9d8f8669c4a8d",
+      "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part3.zip"
+    },
+    {
+      "name": "Win7-2.0-part4.zip",
+      "size": 1412014097,
+      "sha256": "f18f8ba6aeb127c80263a57be226e6414e8bcce12239359a896d728b2a4057fa",
+      "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part4.zip"
+    }
+  ],
+  "history": [
+    {
+      "version": "1.0",
+      "date": "2026-12-29",
+      "notes": "Windows 7 独立云端版首发：从 XP 模拟器拆分，独立仓库与独立存储位置。"
+    }
+  ]
 }

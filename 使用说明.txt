@@ -1,0 +1,24 @@
+Windows 7 独立版 V2.0（≥5GB 完整资源包）使用说明
+====================================================
+
+本版本完整包分为 4 个分卷 ZIP（都在 GitHub Release v2.0）：
+  Win7-2.0-part1.zip  —— win7.py、README、assets、wheels（真 IE 内核）、apps（4 款真实开源应用）
+  Win7-2.0-part2.zip  —— wheels_extra（193 个离线 Python 库 wheels）
+  Win7-2.0-part3.zip  —— models（GPT-2、DistilGPT-2、BERT 中文）
+  Win7-2.0-part4.zip  —— models（BERT 英文、Whisper Small 语音识别）
+
+安装/解压：
+  1. 将 4 个分卷压缩包解压到【同一个目录】，它们会合并成完整的 Win7/ 文件夹（约 5.3 GB）。
+  2. 进入 Win7 文件夹，运行：python win7.py
+  3. 首次启动按提示选择存储位置，会创建「Win7存储点位」文件夹（win7_save.json 存档）。
+
+从 V1.0 升级：
+  - 可在 V1.0 中点击 Windows Update 自动下载 V2.0 补丁（仅更新程序代码与界面，约 0.5 MB）。
+  - 若需要 ≥5GB 的完整应用与离线资源包，请下载上述 4 个分卷并合并解压；解压后原有存档在「Win7存储点位」中可继续使用。
+  - V2.0 新增的应用中心会显示当前资源总量与 5GB 目标进度。
+
+真实应用说明：
+  Win7/apps/ 中附带的是官方开源 Windows 安装包/便携包，需在 Windows 上解压或安装后使用；在 Linux 云端测试环境只能查看文件与信息。
+  离线 Python 库离线安装示例：
+    python -m pip install --no-index --find-links wheels_extra numpy pandas pillow opencv-python
+  离线 AI 模型配合 wheels_extra 中的 torch / transformers 使用，目录为 Win7/models/。

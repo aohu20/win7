@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.27"
+VERSION = "2.28"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2698,6 +2698,9 @@ def win7_open_local_path(app, path):
             return None
         return app.open_app("imageviewer", path=path, force_new=True)
     if ext in W7_AUDIO_EXT or ext in W7_VIDEO_EXT:
+        if not win7_media_allowed(app, path):
+            app.msgbox("Windows Media Player", "Windows Media Player 只能播放 Windows 7 模拟器内部的音频和视频。", "info")
+            return None
         return app.open_app("wmp", path=path, force_new=True)
     if ext in (".exe", ".msi"):
         app.launch_embedded(path, os.path.basename(path))
@@ -7694,6 +7697,24 @@ def run_qtvideo(path):
     return qapp.exec()
 
 
+def win7_media_allowed(app, path):
+    """Only allow audio/video files stored inside the Windows 7 simulator."""
+    try:
+        real = os.path.realpath(str(path or ""))
+        import tempfile
+        roots = [app.fs_root, os.path.join(tempfile.gettempdir(), "winxp_dl")]
+        for root in roots:
+            rr = os.path.realpath(root)
+            try:
+                if os.path.commonpath([rr, real]) == rr:
+                    return True
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return False
+
+
 def build_wmp(win, opts):
     app = win.app
     playlist = []
@@ -7711,6 +7732,10 @@ def build_wmp(win, opts):
             if not silent:
                 app.msgbox("Windows Media Player", "不支持的媒体格式：\n" + os.path.basename(p), "error")
             return False
+        if not win7_media_allowed(app, p):
+            if not silent:
+                app.msgbox("Windows Media Player", "Windows Media Player 只能播放 Windows 7 模拟器内部的音频和视频（音乐、视频、我的文档、桌面或模拟器下载）。", "info")
+            return False
         key = os.path.normcase(p)
         if key in seen:
             return False
@@ -7727,11 +7752,11 @@ def build_wmp(win, opts):
         except Exception:
             pass
 
-    scan_dir(app.music_dir())
-    try:
-        scan_dir(app.video_dir())
-    except Exception:
-        pass
+    def scan_tree(root):
+        for d in (app.music_dir(), app.video_dir(), app.doc_dir(), app.desk_dir()):
+            scan_dir(d)
+
+    scan_tree(app.fs_root)
     for p in (opts.get("paths") or []):
         add_media(p)
     if opts.get("path"):
@@ -8014,54 +8039,24 @@ def build_wmp(win, opts):
             play_index(sel[0])
 
     def open_media_dialog():
-        try:
-            from tkinter import filedialog
-            paths = filedialog.askopenfilenames(
-                parent=app.root, title="打开媒体文件",
-                filetypes=[("音频和视频", "*.wav *.mp3 *.m4a *.ogg *.flac *.wma *.mp4 *.avi *.mkv *.mov *.wmv *.webm *.flv *.m4v *.mpg *.mpeg"),
-                           ("音频文件", "*.wav *.mp3 *.m4a *.ogg *.flac *.wma"),
-                           ("视频文件", "*.mp4 *.avi *.mkv *.mov *.wmv *.webm *.flv *.m4v *.mpg *.mpeg"),
-                           ("所有文件", "*.*")])
-        except Exception as exc:
-            status_msg("打开文件对话框失败：%s" % str(exc)[:60])
-            return
-        if not paths:
-            return
-        first = len(playlist)
-        added = 0
-        for p in paths:
-            if win7_media_kind(p) == "image":
-                continue
-            if add_media(p):
-                added += 1
-        if added:
-            update_list()
-            select_index(first, False)
-            play_index(first)
+        before = len(playlist)
+        scan_tree(app.fs_root)
+        update_list()
+        added = len(playlist) - before
+        if added > 0:
+            select_index(before, False)
+            status_msg("已从模拟器媒体库添加 %d 个文件" % added)
+        else:
+            status_msg("模拟器媒体库已是最新（音乐/视频/我的文档/桌面）")
 
     def open_image_dialog():
         app.open_app("imageviewer")
 
     def open_folder_dialog():
-        try:
-            from tkinter import filedialog
-            d = filedialog.askdirectory(parent=app.root, title="添加音乐/视频文件夹")
-        except Exception as exc:
-            status_msg("选择文件夹失败：%s" % str(exc)[:60])
-            return
-        if not d:
-            return
-        before = len(playlist)
-        scan_dir(d)
-        update_list()
-        if len(playlist) > before:
-            select_index(before, False)
-            status_msg("已添加 %d 个媒体文件" % (len(playlist) - before))
-        else:
-            status_msg("该文件夹没有支持的音频或视频文件")
+        app.open_app("mymusic")
 
-    XPButton(tools, "打开媒体", command=open_media_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
-    XPButton(tools, "打开文件夹", command=open_folder_dialog, width=84, height=21).pack(side="left", padx=(0, 4))
+    XPButton(tools, "刷新媒体库", command=open_media_dialog, width=84, height=21).pack(side="left", padx=(0, 4))
+    XPButton(tools, "我的音乐", command=open_folder_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
     XPButton(tools, "打开图片", command=open_image_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
     vid_mode_btn = XPButton(tools, "视频：系统", command=lambda: toggle_video_kernel(), width=92, height=21)
     vid_mode_btn.pack(side="left", padx=(0, 4))
@@ -8273,7 +8268,7 @@ def build_display(win, opts):
     c2.create_text(84, 84, text="%d x %d 像素" % (app.W, app.H), anchor="w", font=F(9), fill="#000000")
     c2.create_text(24, 120, text="颜色质量", anchor="w", font=F(9, True), fill="#000000")
     c2.create_text(84, 144, text="最高 (32 位)", anchor="w", font=F(9), fill="#000000")
-    c2.create_text(24, 190, text="提示：默认以窗口方式运行，可用 --size 1024x768 指定窗口大小；\n使用 --fullscreen 可以全屏方式运行。", anchor="w",
+    c2.create_text(24, 190, text="提示：默认以窗口方式运行，可用 --size 1024x768 指定窗口大小；\n按 F10 可随时切换全屏/窗口模式（也可用 --fullscreen 启动）。", anchor="w",
                    font=F(8), fill="#666666", justify="left")
 
     def ok():
@@ -9602,7 +9597,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.27"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.28"},
     ]
     cur = [0]
     overlay = [None]
@@ -12947,7 +12942,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.27 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.28 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -14262,6 +14257,13 @@ class XPApp:
         root.bind_all("<ButtonPress-1>", self._global_click, add="+")
         root.bind_all("<Escape>", self._on_escape, add="+")
         root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
+        root.bind_all("<F10>", self._on_f10, add="+")
+        self._fullscreen = bool(opts.get("fullscreen"))
+        self._normal_geo = None
+        try:
+            self._normal_geo = root.geometry()
+        except Exception:
+            pass
         self.raise_chrome()
         self._save_sig = self._save_tuple()
         if self.persist_enabled:
@@ -15337,6 +15339,43 @@ class XPApp:
         if win is not None and win.alive and win is not self.mgr.active_win():
             self.mgr.activate(win)
 
+    def _on_f10(self, e=None):
+        self.toggle_fullscreen()
+        return "break"
+
+    def toggle_fullscreen(self):
+        try:
+            if not self._fullscreen:
+                try:
+                    self._normal_geo = self.root.geometry()
+                except Exception:
+                    self._normal_geo = None
+                sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+                self._fullscreen = True
+                try:
+                    self.root.attributes("-fullscreen", True)
+                except Exception:
+                    pass
+                self.root.geometry("%dx%d+0+0" % (sw, sh))
+                self._resize_to = (sw, sh)
+                self._apply_resize()
+            else:
+                self._fullscreen = False
+                try:
+                    self.root.attributes("-fullscreen", False)
+                except Exception:
+                    pass
+                geo = self._normal_geo or "%dx%d+40+40" % (min(1024, self.root.winfo_screenwidth() - 40), min(768, self.root.winfo_screenheight() - 90))
+                self.root.geometry(geo)
+                self.root.update_idletasks()
+                w, h = self.root.winfo_width(), self.root.winfo_height()
+                if w > 200 and h > 150:
+                    self._resize_to = (w, h)
+                    self._apply_resize()
+        except Exception:
+            pass
+        return "break"
+
     def _on_escape(self, e):
         if self._upgrade_c is not None:
             if self._upgrade_page[0] == "confirm":
@@ -15641,7 +15680,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.27", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.28", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

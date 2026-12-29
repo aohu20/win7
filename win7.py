@@ -22,7 +22,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.11"
+VERSION = "2.12"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2640,6 +2640,8 @@ class Desktop:
             installed = win7_store_installed()
             for aid in sorted(installed, key=lambda k: str(installed[k].get("name") or k)):
                 meta = installed[aid]
+                if str(meta.get("kind") or "app") == "model":
+                    continue
                 icons.append(dict(id="store_" + aid, label=str(meta.get("name") or aid),
                                   icon=str(meta.get("icon") or "gear"),
                                   cb=lambda m=meta: win7_store_launch(app, m)))
@@ -8472,7 +8474,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.11"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.12"},
     ]
     cur = [0]
     overlay = [None]
@@ -9518,7 +9520,7 @@ def build_control(win, opts):
         ("系统和安全", "sysprops", "查看系统属性、Windows Update 与安全状态", lambda: app.open_app("sysprops")),
         ("备份和还原", "folder", "创建系统备份、还原系统；备份保留 10 天后自动删除", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
-        ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款，SHA256 校验）", lambda: app.open_app("appstore")),
+        ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
         ("应用程序", "gear", "打开应用中心，查看内置与真实桌面应用、离线库和模型", lambda: app.open_app("appcenter")),
         ("任务管理器", "taskmgr", "查看 CPU / 内存占用并结束程序", lambda: app.open_app("taskmgr")),
         ("日期和时间", "desktop", "日历、时钟与备忘录", lambda: app.open_app("calendar")),
@@ -9617,6 +9619,15 @@ def win7_store_dir():
     return d
 
 
+def win7_store_model_root():
+    d = os.path.join(winxp_data_dir(), "Win7_Sim", "模型")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
 def win7_store_cache_path():
     return os.path.join(win7_store_dir(), "store_cache.json")
 
@@ -9653,6 +9664,8 @@ def win7_store_parse(data):
         item["name"] = str(a.get("name") or aid)
         item["version"] = str(a.get("version") or "1.0")
         item["category"] = str(a.get("category") or "其它")
+        item["kind"] = "model" if str(a.get("kind") or "").lower() == "model" else "app"
+        item["model_id"] = str(a.get("model_id") or aid) if item["kind"] == "model" else ""
         item["desc"] = str(a.get("desc") or "")
         item["author"] = str(a.get("author") or "aohu20")
         item["file"] = str(a.get("file") or ("apps/%s.w7app" % aid)).lstrip("/")
@@ -9709,12 +9722,12 @@ def win7_store_save_cache(data):
 
 
 def win7_store_installed():
-    base = win7_store_dir()
     out = {}
+    base = win7_store_dir()
     try:
         names = os.listdir(base)
     except Exception:
-        return out
+        names = []
     for aid in names:
         d = os.path.join(base, aid)
         if not os.path.isdir(d) or aid.startswith("_tmp"):
@@ -9726,12 +9739,57 @@ def win7_store_installed():
         try:
             meta = json.loads(open(meta_p, "r", encoding="utf-8").read())
             if isinstance(meta, dict):
-                meta["id"] = aid
+                meta["id"] = meta.get("id") or aid
+                meta["kind"] = "app"
                 meta["_dir"] = d
-                out[aid] = meta
+                out[meta["id"]] = meta
+        except Exception:
+            pass
+    mbase = win7_store_model_root()
+    try:
+        mnames = os.listdir(mbase)
+    except Exception:
+        mnames = []
+    for mid in mnames:
+        d = os.path.join(mbase, mid)
+        if not os.path.isdir(d) or mid.startswith("_tmp"):
+            continue
+        meta_p = os.path.join(d, "store_meta.json")
+        if not os.path.isfile(meta_p):
+            continue
+        try:
+            meta = json.loads(open(meta_p, "r", encoding="utf-8").read())
+            if isinstance(meta, dict):
+                meta["id"] = meta.get("id") or ("ai-" + mid)
+                meta["kind"] = "model"
+                meta["model_id"] = meta.get("model_id") or mid
+                meta["_dir"] = d
+                out[meta["id"]] = meta
         except Exception:
             pass
     return out
+
+
+def win7_store_entry_urls(entry):
+    aid = str(entry.get("id") or "").strip()
+    urls = []
+    for u in (entry.get("urls") or []):
+        if isinstance(u, str) and u.startswith("http") and u not in urls:
+            urls.append(u)
+    u1 = str(entry.get("url") or "").strip()
+    if u1.startswith("http") and u1 not in urls:
+        urls.append(u1)
+    if urls:
+        extra = []
+        for u in urls:
+            if u.startswith("https://github.com/") and "ghfast.top/" + u not in extra:
+                extra.append("ghfast.top/" + u)
+        for u in extra:
+            if u not in urls:
+                urls.append(u)
+        return urls
+    rel = str(entry.get("file") or ("apps/%s.w7app" % aid)).lstrip("/")
+    return win7_store_urls(rel, str(entry.get("sha256") or "")[:12] or str(int(time.time() // 60)))
 
 
 def win7_store_install(entry, progress=None):
@@ -9741,13 +9799,19 @@ def win7_store_install(entry, progress=None):
     aid = str(entry.get("id") or "").strip()
     if not aid:
         raise RuntimeError("应用条目缺少 id")
-    base = win7_store_dir()
+    is_model = str(entry.get("kind") or "app").lower() == "model"
+    mid = str(entry.get("model_id") or aid).strip() if is_model else ""
+    if is_model and (not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$", mid) or ".." in mid):
+        raise RuntimeError("模型目录名不安全")
+    base = win7_store_model_root() if is_model else win7_store_dir()
     rel = str(entry.get("file") or ("apps/%s.w7app" % aid)).lstrip("/")
-    urls = win7_store_urls(rel, str(entry.get("sha256") or "")[:12] or str(int(time.time() // 60)))
+    urls = win7_store_entry_urls(entry)
     if not urls:
-        raise RuntimeError("应用没有可用下载地址")
+        raise RuntimeError("没有可用下载地址")
     td = tempfile.mkdtemp(prefix="w7store_")
-    pkg = os.path.join(td, aid + ".w7app")
+    pkg = os.path.join(td, aid + (".zip" if is_model else ".w7app"))
+    max_bytes = (2300 * 1024 * 1024) if is_model else (32 * 1024 * 1024)
+    chunk_size = (1024 * 1024) if is_model else 65536
     last = "没有可用下载源"
     got_pkg = False
     for u in urls:
@@ -9758,25 +9822,32 @@ def win7_store_install(entry, progress=None):
             if "api.github.com" in u:
                 hdr["Accept"] = "application/vnd.github.raw"
             req = urllib.request.Request(u, headers=hdr)
-            with urllib.request.urlopen(req, timeout=15) as r:
+            with urllib.request.urlopen(req, timeout=60 if is_model else 15) as r:
                 total = int(r.headers.get("Content-Length") or 0)
                 want = int(entry.get("size") or 0)
                 if want and total and total != want:
                     raise RuntimeError("云端文件大小不符")
                 got = 0
+                last_pct = -1
                 with open(pkg, "wb") as fh:
                     while True:
-                        chunk = r.read(65536)
+                        chunk = r.read(chunk_size)
                         if not chunk:
                             break
                         fh.write(chunk)
                         got += len(chunk)
-                        if got > 32 * 1024 * 1024:
-                            raise RuntimeError("应用包过大")
+                        if got > max_bytes:
+                            raise RuntimeError("模型包过大" if is_model else "应用包过大")
                         if progress:
-                            pct = 5 + int(got * 75 / max(1, want or total or got))
-                            progress(min(80, pct), "正在下载 %s  %.1f / %.1f KB" % (
-                                os.path.basename(rel), got / 1024.0, (want or total or got) / 1024.0))
+                            pct = min(80, 2 + int(got * 78 / max(1, want or total or got)))
+                            if is_model:
+                                if pct != last_pct:
+                                    last_pct = pct
+                                    progress(pct, "正在下载 %s  %s / %s" % (
+                                        os.path.basename(rel), _fmt_size(got), _fmt_size(want or total or got)))
+                            else:
+                                progress(pct, "正在下载 %s  %.1f / %.1f KB" % (
+                                    os.path.basename(rel), got / 1024.0, (want or total or got) / 1024.0))
             if got < 64:
                 raise RuntimeError("下载内容为空")
             sha = str(entry.get("sha256") or "").strip().lower()
@@ -9785,7 +9856,7 @@ def win7_store_install(entry, progress=None):
                     progress(84, "正在校验 SHA256 ...")
                 h = hashlib.sha256()
                 with open(pkg, "rb") as fh:
-                    for blk in iter(lambda: fh.read(65536), b""):
+                    for blk in iter(lambda: fh.read(1024 * 1024), b""):
                         h.update(blk)
                 if h.hexdigest().lower() != sha:
                     raise RuntimeError("SHA256 校验失败")
@@ -9807,6 +9878,11 @@ def win7_store_install(entry, progress=None):
     stage = os.path.join(base, "_tmp_%s_%d" % (aid, int(time.time() * 1000)))
     try:
         os.makedirs(stage, exist_ok=True)
+        if is_model:
+            allowed = (".py", ".txt", ".md", ".json", ".png", ".gif", ".wav", ".jpg", ".bin",
+                       ".safetensors", ".model", ".tiktoken", ".vocab", ".merges", ".onnx", ".pt", ".pth")
+        else:
+            allowed = (".py", ".txt", ".md", ".json", ".png", ".gif", ".wav", ".jpg")
         with zipfile.ZipFile(pkg) as z:
             for info in z.infolist():
                 name = info.filename.replace("\\", "/")
@@ -9814,21 +9890,45 @@ def win7_store_install(entry, progress=None):
                     continue
                 parts = [p for p in name.split("/") if p not in ("", ".")]
                 if not parts or any(p == ".." for p in parts) or os.path.isabs(name):
-                    raise RuntimeError("应用包路径不安全")
+                    raise RuntimeError("压缩包路径不安全")
                 ext = os.path.splitext(name)[1].lower()
-                if ext not in (".py", ".txt", ".md", ".json", ".png", ".gif", ".wav", ".jpg"):
-                    raise RuntimeError("应用包包含不支持的文件类型：" + ext)
-                if len(parts) > 3:
+                if ext not in allowed:
+                    raise RuntimeError("压缩包包含不支持的文件类型：" + ext)
+                if is_model:
+                    if parts[0] != mid:
+                        raise RuntimeError("模型包目录不匹配：" + parts[0])
+                    if len(parts) > 4:
+                        raise RuntimeError("模型包目录层级过深")
+                elif len(parts) > 3:
                     raise RuntimeError("应用包目录层级过深")
                 dst = os.path.join(stage, *parts)
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 with z.open(info) as src_fh, open(dst, "wb") as out_fh:
-                    shutil.copyfileobj(src_fh, out_fh, 65536)
-        if not os.path.isfile(os.path.join(stage, "main.py")):
-            raise RuntimeError("应用包缺少 main.py")
+                    shutil.copyfileobj(src_fh, out_fh, 1024 * 1024 if is_model else 65536)
         meta = dict(entry)
         meta["installed_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
         meta["source"] = "https://github.com/%s" % WIN7_STORE_REPO
+        if is_model:
+            mdir = os.path.join(stage, mid)
+            if not os.path.isdir(mdir):
+                raise RuntimeError("模型包缺少目录：" + mid)
+            if not [f for f in os.listdir(mdir) if os.path.isfile(os.path.join(mdir, f))]:
+                raise RuntimeError("模型包为空")
+            with open(os.path.join(mdir, "store_meta.json"), "w", encoding="utf-8") as fh:
+                json.dump(meta, fh, ensure_ascii=False, indent=1)
+            target = os.path.join(base, mid)
+            if os.path.isdir(target):
+                shutil.rmtree(target, ignore_errors=True)
+            os.replace(mdir, target)
+            try:
+                os.rmdir(stage)
+            except Exception:
+                pass
+            if progress:
+                progress(100, "模型安装完成")
+            return dict(meta, _dir=target, model_id=mid, kind="model")
+        if not os.path.isfile(os.path.join(stage, "main.py")):
+            raise RuntimeError("应用包缺少 main.py")
         with open(os.path.join(stage, "store_meta.json"), "w", encoding="utf-8") as fh:
             json.dump(meta, fh, ensure_ascii=False, indent=1)
         target = os.path.join(base, aid)
@@ -9837,7 +9937,7 @@ def win7_store_install(entry, progress=None):
         os.replace(stage, target)
         if progress:
             progress(100, "安装完成")
-        return dict(meta, _dir=target)
+        return dict(meta, _dir=target, kind="app")
     except Exception:
         shutil.rmtree(stage, ignore_errors=True)
         raise
@@ -9847,6 +9947,16 @@ def win7_store_install(entry, progress=None):
 
 def win7_store_launch(app, meta):
     aid = str(meta.get("id") or "")
+    if str(meta.get("kind") or "app") == "model":
+        mid = str(meta.get("model_id") or aid)
+        d = str(meta.get("_dir") or os.path.join(win7_store_model_root(), mid))
+        try:
+            names = sorted(n for n in os.listdir(d) if os.path.isfile(os.path.join(d, n)))
+        except Exception:
+            names = []
+        app.msgbox("AI 模型", "模型“%s”已安装。\n\n模型目录：%s\n包含：%s\n\n可在应用中心 → 离线 AI 模型 查看，配合 transformers / torch 离线加载使用。" % (
+            meta.get("name", mid), d, "、".join(names[:8]) or "（空）"), "info")
+        return None
     d = str(meta.get("_dir") or os.path.join(win7_store_dir(), aid))
     main_p = os.path.join(d, "main.py")
     if not os.path.isfile(main_p):
@@ -9891,7 +10001,6 @@ def win7_store_launch(app, meta):
 
 
 def win7_store_remove(app, aid):
-    d = os.path.join(win7_store_dir(), aid)
     try:
         wins = getattr(app, "_store_wins", {}) or {}
         w = wins.get(aid)
@@ -9900,7 +10009,16 @@ def win7_store_remove(app, aid):
                 w.close()
             except Exception:
                 pass
-        shutil.rmtree(d, ignore_errors=True)
+        inst = win7_store_installed().get(aid) or {}
+        targets = [os.path.join(win7_store_dir(), aid)]
+        if inst.get("_dir"):
+            targets.append(inst["_dir"])
+        if inst.get("kind") == "model":
+            mid = inst.get("model_id") or aid
+            targets.append(os.path.join(win7_store_model_root(), mid))
+        for d in targets:
+            if d and os.path.isdir(d):
+                shutil.rmtree(d, ignore_errors=True)
         return True
     except Exception:
         return False
@@ -9914,7 +10032,7 @@ def build_appstore(win, opts):
     head = tk.Frame(root, bg="#DCE9F8", height=58)
     head.pack(fill="x")
     tk.Label(head, text="Win7 应用商店", bg="#DCE9F8", fg="#123A68", font=F(16, True)).pack(side="left", padx=14, pady=8)
-    tk.Label(head, text="55 款应用从独立云端 aohu20/win7-apps 按需下载安装 · 校验 SHA256 · 自动创建桌面快捷方式", bg="#DCE9F8",
+    tk.Label(head, text="55 款应用 + 10 个 AI 模型从独立云端 aohu20/win7-apps 按需下载 · 校验 SHA256 · 应用自动创建桌面快捷方式", bg="#DCE9F8",
              fg="#45678B", font=F(9)).pack(side="left", padx=4)
     cloud_lbl = tk.Label(head, text="独立云端：连接中...", bg="#DCE9F8", fg="#2E6B3E", font=F(9, True))
     cloud_lbl.pack(side="right", padx=14)
@@ -9960,7 +10078,7 @@ def build_appstore(win, opts):
     d_name.pack(fill="x", padx=12, pady=(12, 2))
     d_meta = tk.Label(right, text="", bg="#FFFFFF", fg="#5B7187", font=F(9), anchor="nw", justify="left", wraplength=220)
     d_meta.pack(fill="x", padx=12, pady=2)
-    d_desc = tk.Label(right, text="从独立云端下载的应用会安装到 Win7存储点位 的模拟应用商店目录。", bg="#FFFFFF",
+    d_desc = tk.Label(right, text="从独立云端下载的应用安装到 Win7_Sim/应用商店，AI 模型安装到 Win7_Sim/模型。", bg="#FFFFFF",
                       fg="#2F4357", font=F(10), anchor="nw", justify="left", wraplength=220)
     d_desc.pack(fill="x", padx=12, pady=8)
     d_state = tk.Label(right, text="", bg="#FFFFFF", fg="#2E6B3E", font=F(9, True), anchor="nw", justify="left",
@@ -9997,7 +10115,7 @@ def build_appstore(win, opts):
         cc = {}
         for a in apps:
             cc[a["category"]] = cc.get(a["category"], 0) + 1
-        items = [("all", "全部应用 (%d)" % len(apps)), ("installed", "已安装 (%d)" % len(installed))]
+        items = [("all", "全部条目 (%d)" % len(apps)), ("installed", "已安装 (%d)" % len(installed))]
         for k in sorted(cc):
             items.append(("cat:" + k, "%s (%d)" % (k, cc[k])))
         return items
@@ -10069,6 +10187,7 @@ def build_appstore(win, opts):
                 _setbtn(uninstall_btn, None, True)
                 return
             is_inst = a["id"] in st["installed"]
+            is_model = a.get("kind") == "model"
             d_name.configure(text=a["name"])
             d_meta.configure(text="版本 %s  ·  %s  ·  %s\n大小 %s  ·  作者 %s\n独立云端：%s" % (
                 a["version"], a["category"], a["id"], _fmt_size(a["size"]), a["author"], WIN7_STORE_REPO))
@@ -10076,11 +10195,17 @@ def build_appstore(win, opts):
             if is_inst:
                 im = st["installed"][a["id"]]
                 up = ver_tuple(a["version"]) > ver_tuple(im.get("version"))
-                d_state.configure(text="状态：已安装%s\n安装时间：%s\n点击“打开应用”即可运行%s" % (
-                    "（可更新到 %s）" % a["version"] if up else "", im.get("installed_at", ""),
-                    "；也支持直接卸载" if not up else ""), fg="#2E6B3E")
+                if is_model:
+                    d_state.configure(text="状态：模型已安装%s\n安装时间：%s\n模型目录：%s\n点击“查看模型位置”查看目录%s" % (
+                        "（可更新到 %s）" % a["version"] if up else "", im.get("installed_at", ""),
+                        im.get("_dir", ""), "；也支持直接卸载" if not up else ""), fg="#2E6B3E")
+                else:
+                    d_state.configure(text="状态：已安装%s\n安装时间：%s\n点击“打开应用”即可运行%s" % (
+                        "（可更新到 %s）" % a["version"] if up else "", im.get("installed_at", ""),
+                        "；也支持直接卸载" if not up else ""), fg="#2E6B3E")
             else:
-                d_state.configure(text="状态：未安装\n点击“下载并安装”从独立云端获取，校验通过后安装。", fg="#9A5B00")
+                d_state.configure(text="状态：未安装\n点击“%s”从独立云端获取，校验通过后安装。" % (
+                    "下载模型" if is_model else "下载并安装"), fg="#9A5B00")
         except Exception:
             pass
         sync_buttons()
@@ -10102,13 +10227,14 @@ def build_appstore(win, opts):
         busy = st["busy"]
         loading = st["loading"]
         try:
+            is_model = bool(a and a.get("kind") == "model")
             if a and a["id"] in inst:
                 up = ver_tuple(a["version"]) > ver_tuple(inst[a["id"]].get("version"))
-                _setbtn(install_btn, "更新到 v%s" % a["version"] if up else "重新下载", busy or loading)
-                _setbtn(open_btn, None, busy)
+                _setbtn(install_btn, ("更新模型到 v%s" if is_model else "更新到 v%s") % a["version"] if up else "重新下载", busy or loading)
+                _setbtn(open_btn, "查看模型位置" if is_model else "打开应用", busy)
                 _setbtn(uninstall_btn, None, busy)
             else:
-                _setbtn(install_btn, "下载并安装", busy or loading or not a)
+                _setbtn(install_btn, "下载模型" if is_model else "下载并安装", busy or loading or not a)
                 _setbtn(open_btn, None, True)
                 _setbtn(uninstall_btn, None, True)
         except Exception:
@@ -10143,8 +10269,10 @@ def build_appstore(win, opts):
             st["index"] = data
             st["online"] = True
             win7_store_save_cache(data)
-            cloud_lbl.configure(text="独立云端：已连接 · %d 款应用" % len(data.get("apps") or []), fg="#2E6B3E")
-            set_status("云端列表已刷新：%d 款应用（%s）" % (len(data.get("apps") or []), WIN7_STORE_REPO), "#2E6B3E")
+            _all = data.get("apps") or []
+            _nm = len([x for x in _all if x.get("kind") == "model"])
+            cloud_lbl.configure(text="独立云端：已连接 · %d 款应用 + %d 个 AI 模型" % (len(_all) - _nm, _nm), fg="#2E6B3E")
+            set_status("云端列表已刷新：%d 款应用 + %d 个 AI 模型（%s）" % (len(_all) - _nm, _nm, WIN7_STORE_REPO), "#2E6B3E")
         elif not st["index"]:
             cache = win7_store_load_cache()
             if cache:
@@ -10213,15 +10341,22 @@ def build_appstore(win, opts):
         st["installed"] = win7_store_installed()
         st["prog"] = 100 if meta else 0
         if meta:
-            set_status("%s 安装成功，已在桌面创建快捷方式，可双击桌面图标或点击“打开应用”运行。" % meta.get("name", aid), "#2E6B3E")
-            try:
-                app.desktop.reload_icons()
-            except Exception:
-                pass
-            try:
-                app.notify("应用商店", "%s 已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid))
-            except Exception:
-                pass
+            if meta.get("kind") == "model":
+                set_status("%s 模型下载完成并已安装到 Win7_Sim/模型 目录。" % meta.get("name", aid), "#2E6B3E")
+                try:
+                    app.notify("应用商店", "%s 模型已从独立云端下载并安装。" % meta.get("name", aid))
+                except Exception:
+                    pass
+            else:
+                set_status("%s 安装成功，已在桌面创建快捷方式，可双击桌面图标或点击“打开应用”运行。" % meta.get("name", aid), "#2E6B3E")
+                try:
+                    app.desktop.reload_icons()
+                except Exception:
+                    pass
+                try:
+                    app.notify("应用商店", "%s 已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid))
+                except Exception:
+                    pass
         else:
             set_status("安装失败：%s" % str(err)[:100], "#B03030")
             try:
@@ -10259,12 +10394,19 @@ def build_appstore(win, opts):
                 app.desktop.reload_icons()
             except Exception:
                 pass
-            set_status("已卸载：%s（桌面快捷方式已移除）" % a["name"], "#3D5A78")
+            if a.get("kind") == "model":
+                set_status("已卸载模型：%s" % a["name"], "#3D5A78")
+            else:
+                set_status("已卸载：%s（桌面快捷方式已移除）" % a["name"], "#3D5A78")
             render_cats()
             render_list(True)
             sync_buttons()
             draw_progress()
-        msgbox(app, "卸载应用", "确定卸载“%s”吗？\n应用目录会被删除，应用内保存的数据也会一并删除。" % a["name"],
+        if a.get("kind") == "model":
+            _qtxt = "确定卸载模型“%s”吗？\n模型目录会被删除，之后需要重新从独立云端下载。" % a["name"]
+        else:
+            _qtxt = "确定卸载“%s”吗？\n应用目录会被删除，应用内保存的数据也会一并删除。" % a["name"]
+        msgbox(app, "卸载模型" if a.get("kind") == "model" else "卸载应用", _qtxt,
                "question", buttons=[("卸载", True, True), ("取消", False, False)], on_result=done)
 
     def on_pick(e=None):
@@ -10429,7 +10571,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.11 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.12 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -12462,7 +12604,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.11", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.12", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

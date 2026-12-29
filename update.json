@@ -1,14 +1,14 @@
 {
-  "version": "2.11",
+  "version": "2.12",
   "date": "2026-12-29",
-  "notes": "Win7 V2.11 更新：新增内置「Win7 应用商店」（内置应用共 29 个），独立云端仓库 aohu20/win7-apps 提供 55 款应用；支持分类筛选、搜索、详情、下载进度、SHA256 校验、安装/打开/卸载与离线缓存；从应用商店下载安装的应用自动在桌面创建快捷方式，卸载同步移除。资源包仍沿用 V2.1 的 6 个分卷（约 10.96 GB）。",
-  "size": 152819,
-  "sha256": "61454c25970ebb7e821638656756e7ae99211aeb8d74dd30c6833c94f9f0137e",
-  "asset": "updates/Win7-2.1-to-2.11-patch.zip",
+  "notes": "Win7 V2.12 更新：应用商店新增「AI 模型」分类，10 个离线 AI 模型（DistilBERT、DistilGPT-2、BERT 中英文、GPT-2、Whisper Small、FLAN-T5、Qwen2.5 0.5B、Qwen2.5 Coder 0.5B、GPT-2 Medium，共约 7 GB）全部进入应用商店，共 55 款应用 + 10 个模型（65 个条目）。模型从独立云端 aohu20/win7-apps 的 Release models-v1 按需下载，支持进度、大小与 SHA256 校验、安装到 Win7_Sim/模型、卸载；应用仍自动创建桌面快捷方式。",
+  "size": 155282,
+  "sha256": "9b1cdb4cc35d74bcf9bfb209189ead5f37175858a6c2209028cc08819050e449",
+  "asset": "updates/Win7-2.11-to-2.12-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.1-to-2.11-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.1-to-2.11-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.1-to-2.11-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.11-to-2.12-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.11-to-2.12-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.11-to-2.12-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -85,6 +85,38 @@
       "version": "2.1",
       "date": "2026-12-29",
       "notes": "V2.1 大更新：总资源约 10.96 GB，新增 5 个离线模型、2 款真实应用、5 组离线库、31 张壁纸，备份与还原（保留10天）。",
+      "full_size": 10964529373,
+      "parts": [
+        {
+          "name": "Win7-2.1-part1.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+        },
+        {
+          "name": "Win7-2.1-part2.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+        },
+        {
+          "name": "Win7-2.1-part3.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+        },
+        {
+          "name": "Win7-2.1-part4.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+        },
+        {
+          "name": "Win7-2.1-part5.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+        },
+        {
+          "name": "Win7-2.1-part6.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+        }
+      ]
+    },
+    {
+      "version": "2.11",
+      "date": "2026-12-29",
+      "notes": "V2.11 新增内置应用商店（55 款应用，独立云端 aohu20/win7-apps），下载应用自动创建桌面快捷方式；资源沿用 V2.1 的 6 个分卷。",
       "full_size": 10964529373,
       "parts": [
         {

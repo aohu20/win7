@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.19"
+VERSION = "2.20"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -9232,7 +9232,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.19"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.20"},
     ]
     cur = [0]
     overlay = [None]
@@ -9511,6 +9511,18 @@ def build_imageviewer(win, opts):
                 images.append((n, os.path.join(wdir, n)))
     except Exception:
         pass
+    try:
+        for f in getattr(app, "dl_files", []):
+            nm = str(f.get("name") or "")
+            if os.path.splitext(nm)[1].lower() in W7_IMAGE_EXT:
+                try:
+                    tp = app.release_dl_file(f)
+                    if os.path.isfile(tp):
+                        images.append((nm + "（下载）", tp))
+                except Exception:
+                    pass
+    except Exception:
+        pass
     if opts.get("path") and os.path.isfile(opts["path"]):
         images.insert(0, (os.path.basename(opts["path"]), opts["path"]))
     st = {"idx": 0, "zoom": 1.0, "rot": 0, "photo": None}
@@ -9536,7 +9548,7 @@ def build_imageviewer(win, opts):
     def show():
         cv.delete("all")
         if not images:
-            cv.create_text(280, 180, text="没有可显示的图片\n可将图片放入「我的图片」文件夹", fill="#CCCCCC", font=F(11))
+            cv.create_text(280, 180, text="没有可显示的图片\n可将图片放入「我的图片」文件夹，或点击“打开图片”", fill="#CCCCCC", font=F(11))
             lbl.configure(text="图片查看器 · 0 张")
             return
         st["idx"] %= len(images)
@@ -9579,8 +9591,36 @@ def build_imageviewer(win, opts):
             msgbox(app, "图片查看器", "已设为桌面壁纸。", "info")
         else:
             msgbox(app, "图片查看器", "只有 Windows 7 主题壁纸可以直接设为桌面壁纸。\n当前图片：" + nm, "info")
+
+    def open_external():
+        try:
+            from tkinter import filedialog
+            paths = filedialog.askopenfilenames(
+                parent=app.root, title="打开本地图片",
+                filetypes=[("图片文件", "*.png *.jpg *.jpeg *.gif *.bmp"), ("所有文件", "*.*")])
+        except Exception as exc:
+            msgbox(app, "图片查看器", "打开文件对话框失败：\n" + str(exc)[:200], "error")
+            return
+        added = 0
+        first = None
+        for p in paths or []:
+            if not os.path.isfile(p) or win7_media_kind(p) != "image":
+                continue
+            key = os.path.normcase(os.path.abspath(p))
+            if any(os.path.normcase(os.path.abspath(x[1])) == key for x in images):
+                continue
+            images.append((os.path.basename(p), os.path.abspath(p)))
+            if first is None:
+                first = len(images) - 1
+            added += 1
+        if added:
+            st["idx"] = first
+            st["zoom"] = 1.0
+            st["rot"] = 0
+            show()
+
     for lab, cb in [("上一张", lambda: step(-1)), ("下一张", lambda: step(1)), ("放大 +", lambda: zoom(0.25)),
-                    ("缩小 -", lambda: zoom(-0.25)), ("旋转", rotate), ("设为壁纸", set_wall)]:
+                    ("缩小 -", lambda: zoom(-0.25)), ("旋转", rotate), ("设为壁纸", set_wall), ("打开图片", open_external)]:
         XPButton(bf, lab, command=cb, width=72, height=22).pack(side="right", padx=2)
     cv.bind("<Left>", lambda e: step(-1))
     cv.bind("<Right>", lambda e: step(1))
@@ -12344,7 +12384,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.19 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.20 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -14044,6 +14084,22 @@ class XPApp:
         pth = "\\".join(list(f.get("path") or []) + [f.get("name") or ""])
         nm = f.get("name") or ""
         ext = os.path.splitext(nm)[1].lower()
+        if ext in W7_IMAGE_EXT:
+            try:
+                tp = self.release_dl_file(f)
+                self.open_app("imageviewer", path=tp, force_new=True)
+                return
+            except Exception as exc:
+                self.msgbox("打开图片", "无法用图片查看器打开：\n" + str(exc)[:200], "error")
+                return
+        if ext in W7_AUDIO_EXT or ext in W7_VIDEO_EXT:
+            try:
+                tp = self.release_dl_file(f)
+                self.open_app("wmp", path=tp, force_new=True)
+                return
+            except Exception as exc:
+                self.msgbox("打开媒体", "无法用播放器打开：\n" + str(exc)[:200], "error")
+                return
 
         def do(res):
             if not res or res == "cancel":
@@ -14591,7 +14647,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.19", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.20", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

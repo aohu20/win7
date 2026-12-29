@@ -1,15 +1,15 @@
 {
-  "version": "2.19",
+  "version": "2.20",
   "date": "2026-12-29",
-  "notes": "真实本地媒体播放器：WAV/MP3 真实音频播放与控制；视频调用系统播放器或切换内置 Qt 视频内核；图片查看器保留。",
-  "size": 173556,
-  "sha256": "833faa3b6326975aa13da9040361f5763f7a0b52bccb188c0afd8e30a264c682",
-  "asset": "updates/Win7-2.18-to-2.19-patch.zip",
+  "notes": "图片查看器支持“打开图片”选择本地图片，自动收录 IE 下载图片；C:\\下载 中双击图片/音视频直接用内置应用打开。",
+  "size": 174452,
+  "sha256": "11f281220081a8e213f51c6f7058679c7c7f0cb90699e8c56764310dea4de223",
+  "asset": "updates/Win7-2.19-to-2.20-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.19/updates/Win7-2.18-to-2.19-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.18-to-2.19-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.18-to-2.19-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.18-to-2.19-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.20/updates/Win7-2.19-to-2.20-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.19-to-2.20-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.19-to-2.20-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.19-to-2.20-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.19",
+      "date": "2026-12-29",
+      "notes": "真实本地媒体播放器：WAV/MP3 音频播放与控制；视频系统播放器/Qt内核；图片查看器保留。"
+    },
     {
       "version": "2.18",
       "date": "2026-12-29",

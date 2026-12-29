@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.26"
+VERSION = "2.27"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2693,6 +2693,9 @@ def win7_open_local_path(app, path):
             data = {}
         return win7_open_shortcut(app, data, os.path.dirname(path))
     if ext in W7_IMAGE_EXT:
+        if not win7_image_allowed(app, path):
+            app.msgbox("图片查看器", "图片查看器只能查看 Windows 7 模拟器内部的图片（我的图片、壁纸或模拟器下载）。", "info")
+            return None
         return app.open_app("imageviewer", path=path, force_new=True)
     if ext in W7_AUDIO_EXT or ext in W7_VIDEO_EXT:
         return app.open_app("wmp", path=path, force_new=True)
@@ -8027,30 +8030,17 @@ def build_wmp(win, opts):
         first = len(playlist)
         added = 0
         for p in paths:
+            if win7_media_kind(p) == "image":
+                continue
             if add_media(p):
                 added += 1
         if added:
             update_list()
             select_index(first, False)
-            if len(paths) == 1 and win7_media_kind(paths[0]) == "image":
-                app.open_app("imageviewer", path=paths[0], force_new=True)
-            else:
-                play_index(first)
+            play_index(first)
 
     def open_image_dialog():
-        try:
-            from tkinter import filedialog
-            paths = filedialog.askopenfilenames(
-                parent=app.root, title="打开图片（使用图片查看器）",
-                filetypes=[("图片文件", "*.png *.jpg *.jpeg *.gif *.bmp"), ("所有文件", "*.*")])
-        except Exception as exc:
-            status_msg("打开图片对话框失败：%s" % str(exc)[:60])
-            return
-        for i, p in enumerate(paths or []):
-            if win7_media_kind(p) == "image":
-                app.open_app("imageviewer", path=p, force_new=True)
-                if i == 0:
-                    status_msg("已用图片查看器打开：%s" % os.path.basename(p))
+        app.open_app("imageviewer")
 
     def open_folder_dialog():
         try:
@@ -9612,7 +9602,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.26"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.27"},
     ]
     cur = [0]
     overlay = [None]
@@ -10048,6 +10038,25 @@ def build_localfolder(win, opts):
 
 
 # ---------------------------------------------------------------- image viewer
+def win7_image_allowed(app, path):
+    """Only allow images stored inside the Windows 7 simulator."""
+    try:
+        real = os.path.realpath(str(path or ""))
+        import tempfile
+        roots = [app.pics_dir(), os.path.join(assets_root(), "wallpaper"),
+                 os.path.join(tempfile.gettempdir(), "winxp_dl")]
+        for root in roots:
+            rr = os.path.realpath(root)
+            try:
+                if os.path.commonpath([rr, real]) == rr:
+                    return True
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return False
+
+
 def build_imageviewer(win, opts):
     app = win.app
     images = []
@@ -10076,7 +10085,7 @@ def build_imageviewer(win, opts):
                     pass
     except Exception:
         pass
-    if opts.get("path") and os.path.isfile(opts["path"]):
+    if opts.get("path") and os.path.isfile(opts["path"]) and win7_image_allowed(app, opts["path"]):
         images.insert(0, (os.path.basename(opts["path"]), opts["path"]))
     st = {"idx": 0, "zoom": 1.0, "rot": 0, "photo": None}
     cv = tk.Canvas(win.content, bg="#101010", highlightthickness=0)
@@ -10101,7 +10110,7 @@ def build_imageviewer(win, opts):
     def show():
         cv.delete("all")
         if not images:
-            cv.create_text(280, 180, text="没有可显示的图片\n可将图片放入「我的图片」文件夹，或点击“打开图片”", fill="#CCCCCC", font=F(11))
+            cv.create_text(280, 180, text="没有可显示的图片\n可将图片放入模拟器「我的图片」文件夹，或点击“我的图片”", fill="#CCCCCC", font=F(11))
             lbl.configure(text="图片查看器 · 0 张")
             return
         st["idx"] %= len(images)
@@ -10146,34 +10155,10 @@ def build_imageviewer(win, opts):
             msgbox(app, "图片查看器", "只有 Windows 7 主题壁纸可以直接设为桌面壁纸。\n当前图片：" + nm, "info")
 
     def open_external():
-        try:
-            from tkinter import filedialog
-            paths = filedialog.askopenfilenames(
-                parent=app.root, title="打开本地图片",
-                filetypes=[("图片文件", "*.png *.jpg *.jpeg *.gif *.bmp"), ("所有文件", "*.*")])
-        except Exception as exc:
-            msgbox(app, "图片查看器", "打开文件对话框失败：\n" + str(exc)[:200], "error")
-            return
-        added = 0
-        first = None
-        for p in paths or []:
-            if not os.path.isfile(p) or win7_media_kind(p) != "image":
-                continue
-            key = os.path.normcase(os.path.abspath(p))
-            if any(os.path.normcase(os.path.abspath(x[1])) == key for x in images):
-                continue
-            images.append((os.path.basename(p), os.path.abspath(p)))
-            if first is None:
-                first = len(images) - 1
-            added += 1
-        if added:
-            st["idx"] = first
-            st["zoom"] = 1.0
-            st["rot"] = 0
-            show()
+        app.open_app("mypics")
 
     for lab, cb in [("上一张", lambda: step(-1)), ("下一张", lambda: step(1)), ("放大 +", lambda: zoom(0.25)),
-                    ("缩小 -", lambda: zoom(-0.25)), ("旋转", rotate), ("设为壁纸", set_wall), ("打开图片", open_external)]:
+                    ("缩小 -", lambda: zoom(-0.25)), ("旋转", rotate), ("设为壁纸", set_wall), ("我的图片", open_external)]:
         XPButton(bf, lab, command=cb, width=72, height=22).pack(side="right", padx=2)
     cv.bind("<Left>", lambda e: step(-1))
     cv.bind("<Right>", lambda e: step(1))
@@ -12962,7 +12947,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.26 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.27 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -15656,7 +15641,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.26", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.27", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

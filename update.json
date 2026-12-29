@@ -1,15 +1,15 @@
 {
-  "version": "2.26",
+  "version": "2.27",
   "date": "2026-12-29",
-  "notes": "新增 500MB Win7 音效库：43 个 Win7 官方原版音效优先，另收录 1494 个在线真实音效，共 1537 个；控制面板/开始菜单打开，支持分类搜索播放与随机播放；音效包在应用内下载。",
-  "size": 239784,
-  "sha256": "8010219dd6e1bad2c93dbebe65a4e384ed0f4b69c2f2a92ac0d5478a470ed268",
-  "asset": "updates/Win7-2.25-to-2.26-patch.zip",
+  "notes": "图片查看器仅限查看 Win7 模拟器内部图片（我的图片/壁纸/模拟器下载），移除本机文件选择对话框；外部图片路径调用会被拦截，媒体播放器的打开图片改为只进入模拟器图片查看器。",
+  "size": 239946,
+  "sha256": "58fc25b38d4d3267398604b33fbdb3d577e9c1806df04b952d9a41cf9d10dee8",
+  "asset": "updates/Win7-2.26-to-2.27-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.26/updates/Win7-2.25-to-2.26-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.25-to-2.26-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.25-to-2.26-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.25-to-2.26-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.27/updates/Win7-2.26-to-2.27-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.26-to-2.27-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.26-to-2.27-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.26-to-2.27-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.26",
+      "date": "2026-12-29",
+      "notes": "新增 500MB Win7 音效库：43 个 Win7 官方原版音效优先，另收录 1494 个在线真实音效，共 1537 个；控制面板/开始菜单打开，支持分类搜索播放与随机播放；音效包在应用内下载。"
+    },
     {
       "version": "2.25",
       "date": "2026-12-29",

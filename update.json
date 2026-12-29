@@ -1,15 +1,15 @@
 {
-  "version": "2.23",
+  "version": "2.24",
   "date": "2026-12-29",
-  "notes": "应用商店新增“可更新”分类与 ↑ 标记，自动检测可更新应用；进制转换 1.1、日期计算器 1.1、单位换算 1.1 新功能上线。",
-  "size": 183835,
-  "sha256": "7a93dc1307d753849a6ac7a49881ea77accf92a3e2e0f8b2582a1c376fbd2038",
-  "asset": "updates/Win7-2.22-to-2.23-patch.zip",
+  "notes": "修复应用商店并发拉取镜像时被 jsDelivr 旧缓存覆盖、应用版本仍显示 1.0 的问题；现在选取版本号最高的清单。",
+  "size": 184240,
+  "sha256": "249c13e182c4f6381e2ddf79d6666366cead4791a087d6b45ea2668922c5efab",
+  "asset": "updates/Win7-2.23-to-2.24-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.23/updates/Win7-2.22-to-2.23-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.22-to-2.23-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.22-to-2.23-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.22-to-2.23-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.24/updates/Win7-2.23-to-2.24-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.23-to-2.24-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.23-to-2.24-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.23-to-2.24-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.23",
+      "date": "2026-12-29",
+      "notes": "应用商店新增“可更新”分类与 ↑ 标记，自动检测可更新应用；进制转换 1.1、日期计算器 1.1、单位换算 1.1 新功能上线。"
+    },
     {
       "version": "2.22",
       "date": "2026-12-29",

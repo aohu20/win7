@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "date": "2026-12-29",
+  "notes": "Windows 7 独立云端版上线：从 Windows XP 模拟器单独拆出，拥有独立仓库、独立更新通道与独立存储位置（Win7存储点位 / win7_save.json）。默认进入 Windows 7：官方 Harmony 壁纸等 5 张 Win7 主题壁纸、真实 Win7 图标集与开始球、玻璃任务栏、Win7 开始菜单与系统属性、Win7 开机动画；完整内置 IE 内核安装包。",
+  "size": 0,
+  "sha256": "",
+  "asset": "",
+  "urls": [],
+  "full_asset": "Win7-1.0.zip",
+  "full_size": 183746413,
+  "full_sha256": "78ebc8ee1ffc741e9a69ed9b8630daefe1edb99fb0ad561eecf96f3387b801a7",
+  "history": []
+}

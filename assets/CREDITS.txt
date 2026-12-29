@@ -1,0 +1,46 @@
+Windows XP assets bundled in this folder were downloaded from public GitHub repositories:
+
+1. RebornXP (https://github.com/d0ngle8k/RebornXP)
+   - wallpaper/*.jpg      Windows XP official wallpapers (Bliss, Azul, Autumn, Ascent, Follow, Friend,
+                          Moonflower, Radiance, Red Moon Desert, Tulips, Wind)
+   - icons/*.png          XP Luna icons (My Computer, My Documents, Recycle Bin, IE6, WMP9, Notepad,
+                          Calculator, Minesweeper, Paint, Command Prompt, Solitaire, System Properties,
+                          Display Properties, folders, drives, power options, ...), converted from the
+                          original 100x100 PNGs to 16/24/32/48/64 px RGBA sprites.
+   - img/boot_logo.jpg    XP boot splash logo
+   - img/logo_h.png       Horizontal "Microsoft Windows xp" logo
+   - img/flag.png         XP flag, cropped from xp_logo.png
+   - img/start.png        Start button; img/start_hover.png is a brightness-adjusted copy
+   - sounds/*.wav         XP system sounds (Startup, Logon, Logoff, Shutdown, Ding, Critical Stop,
+                          Exclamation, Minimize, Restore, Menu Command, Balloon, Recycle, Start),
+                          converted from MP3 to mono 22.05 kHz 16-bit WAV.
+
+2. ShizukuIchi/winXP (https://github.com/ShizukuIchi/winXP)
+   - icons/user_*.png     User tile avatar shown on the welcome screen and in the Start menu.
+
+3. B00merang-Artwork/Windows-XP (https://github.com/B00merang-Artwork/Windows-XP)
+   - icons/msg_error_*.png, msg_warn_*.png, msg_info_*.png   XP message-box icons.
+
+Wallpapers, logos and artwork are the property of Microsoft Corporation; they are included here only
+for non-commercial, educational desktop-simulation purposes. winxp.py falls back to built-in vector
+drawings whenever a file in this folder is missing.
+
+
+Windows 7 assets added in V2.0 were downloaded from public GitHub repositories:
+
+4. B00merang-Artwork/Windows-7 (https://github.com/B00merang-Artwork/Windows-7)
+   - icons7/*.png         Windows 7 style icons (Computer, Recycle Bin, folders, documents, pictures,
+                          music, Notepad, Calculator, Command Prompt, Paint, Minesweeper, Solitaire,
+                          Display Properties, System, IE, WMP, Run, Search, Help, user, dialogs, ...),
+                          converted from the 128px sources to 16/24/32/48/64 px RGBA sprites.
+
+5. B00merang-Project/windows-7 (https://github.com/B00merang-Project/windows-7)
+   - win7/start.png, win7/start_hover.png   Windows 7 Start orb (normal / hover).
+
+6. gfdgd-xi/windows7-wallpapers (https://github.com/gfdgd-xi/windows7-wallpapers)
+   - wallpaper/win7.jpg (Harmony default), win7_lake.jpg, win7_fall.jpg, win7_flower.jpg,
+     dawn.jpg           Official Windows 7 wallpapers (also used by the XP small-update "dawn" option).
+
+Wallpapers, logos and artwork are the property of Microsoft Corporation; they are included here only
+for non-commercial, educational desktop-simulation purposes. winxp.py falls back to built-in vector
+drawings whenever a file in this folder is missing.

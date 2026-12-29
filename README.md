@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.24）
+# Windows 7 模拟器（独立云端版 · V2.25）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -18,6 +18,12 @@ python win7.py
 - `--classic` 使用自绘矢量素材
 - `--no-splash` 跳过启动画面
 - `--upd` 启动后检查云端更新
+
+## V2.25 更新（Win7 专属原版音效）
+
+- 全部 13 个系统音效已从 XP 音效替换为 Windows 7 原版音效：启动、登录、注销、关机、错误、警告、提示、最小化、还原、回收站、菜单、开始导航等。
+- 音效源文件来自 Windows 7 默认音效包（winsounds.com Windows 7 default sounds），保持原有 `assets/sounds/*.wav` 文件名，播放逻辑无需改动。
+- WinXP 目录音效不受影响。
 
 ## V2.24 更新（修复应用商店显示旧版本号）
 

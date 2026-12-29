@@ -2,8 +2,8 @@
   "version": "2.22",
   "date": "2026-12-29",
   "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。",
-  "size": 94699010,
-  "sha256": "da3092726d132f7cfc7243cfa0cc9b1e4b0db8a58ae820089e1508cae89f0227",
+  "size": 19552531,
+  "sha256": "7c2b2a3b6c101eae9310eefbf12fc7e1fdaa724cd845ec287129a886505c2990",
   "asset": "updates/Win7-2.21-to-2.22-patch.zip",
   "urls": [
     "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.22/updates/Win7-2.21-to-2.22-patch.zip",

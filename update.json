@@ -1,14 +1,14 @@
 {
-  "version": "2.15",
+  "version": "2.16",
   "date": "2026-12-29",
-  "notes": "应用独立图标：天气查询、IP 查询、二维码生成器、飞机大战不再使用 IE 浏览器图标，改为各自独立图标；后续新增应用也必须使用独立图标。",
-  "size": 159027,
-  "sha256": "d8fd8ff7725c45561b382cb51961119cfe07d30e8965c7302706f77bca4d0d2e",
-  "asset": "updates/Win7-2.14-to-2.15-patch.zip",
+  "notes": "修复启动卡死：IE 内核探测改为后台线程并缓存结果，单个解释器探测超时缩短到 8 秒，界面不再长时间无响应。",
+  "size": 159506,
+  "sha256": "a6650790fa3554622190e30da97e38ddc67ca4f5fd0501c88b4e7b4e4d074ee7",
+  "asset": "updates/Win7-2.15-to-2.16-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.14-to-2.15-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.14-to-2.15-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.14-to-2.15-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.15-to-2.16-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.15-to-2.16-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.15-to-2.16-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -51,6 +51,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.15",
+      "date": "2026-12-29",
+      "notes": "应用独立图标：天气查询、IP 查询、二维码生成器、飞机大战改为各自独立图标；后续新增应用必须使用独立图标。"
+    },
     {
       "version": "2.14",
       "date": "2026-12-29",

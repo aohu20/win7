@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.15"
+VERSION = "2.16"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5145,7 +5145,7 @@ def _py_has_wx(exe):
         kw = {}
         if sys.platform.startswith("win"):
             kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        r = subprocess.run([exe, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=25, **kw)
+        r = subprocess.run([exe, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=8, **kw)
         return (r.stdout or b"").strip() == b"1"
     except Exception:
         return False
@@ -5178,8 +5178,13 @@ def wxie_available():
     return bool(wxie_python())
 
 
-def ie_kernel_available():
-    return bool(wxie_available() or qtweb_available())
+_IE_KERNEL_CACHE = [None]
+
+
+def ie_kernel_available(refresh=False):
+    if refresh or _IE_KERNEL_CACHE[0] is None:
+        _IE_KERNEL_CACHE[0] = bool(wxie_available() or qtweb_available())
+    return bool(_IE_KERNEL_CACHE[0])
 
 
 def _spawn_ie(args_tail):
@@ -8522,7 +8527,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.15"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.16"},
     ]
     cur = [0]
     overlay = [None]
@@ -11039,7 +11044,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.15 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.16 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -11911,8 +11916,8 @@ class XPApp:
         self._save_sig = self._save_tuple()
         if self.persist_enabled:
             self._autosave_id = root.after(15000, self._autosave)
-        if self.persist_enabled and sys.platform.startswith("win") and not self.wheels_prompted and not ie_kernel_available() and qtweb_wheels_present():
-            root.after(900, self._ask_install_qt)
+        if self.persist_enabled and sys.platform.startswith("win") and not self.wheels_prompted and qtweb_wheels_present():
+            root.after(900, self._start_ie_probe)
         if self.persist_enabled and not opts.get("no_upd"):
             root.after(3000, lambda: self.check_update(silent=True))
         if not opts.get("no_upd") and not opts.get("shot"):
@@ -12391,8 +12396,37 @@ class XPApp:
         self.quit_app()
 
     # ---- bundled QtWebEngine ("real IE kernel") installer
-    def _ask_install_qt(self):
-        if not self.running or ie_kernel_available() or self.wheels_prompted:
+    def _start_ie_probe(self):
+        if not self.running or self.wheels_prompted:
+            return
+        if not sys.platform.startswith("win") or not qtweb_wheels_present():
+            return
+        res = {"done": False, "ok": True}
+
+        def work():
+            try:
+                res["ok"] = bool(ie_kernel_available())
+            except Exception:
+                res["ok"] = True
+            res["done"] = True
+
+        threading.Thread(target=work, daemon=True).start()
+
+        def poll():
+            if not self.running:
+                return
+            if not res["done"]:
+                self.root.after(150, poll)
+                return
+            if not res["ok"]:
+                self._ask_install_qt(True)
+
+        self.root.after(150, poll)
+
+    def _ask_install_qt(self, known=False):
+        if not self.running or self.wheels_prompted:
+            return
+        if not known and ie_kernel_available():
             return
         if not sys.platform.startswith("win") or not qtweb_wheels_present():
             return
@@ -12424,7 +12458,9 @@ class XPApp:
             return
         self._qt_result = None
         ok, msg = r
-        if ok and ie_kernel_available():
+        if ok:
+            _IE_KERNEL_CACHE[0] = True
+        if ok and ie_kernel_available(refresh=True):
             self.msgbox("Windows 7", "真 IE 内核安装完成！\n\n现在打开 IE，在地址栏输入网址（如 www.douyin.com），\n会用 Chromium 内核窗口打开，可显示视频与脚本网页。", "info")
         else:
             self.msgbox("Windows 7", "真 IE 内核安装失败：\n" + (msg or "")[:400] + "\n\n可手动在命令行执行：\npython -m pip install --no-index --find-links wheels PyQt6 PyQt6-WebEngine", "error")
@@ -13073,7 +13109,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.15", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.16", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

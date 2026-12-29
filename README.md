@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.25）
+# Windows 7 模拟器（独立云端版 · V2.26）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -18,6 +18,14 @@ python win7.py
 - `--classic` 使用自绘矢量素材
 - `--no-splash` 跳过启动画面
 - `--upd` 启动后检查云端更新
+
+## V2.26 更新（500MB 音效库 · Win7 官方原版优先）
+
+- 新增“Win7 音效库”应用（控制面板 / 开始菜单 / 应用列表入口），支持分类、搜索、双击播放、随机播放与停止。
+- 收录 43 个 Windows 7 官方原版默认音效，排在音效库最前。
+- 在线收录真实免费音效：sat0oshi/free-sound-effects（CC0，500 个）、mydevspace2/free-sfx-download（CC0，521 个）、Meta Open Sound · Oculus Audio Pack 01（CC BY 4.0，472 个）。
+- 共 1537 个 WAV 音效，约 500MB；补丁保持小体积，500MB 音效包在应用内逐个下载并解压到数据目录，也可从 GitHub Release 单独下载 `Win7-SoundPack-500MB.zip`。
+- 音效均为上网找到的真实音频，不使用原创合成音效。
 
 ## V2.25 更新（Win7 专属原版音效）
 

@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.25"
+VERSION = "2.26"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2205,6 +2205,7 @@ class Win7StartMenu:
                 dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
                 dict(label="Win7 应用商店（独立云端）", icon="gear", cmd=lambda: app.open_app("appstore")),
                 dict(label="AI 模型启动器", icon="wmp", cmd=lambda: app.open_app("aihub")),
+                dict(label="Win7 音效库（500MB）", icon="volume", cmd=lambda: app.open_app("soundlib")),
                 dict(label="应用中心（9GB 资源）", icon="gear", cmd=lambda: app.open_app("appcenter")),
                 dict(label="系统备份与还原", icon="folder", cmd=lambda: app.open_app("backupmgr")),
                 dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
@@ -9611,7 +9612,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.25"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.26"},
     ]
     cur = [0]
     overlay = [None]
@@ -10878,6 +10879,7 @@ def build_control(win, opts):
         ("图片查看器", "pics", "浏览我的图片与 Windows 7 壁纸", lambda: app.open_app("imageviewer")),
         ("压缩管理器", "folder", "备份文档为 ZIP 或解压 ZIP", lambda: app.open_app("zipmgr")),
         ("声音", "volume", "调节系统音量", lambda: app.show_volume_popup()),
+        ("Win7 音效库", "volume", "500MB 在线音效：Win7 官方原版优先 + CC0 音效包", lambda: app.open_app("soundlib")),
         ("用户账户", "user", "当前账户：Administrator（管理员）", lambda: msgbox(app, "用户账户", "当前用户：Administrator\n账户类型：管理员\n计算机名：DANJIE-PC\n工作组：WORKGROUP", "info")),
         ("网络和共享中心", "network", "网络状态与共享设置", lambda: msgbox(app, "网络和共享中心", "本地连接：已连接\nIPv4：192.168.1.100\nDNS：8.8.8.8\n网络发现：已启用", "info")),
         ("设备和打印机", "hd", "设备与驱动器列表", lambda: msgbox(app, "设备和打印机", "设备列表：\n· 键盘 / 鼠标\n· 显示适配器\n· 本地磁盘 (C:) 40 GB\n· 本地磁盘 (D:) 20 GB\n· 网络打印机（未连接）", "info")),
@@ -12960,7 +12962,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.25 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.26 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -13027,6 +13029,383 @@ def build_appcenter(win, opts):
     win.extra = {"stats": stats, "fill": fill, "open": open_selected}
     win.after(100, render_center)
 
+def win7_soundlib_dir():
+    p = os.path.join(assets_root(), "sounds_extra")
+    if os.path.isfile(os.path.join(p, "catalog.json")):
+        return p
+    return os.path.join(winxp_data_dir(), "Win7_Sim", "音效库")
+
+
+WIN7_SOUNDPACK_URL = "https://github.com/aohu20/win7/releases/download/v2.26/Win7-SoundPack-500MB.zip"
+
+
+def win7_soundlib_items():
+    d = win7_soundlib_dir()
+    cp = os.path.join(d, "catalog.json")
+    items = []
+    try:
+        raw = json.load(open(cp, "r", encoding="utf-8"))
+        for it in raw.get("items") or []:
+            f = os.path.join(d, str(it.get("file") or ""))
+            if os.path.isfile(f):
+                x = dict(it)
+                x["path"] = f
+                x["size"] = os.path.getsize(f)
+                items.append(x)
+    except Exception:
+        pass
+    if not items and os.path.isdir(d):
+        for r, _ds, fs in os.walk(d):
+            for f in fs:
+                if f.lower().endswith(".wav"):
+                    p = os.path.join(r, f)
+                    items.append({"name": os.path.splitext(f)[0], "file": os.path.relpath(p, d), "path": p,
+                                  "category": "Win7 官方音效" if "win7_official" in r else "其他音效",
+                                  "size": os.path.getsize(p), "duration": 0, "source": "", "author": "", "license": ""})
+    return items
+
+
+def win7_play_file(path):
+    if sys.platform.startswith("win"):
+        try:
+            import winsound
+            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            return True
+        except Exception:
+            return False
+    return False
+
+
+def win7_stop_file():
+    if sys.platform.startswith("win"):
+        try:
+            import winsound
+            winsound.PlaySound(None, 0)
+        except Exception:
+            pass
+
+
+def build_soundlib(win, opts):
+    app = win.app
+    bg = "#F1F5FA"
+    root = tk.Frame(win.content, bg=bg)
+    root.pack(fill="both", expand=True)
+    items_all = win7_soundlib_items()
+    off_n = len([x for x in items_all if x.get("category") == "Win7 官方音效"])
+    total_mb = sum(x.get("size") or 0 for x in items_all) / 1048576.0
+    head = tk.Frame(root, bg="#DCE9F8", height=62)
+    head.pack(fill="x")
+    tk.Label(head, text="Win7 音效库", bg="#DCE9F8", fg="#123A68", font=F(16, True)).pack(side="left", padx=14, pady=8)
+    head_lbl = tk.Label(head, text="Win7 官方原版音效优先 · 在线 CC0 音效 · 共 %d 个 · %.1f MB" % (len(items_all), total_mb),
+                        bg="#DCE9F8", fg="#45678B", font=F(9))
+    head_lbl.pack(side="left", padx=4)
+    bar = tk.Frame(root, bg=bg)
+    bar.pack(fill="x", padx=12, pady=(8, 4))
+    tk.Label(bar, text="搜索", bg=bg, fg="#2C4A6B", font=F(10)).pack(side="left")
+    q_var = tk.StringVar()
+    q_ent = tk.Entry(bar, textvariable=q_var, font=F(10), relief="solid", bd=1)
+    q_ent.pack(side="left", fill="x", expand=True, padx=(6, 8), ipady=3)
+    status = tk.Label(bar, text="", bg=bg, fg="#2E6B3E", font=F(9, True), anchor="e")
+    status.pack(side="right", padx=(8, 0))
+    dl_btn = XPButton(bar, "音效包已安装" if items_all else "下载 500MB 音效包", command=lambda: start_download(), width=132, height=24)
+    dl_btn.pack(side="right", padx=(6, 0))
+    body = tk.Frame(root, bg=bg)
+    body.pack(fill="both", expand=True, padx=12, pady=4)
+    left = tk.Frame(body, bg=bg, width=210)
+    left.pack(side="left", fill="y")
+    cats = tk.Listbox(left, font=F(10), bg="#FFFFFF", relief="solid", bd=1, width=25, activestyle="none",
+                      selectbackground="#316AC5", selectforeground="white", highlightthickness=0, exportselection=False)
+    cats.pack(fill="both", expand=True)
+    mid = tk.Frame(body, bg=bg)
+    mid.pack(side="left", fill="both", expand=True, padx=(8, 8))
+    lb = tk.Listbox(mid, font=F(10), bg="#FFFFFF", relief="solid", bd=1, activestyle="none",
+                    selectbackground="#316AC5", selectforeground="white", highlightthickness=0, exportselection=False)
+    lb.pack(fill="both", expand=True)
+    pwrap = tk.Frame(mid, bg=bg)
+    pwrap.pack(fill="x", pady=(6, 0))
+    btns = tk.Frame(pwrap, bg=bg)
+    btns.pack(fill="x")
+    play_btn = XPButton(btns, "播放所选", command=lambda: play_sel(), width=92, height=26)
+    play_btn.pack(side="left", padx=(0, 5))
+    stop_btn = XPButton(btns, "停止播放", command=lambda: do_stop(), width=84, height=26)
+    stop_btn.pack(side="left", padx=4)
+    rand_btn = XPButton(btns, "随机播放", command=lambda: play_random(), width=84, height=26)
+    rand_btn.pack(side="left", padx=4)
+    open_btn = XPButton(btns, "打开目录", command=lambda: open_dir(), width=84, height=26)
+    open_btn.pack(side="left", padx=4)
+    right = tk.Frame(body, bg="#FFFFFF", width=255, highlightthickness=1, highlightbackground="#B9CADD")
+    right.pack(side="left", fill="y")
+    right.pack_propagate(False)
+    d_name = tk.Label(right, text="选择左侧分类和音效", bg="#FFFFFF", fg="#123A68", font=F(13, True), anchor="nw",
+                      justify="left", wraplength=230)
+    d_name.pack(fill="x", padx=12, pady=(12, 2))
+    d_meta = tk.Label(right, text="Win7 官方原版音效排在最前；其余来自 OpenGameArt CC0 免费音效包。", bg="#FFFFFF",
+                      fg="#5B7187", font=F(9), anchor="nw", justify="left", wraplength=230)
+    d_meta.pack(fill="x", padx=12, pady=2)
+    d_desc = tk.Label(right, text="双击列表中的音效即可播放。\n\n快捷键：Enter 播放，Space 随机播放。", bg="#FFFFFF",
+                      fg="#2F4357", font=F(10), anchor="nw", justify="left", wraplength=230)
+    d_desc.pack(fill="x", padx=12, pady=8)
+    d_state = tk.Label(right, text="", bg="#FFFFFF", fg="#2E6B3E", font=F(9, True), anchor="nw", justify="left",
+                       wraplength=230)
+    d_state.pack(fill="x", padx=12, pady=4)
+    tk.Label(right, text="来源：Windows 7 默认音效包 · winsounds.com\n扩展：OpenGameArt CC0 音效包\n许可：CC0（可自由使用，无需署名）", bg="#F3F7FB",
+             fg="#61788E", font=F(8), anchor="w", justify="left", wraplength=225).pack(side="bottom", fill="x", padx=8, pady=8, ipady=4)
+    state = {"cat": "全部", "visible": [], "query": ""}
+
+    def set_status(t, color="#2E6B3E"):
+        try:
+            status.configure(text=t, fg=color)
+        except Exception:
+            pass
+
+    def fmt_dur(x):
+        try:
+            x = float(x or 0)
+            return "%.1f 秒" % x if x else "未知"
+        except Exception:
+            return "未知"
+
+    def cats_list():
+        cc = []
+        if off_n:
+            cc.append(("Win7 官方音效", off_n))
+        seen = {}
+        for it in items_all:
+            c = it.get("category") or "其他音效"
+            if c == "Win7 官方音效":
+                continue
+            seen[c] = seen.get(c, 0) + 1
+        for c, n in seen.items():
+            cc.append((c, n))
+        out = [("全部", len(items_all))]
+        out += cc
+        return out
+
+    def fill_cats():
+        cats.delete(0, "end")
+        for i, (c, n) in enumerate(cats_list()):
+            cats.insert("end", "%s（%d）" % (c, n))
+            if c == state["cat"]:
+                cats.selection_set(i)
+
+    def visible_items():
+        c = state["cat"]
+        q = state["query"].strip().lower()
+        out = []
+        for it in items_all:
+            if c != "全部" and it.get("category") != c:
+                continue
+            if q and q not in (it.get("name") or "").lower() and q not in (it.get("file") or "").lower() and q not in (it.get("source") or "").lower():
+                continue
+            out.append(it)
+        out.sort(key=lambda x: (0 if x.get("category") == "Win7 官方音效" else 1, str(x.get("category") or ""), str(x.get("name") or "")))
+        return out
+
+    def fill_items(keep=None):
+        lb.delete(0, "end")
+        vis = visible_items()
+        state["visible"] = vis
+        for it in vis:
+            lb.insert("end", "▶ %s   [%s]" % (it.get("name") or it.get("file"), it.get("category") or ""))
+        sel = 0
+        if keep is not None:
+            for i, it in enumerate(vis):
+                if it is keep:
+                    sel = i
+                    break
+        if vis:
+            lb.selection_set(sel)
+            on_sel()
+        else:
+            d_name.configure(text="没有匹配的音效")
+            d_meta.configure(text="请更换分类或搜索关键词。")
+            d_desc.configure(text="")
+            d_state.configure(text="")
+        set_status("当前显示 %d / %d 个" % (len(vis), len(items_all)))
+
+    def selected():
+        s = lb.curselection()
+        if not s:
+            return None
+        i = int(s[0])
+        return state["visible"][i] if 0 <= i < len(state["visible"]) else None
+
+    def on_sel(e=None):
+        it = selected()
+        if not it:
+            return
+        d_name.configure(text=it.get("name") or it.get("file"))
+        d_meta.configure(text="分类：%s\n来源：%s\n作者：%s\n许可：%s\n大小：%.2f MB · 时长：%s" % (
+            it.get("category") or "-", it.get("source") or "Win7 官方 / OpenGameArt", it.get("author") or "-",
+            it.get("license") or "CC0", (it.get("size") or 0) / 1048576.0, fmt_dur(it.get("duration"))))
+        d_desc.configure(text=(it.get("desc") or "Windows 7 音效库音频文件")[:180])
+        d_state.configure(text="文件：" + os.path.basename(it.get("path") or ""))
+
+    def play_item(it, random_next=False):
+        if not it:
+            set_status("请先选择一个音效。", "#A33A2A")
+            return False
+        p = it.get("path")
+        if not p or not os.path.isfile(p):
+            set_status("文件不存在。", "#A33A2A")
+            return False
+        ok = win7_play_file(p)
+        if ok:
+            set_status("正在播放：" + (it.get("name") or os.path.basename(p)))
+            d_state.configure(text="正在播放…")
+        else:
+            set_status("已选中（当前系统由 Windows winsound 播放）")
+            d_state.configure(text="Windows 下点击播放即可听到声音")
+        return True
+
+    def play_sel():
+        it = selected()
+        if not it:
+            app.msgbox("音效库", "请先在列表中选择一个音效。", "info")
+            return False
+        return play_item(it)
+
+    def do_stop():
+        win7_stop_file()
+        set_status("已停止播放。")
+        d_state.configure(text="已停止")
+
+    def play_random():
+        vis = state["visible"]
+        if not vis:
+            return
+        import random
+        it = random.choice(vis)
+        fill_items(keep=it)
+        play_item(it)
+
+    def open_dir():
+        d = win7_soundlib_dir()
+        try:
+            os.makedirs(d, exist_ok=True)
+            if sys.platform.startswith("win"):
+                os.startfile(d)
+            else:
+                set_status("音效目录：" + d)
+        except Exception:
+            set_status("音效目录：" + d)
+
+    def on_cat(e=None):
+        s = cats.curselection()
+        if not s:
+            return
+        names = [x[0] for x in cats_list()]
+        i = int(s[0])
+        if 0 <= i < len(names):
+            state["cat"] = names[i]
+            fill_items()
+
+    def on_search(*a):
+        state["query"] = q_var.get().strip()
+        fill_items()
+
+    dl_state = {"busy": False, "q": queue.Queue()}
+
+    def start_download():
+        if dl_state["busy"]:
+            return
+        if items_all and os.path.isfile(os.path.join(win7_soundlib_dir(), "catalog.json")):
+            set_status("音效包已安装：共 %d 个音效。" % len(items_all))
+            return
+        dl_state["busy"] = True
+        set_status("开始下载 500MB 音效包…")
+        qq = dl_state["q"]
+
+        def worker():
+            tmp = ""
+            try:
+                dest_dir = os.path.join(winxp_data_dir(), "Win7_Sim", "音效库")
+                os.makedirs(dest_dir, exist_ok=True)
+                tmp = os.path.join(winxp_data_dir(), "Win7_Sim", "soundpack.zip.part")
+                req = urllib.request.Request(WIN7_SOUNDPACK_URL, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=90) as r, open(tmp, "wb") as f:
+                    total = int(r.headers.get("Content-Length") or 0)
+                    got = 0
+                    last = 0
+                    while True:
+                        b = r.read(1024 * 1024)
+                        if not b:
+                            break
+                        f.write(b)
+                        got += len(b)
+                        if got - last >= 4 * 1024 * 1024:
+                            last = got
+                            qq.put(("p", got, total))
+                qq.put(("x", 0, 0))
+                import zipfile
+                base = os.path.abspath(dest_dir)
+                with zipfile.ZipFile(tmp) as z:
+                    for info in z.infolist():
+                        n = info.filename.replace("\\", "/")
+                        if n.startswith("sounds_extra/"):
+                            n = n[len("sounds_extra/"):]
+                        if not n or n.endswith("/"):
+                            continue
+                        target = os.path.abspath(os.path.join(base, n))
+                        if not target.startswith(base + os.sep):
+                            continue
+                        os.makedirs(os.path.dirname(target), exist_ok=True)
+                        with z.open(info) as src, open(target, "wb") as dst:
+                            shutil.copyfileobj(src, dst, 1024 * 1024)
+                try:
+                    os.remove(tmp)
+                except Exception:
+                    pass
+                qq.put(("ok", 0, 0))
+            except Exception as exc:
+                qq.put(("err", 0, str(exc)[:160]))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+        def poll():
+            try:
+                while True:
+                    kind, a, b = dl_state["q"].get_nowait()
+                    if kind == "p":
+                        if b > 0:
+                            set_status("正在下载 500MB 音效包：%d%%（%.0f / %.0f MB）" % (a * 100 / b, a / 1048576.0, b / 1048576.0))
+                        else:
+                            set_status("正在下载 500MB 音效包：%.0f MB" % (a / 1048576.0))
+                    elif kind == "x":
+                        set_status("下载完成，正在解压音效包…")
+                    elif kind == "ok":
+                        dl_state["busy"] = False
+                        items_all[:] = win7_soundlib_items()
+                        total_mb2 = sum(x.get("size") or 0 for x in items_all) / 1048576.0
+                        head_lbl.configure(text="Win7 官方原版音效优先 · 在线 CC0 音效 · 共 %d 个 · %.1f MB" % (len(items_all), total_mb2))
+                        fill_cats()
+                        fill_items()
+                        set_status("音效包安装完成：共 %d 个音效。" % len(items_all))
+                        return
+                    elif kind == "err":
+                        dl_state["busy"] = False
+                        set_status("音效包下载失败：" + str(b), "#A33A2A")
+                        return
+            except queue.Empty:
+                pass
+            if dl_state["busy"] and win.alive:
+                win.after(150, poll)
+
+        poll()
+
+    q_var.trace_add("write", on_search)
+    cats.bind("<<ListboxSelect>>", on_cat)
+    lb.bind("<<ListboxSelect>>", on_sel)
+    lb.bind("<Double-Button-1>", lambda e: play_sel())
+    win.content.bind("<Return>", lambda e: play_sel())
+    win.content.bind("<space>", lambda e: play_random())
+    fill_cats()
+    fill_items()
+    win.extra = {"items": items_all, "visible": lambda: state["visible"], "play_item": play_item,
+                 "play_selected": play_sel, "stop": do_stop, "random": play_random,
+                 "set_category": lambda c: (state.__setitem__("cat", c), fill_items())}
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -13064,6 +13443,7 @@ APP_REG = {
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),
     "backupmgr": dict(title="系统备份与还原", icon="folder", w=760, h=520, build=build_backupmgr, single=True),
+    "soundlib": dict(title="Win7 音效库", icon="volume", w=940, h=610, build=build_soundlib, single=True),
 }
 
 
@@ -15276,7 +15656,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.25", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.26", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

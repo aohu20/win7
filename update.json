@@ -1,15 +1,15 @@
 {
-  "version": "2.25",
+  "version": "2.26",
   "date": "2026-12-29",
-  "notes": "Win7 全部 13 个系统音效替换为 Windows 7 原版音效（启动/登录/注销/关机/提示/最小化/回收站等），不再是 XP 音效。",
-  "size": 1268539,
-  "sha256": "ab2e82bc8cd6c8bedf47c42be8dc1d54a1121d2f0c86243073680219189709c1",
-  "asset": "updates/Win7-2.24-to-2.25-patch.zip",
+  "notes": "新增 500MB Win7 音效库：43 个 Win7 官方原版音效优先，另收录 1494 个在线真实音效，共 1537 个；控制面板/开始菜单打开，支持分类搜索播放与随机播放；音效包在应用内下载。",
+  "size": 239784,
+  "sha256": "8010219dd6e1bad2c93dbebe65a4e384ed0f4b69c2f2a92ac0d5478a470ed268",
+  "asset": "updates/Win7-2.25-to-2.26-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.25/updates/Win7-2.24-to-2.25-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.24-to-2.25-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.24-to-2.25-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.24-to-2.25-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.26/updates/Win7-2.25-to-2.26-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.25-to-2.26-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.25-to-2.26-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.25-to-2.26-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.25",
+      "date": "2026-12-29",
+      "notes": "Win7 全部 13 个系统音效替换为 Windows 7 原版音效（启动/登录/注销/关机/提示/最小化/回收站等），不再是 XP 音效。"
+    },
     {
       "version": "2.24",
       "date": "2026-12-29",

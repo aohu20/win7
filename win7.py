@@ -7,6 +7,7 @@ import io
 import json
 import math
 import os
+import queue
 import random
 import re
 import shutil
@@ -22,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.12"
+VERSION = "2.13"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2160,6 +2161,7 @@ class Win7StartMenu:
                 dict(label="控制面板", icon="control", cmd=lambda: app.open_app("control")),
                 dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
                 dict(label="Win7 应用商店（独立云端）", icon="gear", cmd=lambda: app.open_app("appstore")),
+                dict(label="AI 模型启动器", icon="wmp", cmd=lambda: app.open_app("aihub")),
                 dict(label="应用中心（9GB 资源）", icon="gear", cmd=lambda: app.open_app("appcenter")),
                 dict(label="系统备份与还原", icon="folder", cmd=lambda: app.open_app("backupmgr")),
                 dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
@@ -2183,6 +2185,7 @@ class Win7StartMenu:
             ("small", "表格", "docs", lambda: app.open_app("spreadsheet")),
             ("small", "应用中心", "gear", lambda: app.open_app("appcenter")),
             ("small", "应用商店", "gear", lambda: app.open_app("appstore")),
+            ("small", "AI 模型", "wmp", lambda: app.open_app("aihub")),
             ("small", "画图", "paint", lambda: app.open_app("paint")),
             ("small", "计算器", "calc", lambda: app.open_app("calc")),
             ("small", "命令提示符", "cmd", lambda: app.open_app("cmd")),
@@ -2626,6 +2629,7 @@ class Desktop:
             dict(id="sysprops", label="系统属性", icon="sysprops", cb=lambda: app.open_app("sysprops")),
             dict(id="appcenter", label="应用中心", icon="gear", cb=lambda: app.open_app("appcenter")),
     dict(id="appstore", label="应用商店", icon="gear", cb=lambda: app.open_app("appstore")),
+            dict(id="aihub", label="AI 模型", icon="wmp", cb=lambda: app.open_app("aihub")),
             dict(id="backupmgr", label="备份和还原", icon="folder", cb=lambda: app.open_app("backupmgr")),
             dict(id="control", label="控制面板", icon="control", cb=lambda: app.open_app("control")),
             dict(id="wordpad", label="写字板", icon="notepad", cb=lambda: app.open_app("wordpad")),
@@ -8474,7 +8478,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.12"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.13"},
     ]
     cur = [0]
     overlay = [None]
@@ -9521,6 +9525,7 @@ def build_control(win, opts):
         ("备份和还原", "folder", "创建系统备份、还原系统；备份保留 10 天后自动删除", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
+        ("AI 模型启动器", "wmp", "选择本地模型或应用商店模型，一键启动并运行文本生成/语音识别/语义相似度", lambda: app.open_app("aihub")),
         ("应用程序", "gear", "打开应用中心，查看内置与真实桌面应用、离线库和模型", lambda: app.open_app("appcenter")),
         ("任务管理器", "taskmgr", "查看 CPU / 内存占用并结束程序", lambda: app.open_app("taskmgr")),
         ("日期和时间", "desktop", "日历、时钟与备忘录", lambda: app.open_app("calendar")),
@@ -10070,6 +10075,8 @@ def build_appstore(win, opts):
     open_btn.pack(side="left", padx=4)
     uninstall_btn = XPButton(btns, "卸载", command=lambda: do_uninstall(), width=66, height=25)
     uninstall_btn.pack(side="left", padx=4)
+    aihub_btn = XPButton(btns, "AI 模型启动器", command=lambda: app.open_app("aihub"), width=104, height=25)
+    aihub_btn.pack(side="right")
     right = tk.Frame(body, bg="#FFFFFF", width=245, highlightthickness=1, highlightbackground="#B9CADD")
     right.pack(side="left", fill="y")
     right.pack_propagate(False)
@@ -10445,6 +10452,387 @@ def build_appstore(win, opts):
                  "filtered": filtered, "install_dir": win7_store_dir, "poll_install": poll_install}
     refresh_store(False)
 
+
+def win7_ai_model_list():
+    out = []
+    seen = set()
+    roots = [win7_store_model_root(), os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")]
+    for root in roots:
+        try:
+            names = sorted(os.listdir(root))
+        except Exception:
+            continue
+        for nm in names:
+            d = os.path.join(root, nm)
+            if nm in seen or not os.path.isdir(d) or nm.startswith("_"):
+                continue
+            if not os.path.isfile(os.path.join(d, "config.json")):
+                continue
+            seen.add(nm)
+            try:
+                sz = _dir_stat(d)[1]
+            except Exception:
+                sz = 0
+            out.append({"id": nm, "name": MODEL_LABELS.get(nm, nm), "path": d, "size": sz,
+                        "source": "应用商店下载" if root == win7_store_model_root() else "完整资源包"})
+    return out
+
+
+def win7_ai_model_mode(mid):
+    m = str(mid or "").lower()
+    if "whisper" in m:
+        return "audio"
+    if "bert" in m or "distilbert" in m:
+        return "embed"
+    if "t5" in m:
+        return "seq2seq"
+    return "causal"
+
+
+def build_aihub(win, opts):
+    app = win.app
+    bg = "#F2F6FB"
+    root = tk.Frame(win.content, bg=bg)
+    root.pack(fill="both", expand=True)
+    head = tk.Frame(root, bg="#D9E8F8", height=52)
+    head.pack(fill="x")
+    tk.Label(head, text="AI 模型启动器", bg="#D9E8F8", fg="#123A68", font=F(15, True)).pack(side="left", padx=12, pady=7)
+    tk.Label(head, text="选择模型 → 启动模型 → 输入内容运行（本地离线）", bg="#D9E8F8", fg="#45678B", font=F(9)).pack(side="left", padx=4)
+    top_status = tk.Label(head, text="", bg="#D9E8F8", fg="#2E6B3E", font=F(9, True))
+    top_status.pack(side="right", padx=12)
+    body = tk.Frame(root, bg=bg)
+    body.pack(fill="both", expand=True, padx=10, pady=8)
+    left = tk.Frame(body, bg=bg, width=230)
+    left.pack(side="left", fill="y")
+    left.pack_propagate(False)
+    tk.Label(left, text="本机模型（Win7/models + 应用商店模型）", bg=bg, fg="#24415F", font=F(9, True), anchor="w").pack(fill="x", pady=(0, 4))
+    lb = tk.Listbox(left, font=F(10), bg="#FFFFFF", relief="solid", bd=1, activestyle="none",
+                    selectbackground="#316AC5", selectforeground="white", highlightthickness=0)
+    lb.pack(fill="both", expand=True)
+    lb_btns = tk.Frame(left, bg=bg)
+    lb_btns.pack(fill="x", pady=(6, 0))
+    refresh_btn = XPButton(lb_btns, "刷新列表", command=lambda: refresh_models(), width=90, height=24)
+    refresh_btn.pack(side="left", padx=(0, 4))
+    store_btn = XPButton(lb_btns, "打开应用商店", command=lambda: app.open_app("appstore"), width=100, height=24)
+    store_btn.pack(side="left")
+    right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B9CADD")
+    right.pack(side="left", fill="both", expand=True, padx=(10, 0))
+    d_name = tk.Label(right, text="请选择左侧模型", bg="#FFFFFF", fg="#123A68", font=F(13, True), anchor="w")
+    d_name.pack(fill="x", padx=12, pady=(10, 2))
+    d_info = tk.Label(right, text="", bg="#FFFFFF", fg="#5B7187", font=F(9), anchor="w", justify="left", wraplength=660)
+    d_info.pack(fill="x", padx=12, pady=2)
+    d_hint = tk.Label(right, text="", bg="#FFFFFF", fg="#2F4357", font=F(9), anchor="w", justify="left", wraplength=660)
+    d_hint.pack(fill="x", padx=12, pady=(4, 2))
+    in_frame = tk.Frame(right, bg="#FFFFFF")
+    in_frame.pack(fill="x", padx=12, pady=4)
+    in_lbl = tk.Label(in_frame, text="输入内容", bg="#FFFFFF", fg="#24415F", font=F(9, True), anchor="w")
+    in_lbl.pack(fill="x")
+    inp = tk.Text(in_frame, height=4, font=F(10), relief="solid", bd=1, wrap="word")
+    inp.pack(fill="x", pady=(2, 4))
+    btns = tk.Frame(in_frame, bg="#FFFFFF")
+    btns.pack(fill="x")
+    start_btn = XPButton(btns, "启动模型", command=lambda: do_start(), width=92, height=26)
+    start_btn.pack(side="left", padx=(0, 4))
+    run_btn = XPButton(btns, "生成", command=lambda: do_run(), width=92, height=26)
+    run_btn.pack(side="left", padx=4)
+    clear_btn = XPButton(btns, "清空输出", command=lambda: clear_out(), width=84, height=26)
+    clear_btn.pack(side="right")
+    out_lbl = tk.Label(right, text="输出", bg="#FFFFFF", fg="#24415F", font=F(9, True), anchor="w")
+    out_lbl.pack(fill="x", padx=12, pady=(4, 0))
+    out_frame = tk.Frame(right, bg="#FFFFFF")
+    out_frame.pack(fill="both", expand=True, padx=12, pady=(2, 10))
+    out_txt = tk.Text(out_frame, height=10, font=F(10), relief="solid", bd=1, wrap="word", bg="#F8FBFF", state="disabled")
+    out_txt.pack(side="left", fill="both", expand=True)
+    sc = tk.Scrollbar(out_frame, command=out_txt.yview)
+    sc.pack(side="right", fill="y")
+    out_txt.configure(yscrollcommand=sc.set)
+    q = queue.Queue()
+    st = {"models": [], "sel": None, "loaded_id": None, "loaded_name": "", "engine": None,
+          "mode": "", "busy": False, "ready": False}
+
+    def set_top(text, color="#2E6B3E"):
+        try:
+            top_status.configure(text=text, fg=color)
+        except Exception:
+            pass
+
+    def set_btn(btn, text=None, disabled=None):
+        try:
+            if text is not None:
+                btn.text = text
+            if disabled is not None:
+                btn.disabled = bool(disabled)
+            btn._state = "normal"
+            btn._redraw()
+        except Exception:
+            pass
+
+    def append_out(text):
+        try:
+            out_txt.configure(state="normal")
+            out_txt.insert("end", str(text))
+            out_txt.see("end")
+            out_txt.configure(state="disabled")
+        except Exception:
+            pass
+
+    def clear_out():
+        try:
+            out_txt.configure(state="normal")
+            out_txt.delete("1.0", "end")
+            out_txt.configure(state="disabled")
+        except Exception:
+            pass
+
+    def selected_model():
+        s = lb.curselection()
+        if not s or s[0] >= len(st["models"]):
+            return None
+        return st["models"][s[0]]
+
+    def mode_hint(mode):
+        if mode == "audio":
+            return "语音识别模式：在输入框填写音频文件路径（wav/mp3/flac 等），点击“启动模型”加载后点击“开始识别”。"
+        if mode == "embed":
+            return "语义相似度模式：输入两行文本（每段一行），点击“启动模型”加载后点击“计算相似度”。"
+        if mode == "seq2seq":
+            return "指令模型模式：输入问题或指令，点击“启动模型”加载后点击“生成”。"
+        return "文本生成模式：输入提示词，点击“启动模型”加载后点击“生成”。"
+
+    def upd_detail():
+        m = selected_model()
+        st["sel"] = m["id"] if m else None
+        try:
+            if not m:
+                d_name.configure(text="请选择左侧模型")
+                d_info.configure(text="")
+                d_hint.configure(text="")
+                return
+            mode = win7_ai_model_mode(m["id"])
+            st["mode"] = mode
+            d_name.configure(text="%s  ·  %s" % (m["name"], m["id"]))
+            d_info.configure(text="目录：%s\n大小：%s  ·  来源：%s  ·  类型：%s" % (
+                m["path"], _fmt_size(m["size"]), m["source"], {"audio": "语音识别", "embed": "语义向量", "seq2seq": "指令生成", "causal": "文本生成"}.get(mode, mode)))
+            d_hint.configure(text=mode_hint(mode))
+            in_lbl.configure(text={"audio": "音频文件路径", "embed": "两段文本（每行一段）"}.get(mode, "提示词"))
+            set_btn(run_btn, {"audio": "开始识别", "embed": "计算相似度"}.get(mode, "生成"), True)
+            if st["loaded_id"] == m["id"]:
+                set_btn(start_btn, "重新启动", st["busy"])
+            else:
+                set_btn(start_btn, "启动模型", st["busy"])
+        except Exception:
+            pass
+
+    def refresh_models(keep=None):
+        cur = keep or st.get("sel")
+        st["models"] = win7_ai_model_list()
+        lb.delete(0, "end")
+        for m in st["models"]:
+            lb.insert("end", "  %-26s  [%s]" % (m["name"][:26], "商店" if m["source"] == "应用商店下载" else "内置"))
+        if not st["models"]:
+            lb.insert("end", "  （未找到模型，请先在应用商店下载）")
+        if cur:
+            for i, m in enumerate(st["models"]):
+                if m["id"] == cur:
+                    lb.selection_set(i)
+                    break
+        upd_detail()
+
+    def do_start():
+        m = selected_model()
+        if not m or st["busy"]:
+            return
+        st["busy"] = True
+        st["loaded_id"] = None
+        st["loaded_name"] = ""
+        st["engine"] = None
+        mid = m["id"]
+        path = m["path"]
+        mode = win7_ai_model_mode(mid)
+        st["mode"] = mode
+        set_top("正在启动模型 %s ..." % m["name"], "#34618F")
+        set_btn(start_btn, "启动中...", True)
+        set_btn(run_btn, None, True)
+        q.put(("status", "正在加载本地模型：%s ..." % path))
+
+        def work():
+            try:
+                import torch
+                from transformers import AutoTokenizer
+                if mode == "audio":
+                    from transformers import pipeline
+                    engine = ("audio", pipeline("automatic-speech-recognition", model=path, tokenizer=path, device=-1))
+                elif mode == "embed":
+                    from transformers import AutoModel
+                    tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
+                    mod = AutoModel.from_pretrained(path, local_files_only=True)
+                    mod.eval()
+                    engine = ("embed", (tok, mod))
+                elif mode == "seq2seq":
+                    from transformers import AutoModelForSeq2SeqLM
+                    tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
+                    mod = AutoModelForSeq2SeqLM.from_pretrained(path, local_files_only=True)
+                    mod.eval()
+                    engine = ("seq2seq", (tok, mod))
+                else:
+                    from transformers import AutoModelForCausalLM
+                    tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
+                    mod = AutoModelForCausalLM.from_pretrained(path, local_files_only=True)
+                    mod.eval()
+                    engine = ("causal", (tok, mod))
+                q.put(("loaded", mid, m["name"], mode, engine, None))
+            except Exception as exc:
+                q.put(("loaded", mid, m["name"], mode, None, str(exc) or exc.__class__.__name__))
+        threading.Thread(target=work, daemon=True).start()
+        poll_start(0)
+
+    def poll_start(n):
+        if not getattr(win, "alive", False):
+            return
+        try:
+            item = q.get_nowait()
+        except queue.Empty:
+            win.after(150, lambda: poll_start(n + 1))
+            return
+        if item[0] == "status":
+            append_out("[状态] " + item[1] + "\n")
+            win.after(80, lambda: poll_start(n + 1))
+            return
+        _, mid, name, mode, engine, err = item
+        st["busy"] = False
+        if err:
+            set_top("模型启动失败", "#B03030")
+            hint = ""
+            if "requires PyTorch >=" in err or "PyTorch >= " in err or "PyTorch was not found" in err:
+                hint = "\n\n当前 transformers 与已安装的 torch 版本不兼容：请升级 torch，或安装兼容版本 transformers（例如 4.44.2）。"
+            elif "No module named" in err or "ImportError" in err or "transformers" in err:
+                hint = "\n\n缺少运行库：请使用完整资源包 Win7/wheels_extra 离线安装：\npython -m pip install --no-index --find-links wheels_extra torch transformers tokenizers safetensors"
+            append_out("[启动失败] %s\n%s%s\n" % (name, err, hint))
+            try:
+                app.msgbox("AI 模型启动器", "模型启动失败：\n%s%s" % (err[:260], hint[:200]), "error")
+            except Exception:
+                pass
+            upd_detail()
+            return
+        st["loaded_id"] = mid
+        st["loaded_name"] = name
+        st["engine"] = engine
+        set_top("已启动：%s" % name, "#2E6B3E")
+        append_out("[已启动] %s（%s）\n" % (name, {"audio": "语音识别", "embed": "语义向量", "seq2seq": "指令生成", "causal": "文本生成"}.get(mode, mode)))
+        upd_detail()
+
+    def do_run():
+        m = selected_model()
+        if not m or st["busy"]:
+            return
+        if st["loaded_id"] != m["id"] or not st["engine"]:
+            set_top("请先点击“启动模型”", "#9A5B00")
+            return
+        text = inp.get("1.0", "end-1c").strip()
+        mid = m["id"]
+        mode = st["mode"]
+        if not text:
+            set_top("请输入内容", "#9A5B00")
+            return
+        if mode == "audio" and not os.path.isfile(text):
+            set_top("音频文件不存在", "#B03030")
+            append_out("[错误] 找不到音频文件：%s\n" % text)
+            return
+        if mode == "embed":
+            lines = [x.strip() for x in text.splitlines() if x.strip()]
+            if len(lines) < 2:
+                set_top("请每行输入一段文本", "#9A5B00")
+                return
+            text = lines[0] + "\n" + lines[1]
+        st["busy"] = True
+        set_top("正在运行模型...", "#34618F")
+        set_btn(run_btn, "运行中...", True)
+        set_btn(start_btn, None, True)
+        append_out("\n>>> 输入：%s\n" % text.replace("\n", " / ")[:500])
+
+        def work():
+            try:
+                kind, eng = st["engine"]
+                if kind == "audio":
+                    res = eng(text)
+                    out = res.get("text", "") if isinstance(res, dict) else str(res)
+                else:
+                    import torch
+                    tok, mod = eng
+                    with torch.no_grad():
+                        if kind == "embed":
+                            lines = text.split("\n")[:2]
+                            vecs = []
+                            for line in lines:
+                                enc = tok(line, return_tensors="pt", truncation=True, max_length=256)
+                                o = mod(**enc).last_hidden_state
+                                mask = enc["attention_mask"].unsqueeze(-1).float()
+                                v = (o * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+                                v = torch.nn.functional.normalize(v, dim=-1)
+                                vecs.append(v)
+                            sim = float((vecs[0] * vecs[1]).sum().item())
+                            out = "语义相似度：%.4f（越接近 1 越相似）" % sim
+                        elif kind == "seq2seq":
+                            enc = tok(text, return_tensors="pt", truncation=True, max_length=512)
+                            ids = mod.generate(**enc, max_new_tokens=160)
+                            out = tok.decode(ids[0], skip_special_tokens=True).strip()
+                        else:
+                            prompt = text
+                            if "qwen" in mid.lower():
+                                if getattr(tok, "chat_template", None):
+                                    try:
+                                        prompt = tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True)
+                                    except Exception:
+                                        prompt = text
+                                else:
+                                    prompt = "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n" % text
+                            enc = tok(prompt, return_tensors="pt")
+                            ids = mod.generate(**enc, max_new_tokens=160, do_sample=True, temperature=0.8, top_p=0.9,
+                                               pad_token_id=tok.eos_token_id)
+                            out = tok.decode(ids[0][enc["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+                if not out:
+                    out = "（模型未返回内容）"
+                q.put(("result", mid, out, None))
+            except Exception as exc:
+                q.put(("result", mid, None, str(exc) or exc.__class__.__name__))
+        threading.Thread(target=work, daemon=True).start()
+        poll_run(0)
+
+    def poll_run(n):
+        if not getattr(win, "alive", False):
+            return
+        try:
+            item = q.get_nowait()
+        except queue.Empty:
+            win.after(150, lambda: poll_run(n + 1))
+            return
+        _, mid, out, err = item
+        st["busy"] = False
+        if err:
+            set_top("运行失败", "#B03030")
+            append_out("[运行失败] %s\n" % err)
+        else:
+            set_top("运行完成", "#2E6B3E")
+            append_out(out + "\n")
+        upd_detail()
+
+    def on_pick(e=None):
+        m = selected_model()
+        if m and st["loaded_id"] and st["loaded_id"] != m["id"]:
+            set_top("当前已启动：%s（点击“启动模型”切换）" % st["loaded_name"], "#9A5B00")
+        upd_detail()
+
+    lb.bind("<<ListboxSelect>>", on_pick)
+    in_lbl.configure(text="提示词")
+    set_btn(start_btn, "启动模型", False)
+    set_btn(run_btn, "生成", True)
+    set_top("请选择模型并点击“启动模型”", "#34618F")
+    append_out("AI 模型启动器已就绪。\n1. 在左侧选择模型（应用商店下载的模型位于 Win7_Sim/模型，也会显示在这里）\n2. 点击“启动模型”加载本地模型\n3. 输入内容后点击右侧运行按钮（生成 / 开始识别 / 计算相似度）\n")
+    refresh_models()
+    win.extra = {"state": st, "models": lambda: list(st["models"]), "listbox": lb,
+                 "start": do_start, "run": do_run, "refresh": refresh_models, "out": out_txt}
+
+
 def build_appcenter(win, opts):
     app = win.app
     root_dir = os.path.dirname(os.path.abspath(__file__))
@@ -10571,7 +10959,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.12 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.13 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -10672,6 +11060,7 @@ APP_REG = {
     "control": dict(title="控制面板", icon="control", w=780, h=520, build=build_control, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
+    "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),
     "backupmgr": dict(title="系统备份与还原", icon="folder", w=760, h=520, build=build_backupmgr, single=True),
 }
 
@@ -12604,7 +12993,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.12", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.13", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

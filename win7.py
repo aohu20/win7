@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.18"
+VERSION = "2.19"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4682,7 +4682,7 @@ def build_explorer(win, opts):
                     p = os.path.join(app.pics_dir(), n)
                     if os.path.isfile(p):
                         items.append(dict(type="item", label=n, icon="pics", detail=p,
-                                          action=lambda pp=p: app.msgbox(os.path.basename(pp), "图片文件：\n" + pp, "info")))
+                                          action=lambda pp=p: app.open_app("imageviewer", path=pp, force_new=True)))
             except Exception:
                 pass
         elif k == "mymusic":
@@ -4690,7 +4690,8 @@ def build_explorer(win, opts):
                 for n in sorted(os.listdir(app.music_dir())):
                     p = os.path.join(app.music_dir(), n)
                     if os.path.isfile(p):
-                        items.append(dict(type="item", label=n, icon="media", detail=p))
+                        items.append(dict(type="item", label=n, icon="media", detail=p + "\n双击用 Windows Media Player 播放",
+                                          action=lambda pp=p: app.open_app("wmp", path=pp, force_new=True)))
             except Exception:
                 pass
         elif k == "recycle":
@@ -6903,91 +6904,695 @@ def build_ie(win, opts):
 
 
 # ---------------------------------------------------------------- media player
+W7_AUDIO_EXT = (".wav", ".mp3", ".m4a", ".ogg", ".flac", ".wma")
+W7_VIDEO_EXT = (".mp4", ".avi", ".mkv", ".mov", ".wmv", ".webm", ".flv", ".m4v", ".mpg", ".mpeg")
+W7_IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".bmp")
+
+
+def win7_media_kind(path):
+    e = os.path.splitext(str(path or ""))[1].lower()
+    if e in W7_AUDIO_EXT:
+        return "audio"
+    if e in W7_VIDEO_EXT:
+        return "video"
+    if e in W7_IMAGE_EXT:
+        return "image"
+    return ""
+
+
+def win7_media_duration(path):
+    e = os.path.splitext(str(path or ""))[1].lower()
+    try:
+        if e == ".wav":
+            import wave
+            with wave.open(path, "rb") as wf:
+                fr = wf.getframerate()
+                if fr:
+                    return wf.getnframes() / float(fr)
+            return 0.0
+        if e == ".mp3":
+            raw = open(path, "rb").read(131072)
+            pos = 0
+            if raw[:3] == b"ID3" and len(raw) >= 10:
+                sz = ((raw[6] & 127) << 21) | ((raw[7] & 127) << 14) | ((raw[8] & 127) << 7) | (raw[9] & 127)
+                pos = 10 + sz
+            brs = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0]
+            srs = [44100, 48000, 32000, 0]
+            for i in range(max(0, pos), min(len(raw) - 4, pos + 4096)):
+                if raw[i] == 255 and (raw[i + 1] & 224) == 224:
+                    ver = (raw[i + 1] >> 3) & 3
+                    br = brs[(raw[i + 2] >> 4) & 15]
+                    sr = srs[(raw[i + 2] >> 2) & 3]
+                    if ver == 1 and br and sr:
+                        flen = 144000 * br // sr
+                        if flen > 0:
+                            spf = 1152
+                            total = os.path.getsize(path) - (i + pos)
+                            return max(0.0, (total / float(flen)) * (spf / float(sr)))
+            return 0.0
+    except Exception:
+        pass
+    return 0.0
+
+
+def _win7_mci(cmd):
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(512)
+        err = ctypes.windll.winmm.mciSendStringW(cmd, buf, 511, 0)
+        return int(err), buf.value
+    except Exception as exc:
+        return 1, str(exc)
+
+
+class Win7AudioBackend:
+    def __init__(self):
+        self.mode = ""
+        self.path = ""
+        self.alias = "w7wmp_%d" % os.getpid()
+        self.proc = None
+        self.dur = 0.0
+        self.base = 0.0
+        self.started = 0.0
+        self.paused_at = 0.0
+        self.paused_total = 0.0
+
+    def open(self, path, kind=""):
+        self.close()
+        self.path = path
+        ext = os.path.splitext(path)[1].lower()
+        if sys.platform.startswith("win"):
+            for typ in ("", "mpegvideo", "waveaudio"):
+                p = os.path.abspath(path).replace('"', "")
+                cmd = 'open "%s" %s alias %s' % (p, ("type " + typ) if typ else "", self.alias)
+                err, _ = _win7_mci(cmd)
+                if err == 0:
+                    self.mode = "mci"
+                    _win7_mci("set %s time format milliseconds" % self.alias)
+                    e2, txt = _win7_mci("status %s length" % self.alias)
+                    try:
+                        self.dur = max(0.0, float(txt) / 1000.0) if e2 == 0 else 0.0
+                    except Exception:
+                        self.dur = 0.0
+                    if self.dur <= 0:
+                        self.dur = win7_media_duration(path)
+                    return self.dur
+            if ext == ".wav":
+                try:
+                    import winsound
+                    self.mode = "winsound"
+                    self.dur = win7_media_duration(path)
+                    return self.dur
+                except Exception:
+                    pass
+        fp = shutil.which("ffplay")
+        if fp:
+            self.mode = "ffplay"
+            self.dur = win7_media_duration(path)
+            self.base = 0.0
+            self._start_ffplay(0.0)
+            return self.dur
+        raise RuntimeError("当前系统没有可用的音频播放内核（Windows 需要 winmm，其他系统需要 ffplay）")
+
+    def _start_ffplay(self, start=0.0):
+        cmd = [shutil.which("ffplay") or "ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]
+        if start and start > 0.2:
+            cmd += ["-ss", "%.2f" % start]
+        cmd.append(self.path)
+        kw = {}
+        if sys.platform.startswith("win"):
+            kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+        self.base = start
+        self.started = time.time()
+        self.paused_at = 0.0
+        self.paused_total = 0.0
+
+    def play(self):
+        if self.mode == "mci":
+            _win7_mci("play %s from 0" % self.alias)
+        elif self.mode == "winsound":
+            try:
+                import winsound
+                winsound.PlaySound(self.path, winsound.SND_FILENAME | winsound.SND_ASYNC)
+            except Exception:
+                pass
+        elif self.mode == "ffplay":
+            if self.proc is None or self.proc.poll() is not None:
+                self._start_ffplay(self.base)
+            else:
+                self.resume()
+
+    def pause(self):
+        if self.mode == "mci":
+            _win7_mci("pause %s" % self.alias)
+        elif self.mode == "winsound":
+            try:
+                import winsound
+                winsound.PlaySound(None, 0)
+            except Exception:
+                pass
+        elif self.mode == "ffplay" and self.proc and self.proc.poll() is None:
+            if sys.platform.startswith("win"):
+                try:
+                    self.proc.suspend()
+                except Exception:
+                    pass
+            else:
+                try:
+                    os.kill(self.proc.pid, 19)
+                except Exception:
+                    pass
+            self.paused_at = time.time()
+
+    def resume(self):
+        if self.mode == "mci":
+            _win7_mci("resume %s" % self.alias)
+        elif self.mode == "winsound":
+            self.play()
+        elif self.mode == "ffplay" and self.proc and self.proc.poll() is None:
+            if sys.platform.startswith("win"):
+                try:
+                    self.proc.resume()
+                except Exception:
+                    pass
+            else:
+                try:
+                    os.kill(self.proc.pid, 18)
+                except Exception:
+                    pass
+            if self.paused_at:
+                self.paused_total += time.time() - self.paused_at
+                self.paused_at = 0.0
+
+    def stop(self):
+        if self.mode == "mci":
+            _win7_mci("stop %s" % self.alias)
+            _win7_mci("seek %s to 0" % self.alias)
+        elif self.mode == "winsound":
+            try:
+                import winsound
+                winsound.PlaySound(None, 0)
+            except Exception:
+                pass
+        elif self.mode == "ffplay" and self.proc:
+            try:
+                self.proc.terminate()
+            except Exception:
+                pass
+            self.proc = None
+            self.base = 0.0
+
+    def seek(self, sec):
+        sec = max(0.0, float(sec))
+        if self.dur > 0:
+            sec = min(sec, max(0.0, self.dur - 0.2))
+        if self.mode == "mci":
+            ms = int(sec * 1000)
+            _win7_mci("play %s from %d" % (self.alias, ms))
+        elif self.mode == "ffplay":
+            if self.proc:
+                try:
+                    self.proc.terminate()
+                except Exception:
+                    pass
+            self._start_ffplay(sec)
+
+    def position(self):
+        if self.mode == "mci":
+            err, txt = _win7_mci("status %s position" % self.alias)
+            if err == 0:
+                try:
+                    return max(0.0, float(txt) / 1000.0)
+                except Exception:
+                    pass
+            return 0.0
+        if self.mode == "ffplay":
+            t = self.base + (time.time() - self.started - self.paused_total)
+            if self.paused_at:
+                t -= (time.time() - self.paused_at)
+            if self.dur > 0:
+                t = min(t, self.dur)
+            return max(0.0, t)
+        return 0.0
+
+    def is_done(self):
+        if self.mode == "ffplay":
+            return self.proc is None or self.proc.poll() is not None
+        if self.mode == "mci":
+            err, txt = _win7_mci("status %s mode" % self.alias)
+            if err == 0 and str(txt).strip().lower() == "stopped":
+                if self.dur > 0:
+                    return self.position() >= max(0.0, self.dur - 0.4)
+                return True
+        return False
+
+    def close(self):
+        if self.mode == "mci":
+            _win7_mci("stop %s" % self.alias)
+            _win7_mci("close %s" % self.alias)
+        elif self.mode == "winsound":
+            try:
+                import winsound
+                winsound.PlaySound(None, 0)
+            except Exception:
+                pass
+        elif self.mode == "ffplay" and self.proc:
+            try:
+                self.proc.terminate()
+            except Exception:
+                pass
+        self.proc = None
+        self.mode = ""
+        self.path = ""
+
+
+def win7_qtvideo_available():
+    try:
+        import importlib.util
+        return importlib.util.find_spec("PyQt6.QtMultimediaWidgets") is not None
+    except Exception:
+        return False
+
+
+def win7_launch_qtvideo(path):
+    kw = {}
+    if sys.platform.startswith("win"):
+        kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    subprocess.Popen([sys.executable, os.path.abspath(__file__), "--qtvideo", os.path.abspath(path)],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+
+
+def win7_open_video(path, prefer_kernel=False):
+    path = os.path.abspath(path)
+    if prefer_kernel:
+        if win7_qtvideo_available():
+            try:
+                win7_launch_qtvideo(path)
+                return "内置 Qt 视频内核"
+            except Exception:
+                pass
+        raise RuntimeError("内置 Qt 视频内核不可用，请改用系统默认播放器")
+    if sys.platform.startswith("win"):
+        try:
+            os.startfile(path)
+            return "系统默认播放器"
+        except Exception:
+            if win7_qtvideo_available():
+                try:
+                    win7_launch_qtvideo(path)
+                    return "内置 Qt 视频内核"
+                except Exception:
+                    pass
+            raise
+    xo = shutil.which("xdg-open")
+    if xo:
+        subprocess.Popen([xo, path], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return "系统默认播放器"
+    if win7_qtvideo_available():
+        try:
+            win7_launch_qtvideo(path)
+            return "内置 Qt 视频内核"
+        except Exception:
+            pass
+    fp = shutil.which("ffplay")
+    if fp:
+        subprocess.Popen([fp, "-loglevel", "quiet", path], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return "FFplay 内核"
+    raise RuntimeError("未找到系统默认播放器、内置 Qt 视频内核或 ffplay")
+
+
+def run_qtvideo(path):
+    try:
+        from PyQt6.QtCore import QUrl, Qt
+        from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+        from PyQt6.QtMultimediaWidgets import QVideoWidget
+        from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+                                     QPushButton, QSlider, QLabel, QFileDialog)
+    except Exception as exc:
+        sys.stderr.write("QtMultimedia unavailable: %s\n" % exc)
+        return 2
+    qapp = QApplication(sys.argv[:1] + ["win7video"])
+    mw = QMainWindow()
+    mw.resize(854, 520)
+    mw.setWindowTitle("Windows Media Player 12 - 视频")
+    cw = QWidget()
+    lay = QVBoxLayout(cw)
+    lay.setContentsMargins(4, 4, 4, 4)
+    video = QVideoWidget()
+    lay.addWidget(video, 1)
+    bar = QHBoxLayout()
+    btn_play = QPushButton("暂停")
+    btn_stop = QPushButton("停止")
+    btn_open = QPushButton("打开视频")
+    sld = QSlider(Qt.Orientation.Horizontal)
+    lab = QLabel("00:00 / 00:00")
+    bar.addWidget(btn_play)
+    bar.addWidget(btn_stop)
+    bar.addWidget(sld, 1)
+    bar.addWidget(lab)
+    bar.addWidget(btn_open)
+    lay.addLayout(bar)
+    mw.setCentralWidget(cw)
+    player = QMediaPlayer()
+    audio = QAudioOutput()
+    player.setAudioOutput(audio)
+    player.setVideoOutput(video)
+
+    def fmt(ms):
+        s = max(0, int(ms or 0) // 1000)
+        return "%02d:%02d" % (s // 60, s % 60)
+
+    def load(p):
+        player.setSource(QUrl.fromLocalFile(os.path.abspath(p)))
+        mw.setWindowTitle("Windows Media Player 12 - " + os.path.basename(p))
+        player.play()
+
+    def toggle():
+        stt = player.playbackState()
+        if stt == QMediaPlayer.PlaybackState.PlayingState:
+            player.pause()
+            btn_play.setText("播放")
+        else:
+            player.play()
+            btn_play.setText("暂停")
+
+    def stop():
+        player.stop()
+        btn_play.setText("播放")
+
+    def open_dlg():
+        p, _ = QFileDialog.getOpenFileName(mw, "打开视频", "", "视频文件 (*.mp4 *.avi *.mkv *.mov *.wmv *.webm *.flv *.m4v);;所有文件 (*.*)")
+        if p:
+            load(p)
+
+    def dur_changed(d):
+        sld.setRange(0, max(0, int(d)))
+        lab.setText("%s / %s" % (fmt(player.position()), fmt(d)))
+
+    def pos_changed(p):
+        if not sld.isSliderDown():
+            sld.setValue(int(p))
+        lab.setText("%s / %s" % (fmt(p), fmt(player.duration())))
+
+    def seek_release():
+        player.setPosition(int(sld.value()))
+
+    btn_play.clicked.connect(toggle)
+    btn_stop.clicked.connect(stop)
+    btn_open.clicked.connect(open_dlg)
+    player.durationChanged.connect(dur_changed)
+    player.positionChanged.connect(pos_changed)
+    sld.sliderReleased.connect(seek_release)
+    if path and os.path.isfile(path):
+        load(path)
+    else:
+        open_dlg()
+    return qapp.exec()
+
+
 def build_wmp(win, opts):
     app = win.app
-    tracks = [("Night Drive", "3:01"), ("Skyline", "2:48"), ("Rainy Window", "3:22"),
-              ("Pixel Dream", "2:56"), ("Old Times", "3:12"), ("Bliss", "3:05")]
-    st = dict(playing=False, idx=0, t=0.0, dur=181.0, gen=0, W=526)
+    playlist = []
+    seen = set()
+
+    def add_media(path, silent=True):
+        try:
+            p = os.path.abspath(str(path or ""))
+        except Exception:
+            return False
+        if not p or not os.path.isfile(p):
+            return False
+        kind = win7_media_kind(p)
+        if kind not in ("audio", "video"):
+            if not silent:
+                app.msgbox("Windows Media Player", "不支持的媒体格式：\n" + os.path.basename(p), "error")
+            return False
+        key = os.path.normcase(p)
+        if key in seen:
+            return False
+        seen.add(key)
+        playlist.append((os.path.basename(p), p, kind))
+        return True
+
+    def scan_dir(d):
+        try:
+            for n in sorted(os.listdir(d)):
+                p = os.path.join(d, n)
+                if os.path.isfile(p) and win7_media_kind(p) in ("audio", "video"):
+                    add_media(p)
+        except Exception:
+            pass
+
+    scan_dir(app.music_dir())
+    try:
+        scan_dir(app.video_dir())
+    except Exception:
+        pass
+    for p in (opts.get("paths") or []):
+        add_media(p)
+    if opts.get("path"):
+        add_media(opts["path"])
+
+    st = dict(playing=False, idx=0, t=0.0, dur=0.0, gen=0, W=526, backend=None, backend_path="",
+              status="选择音频并点击播放；视频会用系统播放器或内置可选内核打开", video_label="", video_kernel=False)
     win.content.configure(bg="#1B1B1B")
     W = 526
-
     top = tk.Frame(win.content, bg="#2A2A2A", height=26)
     tk.Label(top, text="现在播放", bg="#2A2A2A", fg="#CCCCCC", font=F(8)).pack(side="left", padx=10)
     tk.Label(top, text="Windows Media Player 12", bg="#2A2A2A", fg="#888888", font=F(8)).pack(side="right", padx=10)
-    viz = tk.Canvas(win.content, width=W, height=158, bg="#000000", highlightthickness=0, bd=0)
+    viz = tk.Canvas(win.content, width=W, height=150, bg="#000000", highlightthickness=0, bd=0)
     ctrl = tk.Canvas(win.content, width=W, height=58, bg="#2A2A2A", highlightthickness=0, bd=0)
     pl_frame = tk.Frame(win.content, bg="#111111")
     lb = tk.Listbox(pl_frame, bg="#101010", fg="#DDDDDD", font=F(9), selectbackground="#2F6FD8",
-                    selectforeground="#FFFFFF", highlightthickness=0, bd=0, activestyle="none", height=6)
-    lb.pack(fill="both", expand=True, padx=6, pady=4)
+                    selectforeground="#FFFFFF", highlightthickness=0, bd=0, activestyle="none", height=5)
+    lb.pack(fill="both", expand=True, padx=6, pady=3)
+    tools = tk.Frame(win.content, bg="#2A2A2A")
     top.pack(side="top", fill="x")
     viz.pack(side="top", padx=6, pady=(4, 0))
     ctrl.pack(side="top", padx=6, pady=(2, 0))
-    pl_frame.pack(side="top", fill="both", expand=True, padx=6, pady=4)
+    pl_frame.pack(side="top", fill="both", expand=True, padx=6, pady=3)
+    tools.pack(side="top", fill="x", padx=6, pady=(0, 5))
 
-    for i, (name, dur) in enumerate(tracks):
-        lb.insert("end", "  %02d. %s%s" % (i + 1, name, " " * max(1, 26 - len(name)) + dur))
-    lb.selection_set(0)
+    def fmt_time(sec):
+        sec = max(0, int(sec or 0))
+        return "%d:%02d" % (sec // 60, sec % 60)
 
-    def cur_name():
-        return tracks[st["idx"]][0]
+    def update_list():
+        lb.delete(0, "end")
+        for i, (name, p, kind) in enumerate(playlist):
+            tag = "视频" if kind == "video" else "音频"
+            d = win7_media_duration(p)
+            ds = fmt_time(d) if d > 0 else "--:--"
+            lb.insert("end", "  %02d. [%s] %s%s%s" % (i + 1, tag, name, " " * max(1, 24 - len(name)), ds))
+        if playlist:
+            idx = max(0, min(len(playlist) - 1, st["idx"]))
+            st["idx"] = idx
+            lb.selection_clear(0, "end")
+            lb.selection_set(idx)
+
+    def cur_item():
+        if playlist and 0 <= st["idx"] < len(playlist):
+            return playlist[st["idx"]]
+        return None
+
+    def stop_audio():
+        b = st.get("backend")
+        if b is not None:
+            try:
+                b.close()
+            except Exception:
+                pass
+        st["backend"] = None
+        st["backend_path"] = ""
+        st["playing"] = False
 
     def draw_viz():
         c = viz
         c.delete("v")
+        it = cur_item()
         ph = st["t"] * 3.2 + st["idx"] * 1.7
         n = 26
         bw = (W - 24) / float(n)
-        for i in range(n):
-            if st["playing"]:
-                v = 0.12 + 0.88 * abs(math.sin(ph * 1.9 + i * 0.62) * math.sin(ph * 0.73 + i * 0.27) * math.sin(ph + i))
-            else:
-                v = 0.08 + 0.10 * abs(math.sin(i * 0.9))
-            h = max(2, int(v * 118))
-            x0 = 12 + i * bw + 2
-            x1 = 12 + (i + 1) * bw - 1
-            c.create_rectangle(x0, 150 - h, x1, 150, fill=lerp("#1D55C8", "#FF9A2E", min(1.0, v * 1.25)),
-                               outline="", tags="v")
-        c.create_text(14, 16, text=cur_name(), anchor="w", fill="#FFFFFF", font=(UI_FONT, 12, "bold"), tags="v")
-        c.create_text(14, 36, text=("正在播放" if st["playing"] else "已暂停") + "  ·  Windows Media Player 12", anchor="w",
-                      fill="#9FB6D8", font=F(8), tags="v")
+        isvid = bool(it and it[2] == "video")
+        if not isvid:
+            for i in range(n):
+                if st["playing"]:
+                    v = 0.12 + 0.88 * abs(math.sin(ph * 1.9 + i * 0.62) * math.sin(ph * 0.73 + i * 0.27) * math.sin(ph + i))
+                else:
+                    v = 0.08 + 0.10 * abs(math.sin(i * 0.9))
+                h = max(2, int(v * 112))
+                x0 = 12 + i * bw + 2
+                x1 = 12 + (i + 1) * bw - 1
+                c.create_rectangle(x0, 144 - h, x1, 144, fill=lerp("#1D55C8", "#FF9A2E", min(1.0, v * 1.25)),
+                                   outline="", tags="v")
+            title = it[0] if it else "未选择媒体"
+            sub = ("正在播放" if st["playing"] else "已暂停") + "  ·  " + st.get("status", "")
+        else:
+            c.create_text(W // 2, 62, text="▶", fill="#F28C1E", font=("DejaVu Sans", 30, "bold"), tags="v")
+            title = it[0] if it else "视频"
+            sub = "视频文件 · 点击播放用系统播放器或内置视频内核打开"
+        c.create_text(14, 16, text=title[:52], anchor="w", fill="#FFFFFF", font=(UI_FONT, 12, "bold"), tags="v")
+        c.create_text(14, 36, text=sub[:68], anchor="w", fill="#9FB6D8", font=F(8), tags="v")
+        if it and it[2] == "audio" and st.get("status"):
+            c.create_text(14, 124, text=st["status"][:66], anchor="w", fill="#7F95B5", font=F(8), tags="v")
 
     def draw_ctrl():
         c = ctrl
         c.delete("all")
-        cy = 26
+        cy = 28
         for key, x in (("prev", 28), ("play", 64), ("stop", 100), ("next", 136)):
             c.create_oval(x - 14, cy - 14, x + 14, cy + 14, fill="#3A3A3A", outline="#666666")
-        # prev
         c.create_polygon(20, cy, 28, cy - 6, 28, cy + 6, fill="#DDDDDD")
         c.create_rectangle(17, cy - 6, 19, cy + 6, fill="#DDDDDD", outline="")
-        # play / pause
         if st["playing"]:
             c.create_rectangle(57, cy - 7, 61, cy + 7, fill="#F28C1E", outline="")
             c.create_rectangle(67, cy - 7, 71, cy + 7, fill="#F28C1E", outline="")
         else:
             c.create_polygon(57, cy - 8, 74, cy, 57, cy + 8, fill="#F28C1E")
-        # stop
-        c.create_rectangle(93, cy - 6, 107, cy + 8 - 2, fill="#DDDDDD", outline="")
-        # next
+        c.create_rectangle(93, cy - 6, 107, cy + 2, fill="#DDDDDD", outline="")
         c.create_polygon(144, cy, 136, cy - 6, 136, cy + 6, fill="#DDDDDD")
         c.create_rectangle(145, cy - 6, 147, cy + 6, fill="#DDDDDD", outline="")
-        # seek bar
         sx0, sx1, sy = 172, W - 104, cy + 4
         c.create_line(sx0, sy, sx1, sy, fill="#555555", width=3)
-        frac = min(1.0, st["t"] / st["dur"])
+        frac = min(1.0, st["t"] / st["dur"]) if st["dur"] > 0 else 0.0
         kx = sx0 + (sx1 - sx0) * frac
         c.create_line(sx0, sy, kx, sy, fill="#2F8BE8", width=3)
         c.create_rectangle(kx - 3, sy - 5, kx + 3, sy + 5, fill="#E8E8E8", outline="#333333")
-        c.create_text(sx0, 10, text="%d:%02d" % (int(st["t"]) // 60, int(st["t"]) % 60), anchor="w",
+        c.create_text(sx0, 10, text=fmt_time(st["t"]) if st["dur"] > 0 else "--:--", anchor="w",
                       fill="#AAAAAA", font=F(8))
-        c.create_text(sx1, 10, text="%d:%02d" % (int(st["dur"]) // 60, int(st["dur"]) % 60), anchor="e",
+        c.create_text(sx1, 10, text=fmt_time(st["dur"]) if st["dur"] > 0 else "--:--", anchor="e",
                       fill="#AAAAAA", font=F(8))
         c.create_text(W - 10, cy, text="🔊", anchor="e", fill="#CCCCCC", font=("DejaVu Sans", 11))
 
+    def status_msg(msg):
+        st["status"] = str(msg or "")
+        draw_viz()
+
+    def select_index(i, autoplay=False):
+        if not playlist:
+            return
+        old = st["idx"]
+        st["idx"] = i % len(playlist)
+        if st["idx"] != old and st.get("backend") is not None:
+            stop_audio()
+        st["t"] = 0.0
+        it = cur_item()
+        st["dur"] = win7_media_duration(it[1]) if it else 0.0
+        lb.selection_clear(0, "end")
+        lb.selection_set(st["idx"])
+        if autoplay:
+            play_index(st["idx"])
+        else:
+            st["playing"] = False
+            if it:
+                if it[2] == "video":
+                    status_msg("已选择视频：点击播放用系统播放器或内置视频内核打开")
+                else:
+                    status_msg("已选择音频：%s" % it[0])
+            draw_ctrl()
+            draw_viz()
+
+    def play_index(i=None):
+        if not playlist:
+            status_msg("播放列表为空，请点击“打开媒体”添加音频或视频")
+            return
+        if i is not None and i != st["idx"]:
+            select_index(i, False)
+        it = cur_item()
+        if not it:
+            return
+        name, path, kind = it
+        if kind == "video":
+            stop_audio()
+            st["playing"] = False
+            try:
+                label = win7_open_video(path, prefer_kernel=bool(st.get("video_kernel")))
+                st["video_label"] = label
+                status_msg("已用%s打开视频：%s" % (label, name))
+            except Exception as exc:
+                status_msg("视频打开失败：%s" % str(exc)[:60])
+                app.msgbox("Windows Media Player", "无法打开视频：\n%s\n\n%s" % (name, str(exc)[:200]), "error")
+            draw_ctrl()
+            draw_viz()
+            return
+        try:
+            b = st.get("backend")
+            if b is None or st.get("backend_path") != path or b.mode == "":
+                stop_audio()
+                b = Win7AudioBackend()
+                dur = b.open(path, kind)
+                st["backend"] = b
+                st["backend_path"] = path
+                st["dur"] = dur or win7_media_duration(path)
+                b.play()
+            else:
+                if st["playing"]:
+                    b.pause()
+                    st["playing"] = False
+                else:
+                    b.resume()
+                    st["playing"] = True
+            st["playing"] = bool(st.get("backend") is not None)
+            st["t"] = 0.0
+            status_msg("正在播放（%s）" % ("MCI" if b.mode == "mci" else ("winsound" if b.mode == "winsound" else "ffplay")))
+        except Exception as exc:
+            stop_audio()
+            status_msg("无法播放：%s" % str(exc)[:70])
+            app.msgbox("Windows Media Player", "无法播放音频：\n%s\n\n%s" % (name, str(exc)[:200]), "error")
+        draw_ctrl()
+        draw_viz()
+
+    def toggle_play():
+        it = cur_item()
+        if not it:
+            status_msg("播放列表为空，请点击“打开媒体”添加音频或视频")
+            return
+        if it[2] == "video":
+            play_index()
+            return
+        b = st.get("backend")
+        if st["playing"] and b is not None:
+            b.pause()
+            st["playing"] = False
+            status_msg("已暂停：%s" % it[0])
+        elif b is not None and st.get("backend_path") == it[1]:
+            b.resume()
+            st["playing"] = True
+            status_msg("正在播放（%s）" % ("MCI" if b.mode == "mci" else ("winsound" if b.mode == "winsound" else "ffplay")))
+        else:
+            play_index()
+        draw_ctrl()
+        draw_viz()
+
+    def stop_playback():
+        stop_audio()
+        st["t"] = 0.0
+        status_msg("已停止")
+        draw_ctrl()
+        draw_viz()
+
+    def next_track():
+        if not playlist:
+            return
+        ni = (st["idx"] + 1) % len(playlist)
+        if playlist[ni][2] == "video":
+            select_index(ni, False)
+        else:
+            select_index(ni, True)
+
+    def prev_track():
+        if not playlist:
+            return
+        ni = (st["idx"] - 1) % len(playlist)
+        if playlist[ni][2] == "video":
+            select_index(ni, False)
+        else:
+            select_index(ni, True)
+
     def ctrl_click(e):
         x, y = e.x, e.y
-        if y < 46 and y > 6:
+        if 6 < y < 48:
             if 14 <= x < 44:
                 prev_track()
                 return
@@ -6995,65 +7600,165 @@ def build_wmp(win, opts):
                 toggle_play()
                 return
             if 86 <= x < 116:
-                stop()
+                stop_playback()
                 return
             if 122 <= x < 152:
                 next_track()
                 return
         sx0, sx1 = 172, W - 104
-        if sx0 - 4 <= x <= sx1 + 4 and 8 <= y <= 46:
-            st["t"] = max(0.0, min(st["dur"] - 0.5, (x - sx0) / float(sx1 - sx0) * st["dur"]))
+        if sx0 - 4 <= x <= sx1 + 4 and 8 <= y <= 48:
+            if st["dur"] <= 0:
+                return
+            sec = max(0.0, min(st["dur"] - 0.2, (x - sx0) / float(sx1 - sx0) * st["dur"]))
+            st["t"] = sec
+            b = st.get("backend")
+            if b is not None and st.get("backend_path") == (cur_item() or (None, ""))[1]:
+                try:
+                    b.seek(sec)
+                except Exception:
+                    pass
             draw_ctrl()
-
-    ctrl.bind("<Button-1>", ctrl_click)
-
-    def toggle_play():
-        st["playing"] = not st["playing"]
-
-    def stop():
-        st["playing"] = False
-        st["t"] = 0.0
-
-    def next_track():
-        st["idx"] = (st["idx"] + 1) % len(tracks)
-        st["t"] = 0.0
-        lb.selection_clear(0, "end")
-        lb.selection_set(st["idx"])
-        st["playing"] = True
-
-    def prev_track():
-        st["idx"] = (st["idx"] - 1) % len(tracks)
-        st["t"] = 0.0
-        lb.selection_clear(0, "end")
-        lb.selection_set(st["idx"])
-        st["playing"] = True
 
     def on_pick(e=None):
         sel = lb.curselection()
         if sel:
-            st["idx"] = sel[0]
-            st["t"] = 0.0
-            st["playing"] = True
+            select_index(sel[0], False)
 
+    def on_dbl(e=None):
+        sel = lb.curselection()
+        if sel:
+            select_index(sel[0], False)
+            play_index(sel[0])
+
+    def open_media_dialog():
+        try:
+            from tkinter import filedialog
+            paths = filedialog.askopenfilenames(
+                parent=app.root, title="打开媒体文件",
+                filetypes=[("音频和视频", "*.wav *.mp3 *.m4a *.ogg *.flac *.wma *.mp4 *.avi *.mkv *.mov *.wmv *.webm *.flv *.m4v *.mpg *.mpeg"),
+                           ("音频文件", "*.wav *.mp3 *.m4a *.ogg *.flac *.wma"),
+                           ("视频文件", "*.mp4 *.avi *.mkv *.mov *.wmv *.webm *.flv *.m4v *.mpg *.mpeg"),
+                           ("所有文件", "*.*")])
+        except Exception as exc:
+            status_msg("打开文件对话框失败：%s" % str(exc)[:60])
+            return
+        if not paths:
+            return
+        first = len(playlist)
+        added = 0
+        for p in paths:
+            if add_media(p):
+                added += 1
+        if added:
+            update_list()
+            select_index(first, False)
+            if len(paths) == 1 and win7_media_kind(paths[0]) == "image":
+                app.open_app("imageviewer", path=paths[0], force_new=True)
+            else:
+                play_index(first)
+
+    def open_image_dialog():
+        try:
+            from tkinter import filedialog
+            paths = filedialog.askopenfilenames(
+                parent=app.root, title="打开图片（使用图片查看器）",
+                filetypes=[("图片文件", "*.png *.jpg *.jpeg *.gif *.bmp"), ("所有文件", "*.*")])
+        except Exception as exc:
+            status_msg("打开图片对话框失败：%s" % str(exc)[:60])
+            return
+        for i, p in enumerate(paths or []):
+            if win7_media_kind(p) == "image":
+                app.open_app("imageviewer", path=p, force_new=True)
+                if i == 0:
+                    status_msg("已用图片查看器打开：%s" % os.path.basename(p))
+
+    def open_folder_dialog():
+        try:
+            from tkinter import filedialog
+            d = filedialog.askdirectory(parent=app.root, title="添加音乐/视频文件夹")
+        except Exception as exc:
+            status_msg("选择文件夹失败：%s" % str(exc)[:60])
+            return
+        if not d:
+            return
+        before = len(playlist)
+        scan_dir(d)
+        update_list()
+        if len(playlist) > before:
+            select_index(before, False)
+            status_msg("已添加 %d 个媒体文件" % (len(playlist) - before))
+        else:
+            status_msg("该文件夹没有支持的音频或视频文件")
+
+    XPButton(tools, "打开媒体", command=open_media_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
+    XPButton(tools, "打开文件夹", command=open_folder_dialog, width=84, height=21).pack(side="left", padx=(0, 4))
+    XPButton(tools, "打开图片", command=open_image_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
+    vid_mode_btn = XPButton(tools, "视频：系统", command=lambda: toggle_video_kernel(), width=92, height=21)
+    vid_mode_btn.pack(side="left", padx=(0, 4))
+
+    def toggle_video_kernel():
+        if not win7_qtvideo_available():
+            status_msg("当前 Python 未安装 PyQt6 QtMultimedia，继续使用系统默认播放器")
+            return
+        st["video_kernel"] = not bool(st.get("video_kernel"))
+        try:
+            vid_mode_btn.text = "视频：Qt内核" if st["video_kernel"] else "视频：系统"
+            vid_mode_btn._state = "normal"
+            vid_mode_btn._redraw()
+        except Exception:
+            pass
+        status_msg("视频打开方式已切换为：%s" % ("内置 Qt 视频内核" if st["video_kernel"] else "系统默认播放器"))
+
+    tk.Label(tools, text="WAV/MP3 · MP4", bg="#2A2A2A", fg="#888888", font=F(8)).pack(side="right")
+
+    ctrl.bind("<Button-1>", ctrl_click)
     lb.bind("<<ListboxSelect>>", on_pick)
+    lb.bind("<Double-Button-1>", on_dbl)
+    update_list()
+    if playlist:
+        select_index(0, False)
 
     g = st["gen"]
 
     def tick():
         if g != st["gen"] or not win.alive:
             return
-        if st["playing"]:
-            st["t"] += 0.1
-            if st["t"] >= st["dur"]:
-                next_track()
+        b = st.get("backend")
+        if st["playing"] and b is not None:
+            try:
+                pos = b.position()
+                if pos is not None:
+                    st["t"] = pos
+                if b.is_done():
+                    st["playing"] = False
+                    if playlist and (st["dur"] <= 0 or st["t"] >= st["dur"] - 0.6):
+                        next_track()
+                    else:
+                        status_msg("播放结束")
+            except Exception:
+                st["playing"] = False
         draw_viz()
         draw_ctrl()
-        win.after(100, tick)
+        win.after(120, tick)
 
+    def cleanup():
+        stop_audio()
+        st["gen"] += 1
+        return True
+
+    win.before_close = cleanup
     win.wmp_toggle = toggle_play
+    win.wmp_state = st
+    win.wmp_playlist = playlist
+    win.wmp_add = add_media
+    win.wmp_update = update_list
+    win.wmp_play_index = play_index
+    win.wmp_open_media = open_media_dialog
+    win.wmp_open_image = open_image_dialog
     draw_viz()
     draw_ctrl()
     tick()
+
 
 # ---------------------------------------------------------------- system properties
 def build_sysprops(win, opts):
@@ -8527,7 +9232,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.18"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.19"},
     ]
     cur = [0]
     overlay = [None]
@@ -11639,7 +12344,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.18 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.19 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -13263,7 +13968,7 @@ class XPApp:
             os.makedirs(base, exist_ok=True)
         except Exception:
             pass
-        for d in ("我的文档", "桌面", "图片", "音乐"):
+        for d in ("我的文档", "桌面", "图片", "音乐", "视频"):
             try:
                 os.makedirs(os.path.join(base, d), exist_ok=True)
             except Exception:
@@ -13280,6 +13985,9 @@ class XPApp:
 
     def music_dir(self):
         return os.path.join(self.fs_root, "音乐")
+
+    def video_dir(self):
+        return os.path.join(self.fs_root, "视频")
 
     def dl_bytes(self, f):
         raw = base64.b64decode(f.get("data") or "")
@@ -13883,7 +14591,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.18", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.19", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:
@@ -14872,6 +15580,7 @@ def main():
     ap.add_argument("--save", default="", metavar="FILE", help="save data file (default: win7_save.json next to win7.py)")
     ap.add_argument("--qtweb", default="", metavar="URL", help="open URL in the PyQt6 QtWebEngine kernel window (used by the IE app)")
     ap.add_argument("--wxie", default="", metavar="URL", help="open URL in the Edge WebView2 kernel window (used by the IE app)")
+    ap.add_argument("--qtvideo", default="", metavar="FILE", help="open a local video with the optional QtMultimedia player")
     ap.add_argument("--embed", type=int, default=0, help="(internal) parent window handle to embed the browser view into")
     ap.add_argument("--embed-cmd", default="", help="(internal) command file for the embedded view")
     ap.add_argument("--embed-state", default="", help="(internal) state file written by the embedded view")
@@ -14879,6 +15588,8 @@ def main():
     ap.add_argument("--no-upd", action="store_true", help="skip the automatic cloud update check at startup")
     ap.add_argument("--safe", action="store_true", help="safe mode: skip auto update, broadcast, IE probe and store auto refresh")
     args = ap.parse_args()
+    if args.qtvideo:
+        sys.exit(run_qtvideo(args.qtvideo))
     if args.wxie:
         sys.exit(run_wxie(args.wxie, args.embed, args.embed_cmd, args.embed_state))
     if args.qtweb:

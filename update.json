@@ -1,15 +1,15 @@
 {
-  "version": "2.18",
+  "version": "2.19",
   "date": "2026-12-29",
-  "notes": "稳定性与商店体验大更新：看门狗卡死自动恢复与安全模式；模型下载暂停/继续/取消与断点续传；多镜像供应分片；原子更新回滚；全部更新与应用体检；版本化更新地址。",
-  "size": 167146,
-  "sha256": "25538f1c5c875f28124ba19b70226dd4d5e726d256315aeadddcc41bd6654a50",
-  "asset": "updates/Win7-2.17-to-2.18-patch.zip",
+  "notes": "真实本地媒体播放器：WAV/MP3 真实音频播放与控制；视频调用系统播放器或切换内置 Qt 视频内核；图片查看器保留。",
+  "size": 173556,
+  "sha256": "833faa3b6326975aa13da9040361f5763f7a0b52bccb188c0afd8e30a264c682",
+  "asset": "updates/Win7-2.18-to-2.19-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.18/updates/Win7-2.17-to-2.18-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.17-to-2.18-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.17-to-2.18-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.17-to-2.18-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.19/updates/Win7-2.18-to-2.19-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.18-to-2.19-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.18-to-2.19-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.18-to-2.19-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.18",
+      "date": "2026-12-29",
+      "notes": "稳定性与商店体验大更新：看门狗与安全模式；模型断点续传与多镜像供片；原子更新；全部更新与应用体检。"
+    },
     {
       "version": "2.17",
       "date": "2026-12-29",

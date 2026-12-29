@@ -1,14 +1,14 @@
 {
-  "version": "2.1",
+  "version": "2.11",
   "date": "2026-12-29",
-  "notes": "Win7 V2.1 大更新（再增约 5.3 GB，总资源约 10.96 GB / 10.21 GiB，最低空间要求 9 GB）：新增 5 个离线 AI 模型 （Qwen2.5 0.5B Instruct、Qwen2.5 Coder 0.5B、FLAN-T5 Base、DistilBERT、GPT-2 Medium，共 10 个模型 / 7.0 GB）；新增 Audacity 4.0.2、Notepad++ 8.9.9.1（共 6 款真实开源应用 / 1.0 GB）；新增 paddlepaddle、onnxruntime-gpu、jaxlib、pyarrow、polars （共 198 个离线 wheels / 2.0 GB）；新增 31 张 Windows 7 高清壁纸（共 36 张）；重做 Windows 7 启动画面、登录欢迎画面与关机画面并清理剩余 XP 文案；新增「系统备份与还原」应用：一键系统备份、还原到备份点，备份自动保留 10 天后删除；完整包分 6 个分卷。",
-  "size": 40587888,
-  "sha256": "aa63217fedb12fd07fd63945e4e55cf15663a9138c268e9ccd87a1d68dbc9c13",
-  "asset": "updates/Win7-2.0-to-2.1-patch.zip",
+  "notes": "Win7 V2.11 更新：新增内置「Win7 应用商店」（内置应用共 29 个），独立云端仓库 aohu20/win7-apps 提供 55 款应用；支持分类筛选、搜索、详情、下载进度、SHA256 校验、安装/打开/卸载与离线缓存；从应用商店下载安装的应用自动在桌面创建快捷方式，卸载同步移除。资源包仍沿用 V2.1 的 6 个分卷（约 10.96 GB）。",
+  "size": 152819,
+  "sha256": "4e06299240449d3d61d583cb0b7fb87a71a6a4301455cc73101b83bad7e2ae6e",
+  "asset": "updates/Win7-2.1-to-2.11-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.0-to-2.1-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.0-to-2.1-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.0-to-2.1-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.1-to-2.11-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.1-to-2.11-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.1-to-2.11-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -80,6 +80,38 @@
         }
       ],
       "asset": "updates/Win7-1.0-to-2.0-patch.zip"
+    },
+    {
+      "version": "2.1",
+      "date": "2026-12-29",
+      "notes": "V2.1 大更新：总资源约 10.96 GB，新增 5 个离线模型、2 款真实应用、5 组离线库、31 张壁纸，备份与还原（保留10天）。",
+      "full_size": 10964529373,
+      "parts": [
+        {
+          "name": "Win7-2.1-part1.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+        },
+        {
+          "name": "Win7-2.1-part2.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+        },
+        {
+          "name": "Win7-2.1-part3.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+        },
+        {
+          "name": "Win7-2.1-part4.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+        },
+        {
+          "name": "Win7-2.1-part5.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+        },
+        {
+          "name": "Win7-2.1-part6.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+        }
+      ]
     }
   ]
 }

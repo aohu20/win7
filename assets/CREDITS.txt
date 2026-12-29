@@ -55,3 +55,7 @@ V2.1 新增资源来源
 - 真实应用（apps/，新增 2 个）：Audacity 4.0.2（audacity/audacity GitHub Release，GPL-2.0）、Notepad++ 8.9.9.1 便携版（notepad-plus-plus/notepad-plus-plus GitHub Release，GPL-3.0）。
 - 离线 Python 库（wheels_extra/，新增 5 个）：paddlepaddle（Apache-2.0）、onnxruntime-gpu（MIT）、jaxlib（Apache-2.0）、pyarrow（Apache-2.0）、polars（MIT），均从 PyPI 官方仓库下载 Windows amd64 / CPython 3.10 wheels。
 - Windows 7 高清壁纸（assets/wallpaper/win7hd01..31.jpg，31 张）：gfdgd-xi/windows7-wallpapers 仓库（GitHub），仅用于非商业教育性桌面模拟。
+
+V2.11 应用商店独立云端
+- 应用商店客户端内置于 win7.py；应用清单与 55 款应用包（.w7app）托管于独立公开仓库 aohu20/win7-apps，由本项目自行打包发布。
+- 应用包内为纯 Python + tkinter 源码与说明文件，不含第三方商业素材；部分应用运行时会访问公开免费接口（Open-Meteo 天气、open.er-api.com 汇率、ipify/ipapi IP 查询、二维码生成接口），需联网使用。

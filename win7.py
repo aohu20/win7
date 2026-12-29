@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.13"
+VERSION = "2.14"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2649,6 +2649,12 @@ class Desktop:
                 icons.append(dict(id="store_" + aid, label=str(meta.get("name") or aid),
                                   icon=str(meta.get("icon") or "gear"),
                                   cb=lambda m=meta: win7_store_launch(app, m)))
+        except Exception:
+            pass
+        try:
+            for mm in win7_ai_model_list():
+                icons.append(dict(id="ai_" + mm["id"], label=str(mm["name"]), icon="wmp",
+                                  cb=lambda mid=mm["id"]: win7_open_aihub(app, mid)))
         except Exception:
             pass
         return icons
@@ -8478,7 +8484,7 @@ def build_slides(win, opts):
     slides = opts.get("slides") or [
         {"title": "Windows 7 演示", "body": "欢迎使用 Windows 7 演示（Python 复刻版）\n\n· 支持多张幻灯片\n· 可编辑标题与正文\n· 支持全屏放映\n· 支持保存 / 打开 JSON 演示文稿"},
         {"title": "功能概览", "body": "1. 左侧切换幻灯片\n2. 右侧编辑内容\n3. 点击“放映”进入全屏\n4. 空格 / 点击切换下一页，Esc 退出"},
-        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.13"},
+        {"title": "谢谢观看", "body": "Windows 7 Standalone · V2.14"},
     ]
     cur = [0]
     overlay = [None]
@@ -10203,7 +10209,7 @@ def build_appstore(win, opts):
                 im = st["installed"][a["id"]]
                 up = ver_tuple(a["version"]) > ver_tuple(im.get("version"))
                 if is_model:
-                    d_state.configure(text="状态：模型已安装%s\n安装时间：%s\n模型目录：%s\n点击“查看模型位置”查看目录%s" % (
+                    d_state.configure(text="状态：模型已安装%s\n安装时间：%s\n模型目录：%s\n桌面已有该 AI 的独立快捷方式，双击可直接启动%s" % (
                         "（可更新到 %s）" % a["version"] if up else "", im.get("installed_at", ""),
                         im.get("_dir", ""), "；也支持直接卸载" if not up else ""), fg="#2E6B3E")
                 else:
@@ -10349,9 +10355,13 @@ def build_appstore(win, opts):
         st["prog"] = 100 if meta else 0
         if meta:
             if meta.get("kind") == "model":
-                set_status("%s 模型下载完成并已安装到 Win7_Sim/模型 目录。" % meta.get("name", aid), "#2E6B3E")
+                set_status("%s 模型下载完成并已安装到 Win7_Sim/模型 目录，桌面已创建该 AI 的独立快捷方式。" % meta.get("name", aid), "#2E6B3E")
                 try:
-                    app.notify("应用商店", "%s 模型已从独立云端下载并安装。" % meta.get("name", aid))
+                    app.desktop.reload_icons()
+                except Exception:
+                    pass
+                try:
+                    app.notify("应用商店", "%s 模型已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid))
                 except Exception:
                     pass
             else:
@@ -10487,6 +10497,22 @@ def win7_ai_model_mode(mid):
     if "t5" in m:
         return "seq2seq"
     return "causal"
+
+
+def win7_open_aihub(app, model_id=""):
+    for w in getattr(app.mgr, "wins", []):
+        if getattr(w, "alive", False) and getattr(w, "app_id", None) == "aihub":
+            try:
+                app.mgr.activate(w)
+            except Exception:
+                pass
+            try:
+                if model_id and w.extra.get("select_model"):
+                    w.extra["select_model"](model_id, True)
+            except Exception:
+                pass
+            return w
+    return app.open_app("aihub", model_id=model_id, autostart=True)
 
 
 def build_aihub(win, opts):
@@ -10822,6 +10848,18 @@ def build_aihub(win, opts):
             set_top("当前已启动：%s（点击“启动模型”切换）" % st["loaded_name"], "#9A5B00")
         upd_detail()
 
+    def select_model(mid, auto=False):
+        for i, mm in enumerate(st["models"]):
+            if mm["id"] == mid:
+                lb.selection_clear(0, "end")
+                lb.selection_set(i)
+                lb.see(i)
+                upd_detail()
+                if auto:
+                    win.after(120, do_start)
+                return True
+        return False
+
     lb.bind("<<ListboxSelect>>", on_pick)
     in_lbl.configure(text="提示词")
     set_btn(start_btn, "启动模型", False)
@@ -10830,7 +10868,11 @@ def build_aihub(win, opts):
     append_out("AI 模型启动器已就绪。\n1. 在左侧选择模型（应用商店下载的模型位于 Win7_Sim/模型，也会显示在这里）\n2. 点击“启动模型”加载本地模型\n3. 输入内容后点击右侧运行按钮（生成 / 开始识别 / 计算相似度）\n")
     refresh_models()
     win.extra = {"state": st, "models": lambda: list(st["models"]), "listbox": lb,
-                 "start": do_start, "run": do_run, "refresh": refresh_models, "out": out_txt}
+                 "start": do_start, "run": do_run, "refresh": refresh_models, "out": out_txt,
+                 "select_model": select_model}
+    _mid = str(opts.get("model_id") or "")
+    if _mid:
+        win.after(150, lambda: select_model(_mid, bool(opts.get("autostart", True))))
 
 
 def build_appcenter(win, opts):
@@ -10959,7 +11001,7 @@ def build_appcenter(win, opts):
             if not names:
                 lb.insert("end", "（未找到 models 目录）")
         else:
-            desc_txt.configure(text="Windows 7 独立版 V2.13 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
+            desc_txt.configure(text="Windows 7 独立版 V2.14 内置应用、桌面软件、离线库与离线模型，完整资源包总大小 ≥ 9 GB；系统属性显示最低 9 GB 空间要求。")
             lb.insert("end", "内置应用: %d 个" % len(APP_REG))
             lb.insert("end", "桌面软件: %d 个 / %s" % (stt["apps"][0], _fmt_size(stt["apps"][1])))
             lb.insert("end", "离线库 wheels: %d 个 / %s" % (stt["libs"][0], _fmt_size(stt["libs"][1])))
@@ -12993,7 +13035,7 @@ class XPApp:
         c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
         c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
         c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.13", anchor="e", fill="#BFD8F2", font=F(8))
+        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.14", anchor="e", fill="#BFD8F2", font=F(8))
 
         def login(e=None):
             if self._welcome is not c:

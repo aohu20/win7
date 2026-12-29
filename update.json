@@ -1,14 +1,14 @@
 {
-  "version": "2.13",
+  "version": "2.14",
   "date": "2026-12-29",
-  "notes": "Win7 V2.13 更新：新增内置「AI 模型启动器」（内置应用共 30 个），自动识别 Win7/models 与 Win7_Sim/模型 中的 10 个本地模型；选择模型后点击“启动模型”，支持文本生成、Qwen 中英对话/代码生成、FLAN-T5 指令生成、BERT/DistilBERT 语义相似度与 Whisper 语音识别；加载与推理在后台线程执行，缺失运行库或版本不兼容时明确提示。应用商店保持 65 个条目（55 款应用 + 10 个 AI 模型）。",
-  "size": 160326,
-  "sha256": "e78eeab5b57ecba457cdba30ec7bd822e37cc0fd3d077d9d7f6961c4f303a3f1",
-  "asset": "updates/Win7-2.12-to-2.13-patch.zip",
+  "notes": "Win7 V2.14 更新：每个 AI 模型在桌面拥有独立快捷方式（共 10 个），双击自动打开 AI 模型启动器并选中、加载对应模型；应用商店安装模型后自动刷新桌面快捷方式；55 款应用继续保持独立桌面快捷方式。",
+  "size": 160901,
+  "sha256": "e3be5f207bf00bd434457758da39c4c64fd3296f60727372a207196d5a9f531b",
+  "asset": "updates/Win7-2.13-to-2.14-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.12-to-2.13-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.12-to-2.13-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.12-to-2.13-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.13-to-2.14-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.13-to-2.14-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.13-to-2.14-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -149,6 +149,38 @@
       "version": "2.12",
       "date": "2026-12-29",
       "notes": "V2.12 应用商店新增 AI 模型分类，10 个离线模型全部进入应用商店（55 款应用 + 10 个模型，65 个条目），模型由独立云端 Release models-v1 提供。",
+      "full_size": 10964529373,
+      "parts": [
+        {
+          "name": "Win7-2.1-part1.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+        },
+        {
+          "name": "Win7-2.1-part2.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+        },
+        {
+          "name": "Win7-2.1-part3.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+        },
+        {
+          "name": "Win7-2.1-part4.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+        },
+        {
+          "name": "Win7-2.1-part5.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+        },
+        {
+          "name": "Win7-2.1-part6.zip",
+          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+        }
+      ]
+    },
+    {
+      "version": "2.13",
+      "date": "2026-12-29",
+      "notes": "V2.13 新增内置 AI 模型启动器（内置应用共 30 个），自动识别 10 个本地模型，支持文本生成、指令生成、语义相似度与语音识别。",
       "full_size": 10964529373,
       "parts": [
         {

@@ -1,344 +1,349 @@
 {
-  "version": "2.41",
-  "date": "2026-12-30",
-  "notes": "IE 新增多搜索引擎选择（必应、百度、Google、搜狗、360 搜索），地址栏右侧下拉与搜索页按钮均可切换并写入存档，支持 bd/google/sogou/so 前缀指定引擎；每次关机或重启自动创建“关机自动备份”，保留 10 天，自动备份跳过模型/应用商店/音效库大目录，还原时自动保留这些目录。",
-  "size": 253307,
-  "sha256": "a65d7f92111e9f1f61953427f41486238f27db6bb715d48577b58cc5b1fa4652",
-  "asset": "updates/Win7-2.40-to-2.41-patch.zip",
-  "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.41/updates/Win7-2.40-to-2.41-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.40-to-2.41-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.40-to-2.41-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.40-to-2.41-patch.zip"
-  ],
-  "full_asset": "Win7-2.1-part1.zip",
-  "full_size": 10964529373,
-  "parts": [
+ "version": "2.42",
+ "date": "2026-12-30",
+ "notes": "应用商店新增增量更新（优先下载 .w7delta 变更包应用覆盖，失败自动回退完整包），进制转换升级 1.3 并发布增量包示例；AI 模型启动器新增多轮对话、流式输出、停止生成、卸载模型释放内存、CPU/GPU 切换与上下文统计；IE 新增多标签页、历史记录、收藏夹管理、下载管理器、页面内查找（Ctrl+F）与代理/主页设置；资源管理器新增复制/剪切/粘贴（冲突确认、进度提示）、重命名、删除进回收站与 ZIP 解压；窗口拖动支持 Aero Snap 左右半屏/顶部最大化，任务栏新增操作中心通知历史；新增单实例运行锁、异常退出恢复提示、启动清理临时文件，更新包语法预检失败自动放弃并保留旧版、安装失败自动回滚，支持 --rollback 回滚上一版本。",
+ "size": 268981,
+ "sha256": "842e6106305018f21da49d0a1c70333ddd4a2a197ec5612430f7d9dd9ae01099",
+ "asset": "updates/Win7-2.41-to-2.42-patch.zip",
+ "urls": [
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.42/updates/Win7-2.41-to-2.42-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.41-to-2.42-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.41-to-2.42-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.41-to-2.42-patch.zip"
+ ],
+ "full_asset": "Win7-2.1-part1.zip",
+ "full_size": 10964529373,
+ "parts": [
+  {
+   "name": "Win7-2.1-part1.zip",
+   "size": 1850086756,
+   "sha256": "efc50eec1e00f10d7e404533be0dccfcba6e01dd645fa728a585b62491a9a4a0",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+  },
+  {
+   "name": "Win7-2.1-part2.zip",
+   "size": 1850001362,
+   "sha256": "7f1ddc183aa4522e86086d56f135f955ea246e41f9931e24353c050fcb89b391",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+  },
+  {
+   "name": "Win7-2.1-part3.zip",
+   "size": 1850001590,
+   "sha256": "0b691a1805d79ea47c143170cc0728b79f008d5d4f58aa6d7e4a4f0a918ab720",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+  },
+  {
+   "name": "Win7-2.1-part4.zip",
+   "size": 1850001794,
+   "sha256": "6741c33720b4966f4d912b161c42a8c42ec4190f8125d5cc9156b5aa6cb22a86",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+  },
+  {
+   "name": "Win7-2.1-part5.zip",
+   "size": 1850001261,
+   "sha256": "bed440f777a402380e1f09578445e00c26a3ca00e9ea7ee1b0177a512fa06752",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+  },
+  {
+   "name": "Win7-2.1-part6.zip",
+   "size": 1714436610,
+   "sha256": "3d38bea094db947fa1a55bab53f639093ec5bf01109786bbb27bf60bea766dbb",
+   "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+  }
+ ],
+ "history": [
+  {
+   "version": "2.41",
+   "date": "2026-12-30",
+   "notes": "IE 新增多搜索引擎选择（必应、百度、Google、搜狗、360 搜索），地址栏右侧下拉与搜索页按钮均可切换并写入存档，支持 bd/google/sogou/so 前缀指定引擎；每次关机或重启自动创建“关机自动备份”，保留 10 天，自动备份跳过模型/应用商店/音效库大目录，还原时自动保留这些目录。"
+  },
+  {
+   "version": "2.40",
+   "date": "2026-12-30",
+   "notes": "AI 运行库下载加速源扩充为 ghproxy.net、gh-proxy.com、ghfast.top 与 GitHub 直连四路并发测速，自动选择最快且支持 Range 分片的源，单源故障自动切换；保持 4 线程分片下载、分片重试、SHA256 校验与离线安装。"
+  },
+  {
+   "version": "2.39",
+   "date": "2026-12-30",
+   "notes": "AI 运行库下载提速：缺失的兼容 wheels 改为 ghfast.top 与 GitHub Release 双源并行测速，选最快源后 4 线程 HTTP Range 分片下载，失败只重下分片，合并后校验大小与 SHA256，再离线安装；启动输出区实时显示组件名、百分比与 MB 进度；仅加速下载失败时才回退阿里云镜像与 PyPI 官方源。"
+  },
+  {
+   "version": "2.38",
+   "date": "2026-12-30",
+   "notes": "修复 AI 模型启动失败：AI 模型启动器点击“启动模型”时先检测 torch/transformers/tokenizers/numpy 等运行库，缺失或版本不兼容会在后台自动安装兼容组合（优先离线 wheels_extra，失败回退阿里云镜像与 PyPI 官方源），安装完成后自动加载模型；补齐兼容 wheels：transformers 4.44.2、tokenizers 0.19.1、huggingface_hub 0.25.2，解决原资源包 transformers 5.x 与 torch 2.1/numpy 2.x 冲突导致 PyTorch 被禁用的问题。"
+  },
+  {
+   "version": "2.36",
+   "date": "2026-12-30",
+   "notes": "补齐 Windows 7 原生默认软件：Windows 照片查看器按原生界面重做（浅色工具栏/底栏、上一张/下一张、顺逆时针旋转、删除、幻灯片、打印、缩放/适应窗口/实际大小、仅查看模拟器内部图片）；新增 50 个内置默认软件：Windows Media Center、DVD Maker、传真和扫描、XPS 查看器、截图工具、便笺、数学输入面板、字符映射表、Windows Journal、联系人、设备管理器、磁盘清理、磁盘碎片整理程序、任务计划程序、事件查看器、资源监视器、性能监视器、服务、系统配置(msconfig)、注册表编辑器、系统还原、Windows Defender、Windows 防火墙、BitLocker 驱动器加密、凭据管理器、Windows 轻松传送、Anytime Upgrade、Windows 搜索、远程桌面连接、PowerShell、放大镜、屏幕键盘、讲述人、语音识别、同步中心、Windows 移动中心、连接到投影仪、用户账户、网络和共享中心、设备和打印机、字体、空当接龙、蜘蛛纸牌、红心大战、Chess Titans、Mahjong Titans、Purble Place、Windows Live 照片库、影音制作、Messenger；全部使用独立绘制图标，开始菜单、控制面板、运行对话框和 Windows 搜索均可打开。"
+  },
+  {
+   "version": "2.35",
+   "date": "2026-12-30",
+   "notes": "启动画面改为先显示、再执行真实加载：启动时立即显示 Windows 7 启动画面，依次加载系统存储、文件系统、窗口管理器、任务栏、桌面图标、开始菜单与启动服务，并同步显示当前加载阶段与真实进度条；取消固定 2.4 秒最短展示时间，全部加载完成后立即进入桌面，加载较慢时启动画面会持续显示并保持动画。"
+  },
+  {
+   "version": "2.34",
+   "date": "2026-12-30",
+   "notes": "桌面排布按 Windows 7 原生方式重写：中等图标 75px 网格、列优先排布、48px 图标与紧凑标签；右键菜单改为 Win7 风格（查看：大/中/小图标、自动排列图标、将图标与网格对齐、显示桌面图标；排序方式：名称/大小/项目类型/修改日期；刷新/新建/屏幕分辨率/个性化），支持拖拽吸附网格、中文拼音排序、图标右键“打开/重命名/卸载(删除)/属性”；窗口标题同步显示版本号。"
+  },
+  {
+   "version": "2.33",
+   "date": "2026-12-30",
+   "notes": "默认全屏启动，F10 随时切换全屏/窗口（--windowed 窗口启动）；每隔 30 分钟静默自动检查更新、不弹窗不通知，新版本后台下载暂存并在关机/重启时安装。"
+  },
+  {
+   "version": "2.32",
+   "date": "2026-12-30",
+   "notes": "新增 Windows XP 一键直升 Windows 7 独立版：--from-xp 保留迁移桌面、我的文档、图片、音乐、下载与设置，结果写入 xp_import.json；原 XP 数据保留。"
+  },
+  {
+   "version": "2.31",
+   "date": "2026-12-29",
+   "notes": "每日迭代：应用商店新增幸运转盘；密码生成器 1.2 新增易混字符排除/批量生成/历史双击复制；修复汇率换算与 IP 查询线程/导入缺陷；全部 56 款应用使用唯一独立图标，商店刷新同步已安装图标；商店标题不再写死应用数量。"
+  },
+  {
+   "version": "2.30",
+   "date": "2026-12-29",
+   "notes": "修复应用中心打开无响应（资源统计改后台线程、不阻塞窗口）；命令提示符打开后强制激活置前并隐藏宿主命令行窗口；商店下载应用桌面右键菜单新增“卸载”，不再提示系统项目不可删除。"
+  },
+  {
+   "version": "2.29",
+   "date": "2026-12-29",
+   "notes": "修复应用商店下载的应用关不掉：before_close 回调返回 None 被误判为取消关闭，现仅明确返回 False 才取消；已安装应用无需重装即可正常关闭。"
+  },
+  {
+   "version": "2.28",
+   "date": "2026-12-29",
+   "notes": "Windows Media Player 仅限播放 Win7 模拟器内部音视频（音乐/视频/我的文档/桌面/模拟器下载），移除本机文件与文件夹选择；全局按 F10 切换全屏/窗口模式。"
+  },
+  {
+   "version": "2.27",
+   "date": "2026-12-29",
+   "notes": "图片查看器仅限查看 Win7 模拟器内部图片（我的图片/壁纸/模拟器下载），移除本机文件选择对话框；外部图片路径调用会被拦截，媒体播放器的打开图片改为只进入模拟器图片查看器。"
+  },
+  {
+   "version": "2.26",
+   "date": "2026-12-29",
+   "notes": "新增 500MB Win7 音效库：43 个 Win7 官方原版音效优先，另收录 1494 个在线真实音效，共 1537 个；控制面板/开始菜单打开，支持分类搜索播放与随机播放；音效包在应用内下载。"
+  },
+  {
+   "version": "2.25",
+   "date": "2026-12-29",
+   "notes": "Win7 全部 13 个系统音效替换为 Windows 7 原版音效（启动/登录/注销/关机/提示/最小化/回收站等），不再是 XP 音效。"
+  },
+  {
+   "version": "2.24",
+   "date": "2026-12-29",
+   "notes": "修复应用商店并发拉取镜像时被 jsDelivr 旧缓存覆盖、应用版本仍显示 1.0 的问题；现在选取版本号最高的清单。"
+  },
+  {
+   "version": "2.23",
+   "date": "2026-12-29",
+   "notes": "应用商店新增“可更新”分类与 ↑ 标记，自动检测可更新应用；进制转换 1.1、日期计算器 1.1、单位换算 1.1 新功能上线。"
+  },
+  {
+   "version": "2.22",
+   "date": "2026-12-29",
+   "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。"
+  },
+  {
+   "version": "2.21",
+   "date": "2026-12-29",
+   "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。"
+  },
+  {
+   "version": "2.20",
+   "date": "2026-12-29",
+   "notes": "图片查看器支持“打开图片”选择本地图片，自动收录 IE 下载图片；C:\\下载 中双击图片/音视频直接用内置应用打开。"
+  },
+  {
+   "version": "2.19",
+   "date": "2026-12-29",
+   "notes": "真实本地媒体播放器：WAV/MP3 音频播放与控制；视频系统播放器/Qt内核；图片查看器保留。"
+  },
+  {
+   "version": "2.18",
+   "date": "2026-12-29",
+   "notes": "稳定性与商店体验大更新：看门狗与安全模式；模型断点续传与多镜像供片；原子更新；全部更新与应用体检。"
+  },
+  {
+   "version": "2.17",
+   "date": "2026-12-29",
+   "notes": "应用商店下载提速：清单多镜像并发；应用多镜像并发竞速；AI 模型测速与 4 线程分片下载。"
+  },
+  {
+   "version": "2.16",
+   "date": "2026-12-29",
+   "notes": "修复启动卡死：IE 内核探测改为后台线程并缓存结果，单个解释器探测超时缩短到 8 秒。"
+  },
+  {
+   "version": "2.15",
+   "date": "2026-12-29",
+   "notes": "应用独立图标：天气查询、IP 查询、二维码生成器、飞机大战改为各自独立图标；后续新增应用必须使用独立图标。"
+  },
+  {
+   "version": "2.14",
+   "date": "2026-12-29",
+   "notes": "每个 AI 模型独立桌面快捷方式（共 10 个），双击自动打开 AI 模型启动器并选中、加载对应模型；应用商店安装模型后自动刷新桌面快捷方式。"
+  },
+  {
+   "version": "1.0",
+   "date": "2026-12-29",
+   "notes": "Windows 7 独立云端版首发：从 XP 模拟器拆分，独立仓库与独立存储位置。"
+  },
+  {
+   "version": "2.0",
+   "date": "2026-12-29",
+   "notes": "Win7 V2.0 大更新（≥5GB）：新增 11 个内置应用（共 27 个）、4 款真实应用、193 个离线 wheels、5 个离线模型，完整包 4 个分卷约 5.65 GB。",
+   "full_size": 5650965099,
+   "parts": [
     {
-      "name": "Win7-2.1-part1.zip",
-      "size": 1850086756,
-      "sha256": "efc50eec1e00f10d7e404533be0dccfcba6e01dd645fa728a585b62491a9a4a0",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+     "name": "Win7-2.0-part1.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part1.zip"
     },
     {
-      "name": "Win7-2.1-part2.zip",
-      "size": 1850001362,
-      "sha256": "7f1ddc183aa4522e86086d56f135f955ea246e41f9931e24353c050fcb89b391",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+     "name": "Win7-2.0-part2.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part2.zip"
     },
     {
-      "name": "Win7-2.1-part3.zip",
-      "size": 1850001590,
-      "sha256": "0b691a1805d79ea47c143170cc0728b79f008d5d4f58aa6d7e4a4f0a918ab720",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+     "name": "Win7-2.0-part3.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part3.zip"
     },
     {
-      "name": "Win7-2.1-part4.zip",
-      "size": 1850001794,
-      "sha256": "6741c33720b4966f4d912b161c42a8c42ec4190f8125d5cc9156b5aa6cb22a86",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
-    },
-    {
-      "name": "Win7-2.1-part5.zip",
-      "size": 1850001261,
-      "sha256": "bed440f777a402380e1f09578445e00c26a3ca00e9ea7ee1b0177a512fa06752",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
-    },
-    {
-      "name": "Win7-2.1-part6.zip",
-      "size": 1714436610,
-      "sha256": "3d38bea094db947fa1a55bab53f639093ec5bf01109786bbb27bf60bea766dbb",
-      "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+     "name": "Win7-2.0-part4.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part4.zip"
     }
-  ],
-  "history": [
+   ],
+   "asset": "updates/Win7-1.0-to-2.0-patch.zip"
+  },
+  {
+   "version": "2.1",
+   "date": "2026-12-29",
+   "notes": "V2.1 大更新：总资源约 10.96 GB，新增 5 个离线模型、2 款真实应用、5 组离线库、31 张壁纸，备份与还原（保留10天）。",
+   "full_size": 10964529373,
+   "parts": [
     {
-      "version": "2.40",
-      "date": "2026-12-30",
-      "notes": "AI 运行库下载加速源扩充为 ghproxy.net、gh-proxy.com、ghfast.top 与 GitHub 直连四路并发测速，自动选择最快且支持 Range 分片的源，单源故障自动切换；保持 4 线程分片下载、分片重试、SHA256 校验与离线安装。"
+     "name": "Win7-2.1-part1.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
     },
     {
-      "version": "2.39",
-      "date": "2026-12-30",
-      "notes": "AI 运行库下载提速：缺失的兼容 wheels 改为 ghfast.top 与 GitHub Release 双源并行测速，选最快源后 4 线程 HTTP Range 分片下载，失败只重下分片，合并后校验大小与 SHA256，再离线安装；启动输出区实时显示组件名、百分比与 MB 进度；仅加速下载失败时才回退阿里云镜像与 PyPI 官方源。"
+     "name": "Win7-2.1-part2.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
     },
     {
-      "version": "2.38",
-      "date": "2026-12-30",
-      "notes": "修复 AI 模型启动失败：AI 模型启动器点击“启动模型”时先检测 torch/transformers/tokenizers/numpy 等运行库，缺失或版本不兼容会在后台自动安装兼容组合（优先离线 wheels_extra，失败回退阿里云镜像与 PyPI 官方源），安装完成后自动加载模型；补齐兼容 wheels：transformers 4.44.2、tokenizers 0.19.1、huggingface_hub 0.25.2，解决原资源包 transformers 5.x 与 torch 2.1/numpy 2.x 冲突导致 PyTorch 被禁用的问题。"
+     "name": "Win7-2.1-part3.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
     },
     {
-      "version": "2.36",
-      "date": "2026-12-30",
-      "notes": "补齐 Windows 7 原生默认软件：Windows 照片查看器按原生界面重做（浅色工具栏/底栏、上一张/下一张、顺逆时针旋转、删除、幻灯片、打印、缩放/适应窗口/实际大小、仅查看模拟器内部图片）；新增 50 个内置默认软件：Windows Media Center、DVD Maker、传真和扫描、XPS 查看器、截图工具、便笺、数学输入面板、字符映射表、Windows Journal、联系人、设备管理器、磁盘清理、磁盘碎片整理程序、任务计划程序、事件查看器、资源监视器、性能监视器、服务、系统配置(msconfig)、注册表编辑器、系统还原、Windows Defender、Windows 防火墙、BitLocker 驱动器加密、凭据管理器、Windows 轻松传送、Anytime Upgrade、Windows 搜索、远程桌面连接、PowerShell、放大镜、屏幕键盘、讲述人、语音识别、同步中心、Windows 移动中心、连接到投影仪、用户账户、网络和共享中心、设备和打印机、字体、空当接龙、蜘蛛纸牌、红心大战、Chess Titans、Mahjong Titans、Purble Place、Windows Live 照片库、影音制作、Messenger；全部使用独立绘制图标，开始菜单、控制面板、运行对话框和 Windows 搜索均可打开。"
+     "name": "Win7-2.1-part4.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
     },
     {
-      "version": "2.35",
-      "date": "2026-12-30",
-      "notes": "启动画面改为先显示、再执行真实加载：启动时立即显示 Windows 7 启动画面，依次加载系统存储、文件系统、窗口管理器、任务栏、桌面图标、开始菜单与启动服务，并同步显示当前加载阶段与真实进度条；取消固定 2.4 秒最短展示时间，全部加载完成后立即进入桌面，加载较慢时启动画面会持续显示并保持动画。"
+     "name": "Win7-2.1-part5.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
     },
     {
-      "version": "2.34",
-      "date": "2026-12-30",
-      "notes": "桌面排布按 Windows 7 原生方式重写：中等图标 75px 网格、列优先排布、48px 图标与紧凑标签；右键菜单改为 Win7 风格（查看：大/中/小图标、自动排列图标、将图标与网格对齐、显示桌面图标；排序方式：名称/大小/项目类型/修改日期；刷新/新建/屏幕分辨率/个性化），支持拖拽吸附网格、中文拼音排序、图标右键“打开/重命名/卸载(删除)/属性”；窗口标题同步显示版本号。"
-    },
-    {
-      "version": "2.33",
-      "date": "2026-12-30",
-      "notes": "默认全屏启动，F10 随时切换全屏/窗口（--windowed 窗口启动）；每隔 30 分钟静默自动检查更新、不弹窗不通知，新版本后台下载暂存并在关机/重启时安装。"
-    },
-    {
-      "version": "2.32",
-      "date": "2026-12-30",
-      "notes": "新增 Windows XP 一键直升 Windows 7 独立版：--from-xp 保留迁移桌面、我的文档、图片、音乐、下载与设置，结果写入 xp_import.json；原 XP 数据保留。"
-    },
-    {
-      "version": "2.31",
-      "date": "2026-12-29",
-      "notes": "每日迭代：应用商店新增幸运转盘；密码生成器 1.2 新增易混字符排除/批量生成/历史双击复制；修复汇率换算与 IP 查询线程/导入缺陷；全部 56 款应用使用唯一独立图标，商店刷新同步已安装图标；商店标题不再写死应用数量。"
-    },
-    {
-      "version": "2.30",
-      "date": "2026-12-29",
-      "notes": "修复应用中心打开无响应（资源统计改后台线程、不阻塞窗口）；命令提示符打开后强制激活置前并隐藏宿主命令行窗口；商店下载应用桌面右键菜单新增“卸载”，不再提示系统项目不可删除。"
-    },
-    {
-      "version": "2.29",
-      "date": "2026-12-29",
-      "notes": "修复应用商店下载的应用关不掉：before_close 回调返回 None 被误判为取消关闭，现仅明确返回 False 才取消；已安装应用无需重装即可正常关闭。"
-    },
-    {
-      "version": "2.28",
-      "date": "2026-12-29",
-      "notes": "Windows Media Player 仅限播放 Win7 模拟器内部音视频（音乐/视频/我的文档/桌面/模拟器下载），移除本机文件与文件夹选择；全局按 F10 切换全屏/窗口模式。"
-    },
-    {
-      "version": "2.27",
-      "date": "2026-12-29",
-      "notes": "图片查看器仅限查看 Win7 模拟器内部图片（我的图片/壁纸/模拟器下载），移除本机文件选择对话框；外部图片路径调用会被拦截，媒体播放器的打开图片改为只进入模拟器图片查看器。"
-    },
-    {
-      "version": "2.26",
-      "date": "2026-12-29",
-      "notes": "新增 500MB Win7 音效库：43 个 Win7 官方原版音效优先，另收录 1494 个在线真实音效，共 1537 个；控制面板/开始菜单打开，支持分类搜索播放与随机播放；音效包在应用内下载。"
-    },
-    {
-      "version": "2.25",
-      "date": "2026-12-29",
-      "notes": "Win7 全部 13 个系统音效替换为 Windows 7 原版音效（启动/登录/注销/关机/提示/最小化/回收站等），不再是 XP 音效。"
-    },
-    {
-      "version": "2.24",
-      "date": "2026-12-29",
-      "notes": "修复应用商店并发拉取镜像时被 jsDelivr 旧缓存覆盖、应用版本仍显示 1.0 的问题；现在选取版本号最高的清单。"
-    },
-    {
-      "version": "2.23",
-      "date": "2026-12-29",
-      "notes": "应用商店新增“可更新”分类与 ↑ 标记，自动检测可更新应用；进制转换 1.1、日期计算器 1.1、单位换算 1.1 新功能上线。"
-    },
-    {
-      "version": "2.22",
-      "date": "2026-12-29",
-      "notes": "所有额外库（PyQt6/WebEngine、wxPython 3.8-3.13、unicorn）放入 wheels 文件夹；每次启动自动检测当前 Python，缺少的库自动离线安装，失败才回退在线源。"
-    },
-    {
-      "version": "2.21",
-      "date": "2026-12-29",
-      "notes": "桌面和文件夹窗口右键“新建”支持文件夹、快捷方式（.lnk）和文本文档；桌面/文件夹右键支持重命名；快捷方式可指向程序、文件路径或网址，文件夹窗口可直接进目录管理。"
-    },
-    {
-      "version": "2.20",
-      "date": "2026-12-29",
-      "notes": "图片查看器支持“打开图片”选择本地图片，自动收录 IE 下载图片；C:\\下载 中双击图片/音视频直接用内置应用打开。"
-    },
-    {
-      "version": "2.19",
-      "date": "2026-12-29",
-      "notes": "真实本地媒体播放器：WAV/MP3 音频播放与控制；视频系统播放器/Qt内核；图片查看器保留。"
-    },
-    {
-      "version": "2.18",
-      "date": "2026-12-29",
-      "notes": "稳定性与商店体验大更新：看门狗与安全模式；模型断点续传与多镜像供片；原子更新；全部更新与应用体检。"
-    },
-    {
-      "version": "2.17",
-      "date": "2026-12-29",
-      "notes": "应用商店下载提速：清单多镜像并发；应用多镜像并发竞速；AI 模型测速与 4 线程分片下载。"
-    },
-    {
-      "version": "2.16",
-      "date": "2026-12-29",
-      "notes": "修复启动卡死：IE 内核探测改为后台线程并缓存结果，单个解释器探测超时缩短到 8 秒。"
-    },
-    {
-      "version": "2.15",
-      "date": "2026-12-29",
-      "notes": "应用独立图标：天气查询、IP 查询、二维码生成器、飞机大战改为各自独立图标；后续新增应用必须使用独立图标。"
-    },
-    {
-      "version": "2.14",
-      "date": "2026-12-29",
-      "notes": "每个 AI 模型独立桌面快捷方式（共 10 个），双击自动打开 AI 模型启动器并选中、加载对应模型；应用商店安装模型后自动刷新桌面快捷方式。"
-    },
-    {
-      "version": "1.0",
-      "date": "2026-12-29",
-      "notes": "Windows 7 独立云端版首发：从 XP 模拟器拆分，独立仓库与独立存储位置。"
-    },
-    {
-      "version": "2.0",
-      "date": "2026-12-29",
-      "notes": "Win7 V2.0 大更新（≥5GB）：新增 11 个内置应用（共 27 个）、4 款真实应用、193 个离线 wheels、5 个离线模型，完整包 4 个分卷约 5.65 GB。",
-      "full_size": 5650965099,
-      "parts": [
-        {
-          "name": "Win7-2.0-part1.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part1.zip"
-        },
-        {
-          "name": "Win7-2.0-part2.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part2.zip"
-        },
-        {
-          "name": "Win7-2.0-part3.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part3.zip"
-        },
-        {
-          "name": "Win7-2.0-part4.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.0/Win7-2.0-part4.zip"
-        }
-      ],
-      "asset": "updates/Win7-1.0-to-2.0-patch.zip"
-    },
-    {
-      "version": "2.1",
-      "date": "2026-12-29",
-      "notes": "V2.1 大更新：总资源约 10.96 GB，新增 5 个离线模型、2 款真实应用、5 组离线库、31 张壁纸，备份与还原（保留10天）。",
-      "full_size": 10964529373,
-      "parts": [
-        {
-          "name": "Win7-2.1-part1.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
-        },
-        {
-          "name": "Win7-2.1-part2.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
-        },
-        {
-          "name": "Win7-2.1-part3.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
-        },
-        {
-          "name": "Win7-2.1-part4.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
-        },
-        {
-          "name": "Win7-2.1-part5.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
-        },
-        {
-          "name": "Win7-2.1-part6.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
-        }
-      ]
-    },
-    {
-      "version": "2.11",
-      "date": "2026-12-29",
-      "notes": "V2.11 新增内置应用商店（55 款应用，独立云端 aohu20/win7-apps），下载应用自动创建桌面快捷方式；资源沿用 V2.1 的 6 个分卷。",
-      "full_size": 10964529373,
-      "parts": [
-        {
-          "name": "Win7-2.1-part1.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
-        },
-        {
-          "name": "Win7-2.1-part2.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
-        },
-        {
-          "name": "Win7-2.1-part3.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
-        },
-        {
-          "name": "Win7-2.1-part4.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
-        },
-        {
-          "name": "Win7-2.1-part5.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
-        },
-        {
-          "name": "Win7-2.1-part6.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
-        }
-      ]
-    },
-    {
-      "version": "2.12",
-      "date": "2026-12-29",
-      "notes": "V2.12 应用商店新增 AI 模型分类，10 个离线模型全部进入应用商店（55 款应用 + 10 个模型，65 个条目），模型由独立云端 Release models-v1 提供。",
-      "full_size": 10964529373,
-      "parts": [
-        {
-          "name": "Win7-2.1-part1.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
-        },
-        {
-          "name": "Win7-2.1-part2.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
-        },
-        {
-          "name": "Win7-2.1-part3.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
-        },
-        {
-          "name": "Win7-2.1-part4.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
-        },
-        {
-          "name": "Win7-2.1-part5.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
-        },
-        {
-          "name": "Win7-2.1-part6.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
-        }
-      ]
-    },
-    {
-      "version": "2.13",
-      "date": "2026-12-29",
-      "notes": "V2.13 新增内置 AI 模型启动器（内置应用共 30 个），自动识别 10 个本地模型，支持文本生成、指令生成、语义相似度与语音识别。",
-      "full_size": 10964529373,
-      "parts": [
-        {
-          "name": "Win7-2.1-part1.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
-        },
-        {
-          "name": "Win7-2.1-part2.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
-        },
-        {
-          "name": "Win7-2.1-part3.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
-        },
-        {
-          "name": "Win7-2.1-part4.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
-        },
-        {
-          "name": "Win7-2.1-part5.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
-        },
-        {
-          "name": "Win7-2.1-part6.zip",
-          "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
-        }
-      ]
+     "name": "Win7-2.1-part6.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
     }
-  ]
+   ]
+  },
+  {
+   "version": "2.11",
+   "date": "2026-12-29",
+   "notes": "V2.11 新增内置应用商店（55 款应用，独立云端 aohu20/win7-apps），下载应用自动创建桌面快捷方式；资源沿用 V2.1 的 6 个分卷。",
+   "full_size": 10964529373,
+   "parts": [
+    {
+     "name": "Win7-2.1-part1.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+    },
+    {
+     "name": "Win7-2.1-part2.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+    },
+    {
+     "name": "Win7-2.1-part3.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+    },
+    {
+     "name": "Win7-2.1-part4.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+    },
+    {
+     "name": "Win7-2.1-part5.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+    },
+    {
+     "name": "Win7-2.1-part6.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+    }
+   ]
+  },
+  {
+   "version": "2.12",
+   "date": "2026-12-29",
+   "notes": "V2.12 应用商店新增 AI 模型分类，10 个离线模型全部进入应用商店（55 款应用 + 10 个模型，65 个条目），模型由独立云端 Release models-v1 提供。",
+   "full_size": 10964529373,
+   "parts": [
+    {
+     "name": "Win7-2.1-part1.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+    },
+    {
+     "name": "Win7-2.1-part2.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+    },
+    {
+     "name": "Win7-2.1-part3.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+    },
+    {
+     "name": "Win7-2.1-part4.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+    },
+    {
+     "name": "Win7-2.1-part5.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+    },
+    {
+     "name": "Win7-2.1-part6.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+    }
+   ]
+  },
+  {
+   "version": "2.13",
+   "date": "2026-12-29",
+   "notes": "V2.13 新增内置 AI 模型启动器（内置应用共 30 个），自动识别 10 个本地模型，支持文本生成、指令生成、语义相似度与语音识别。",
+   "full_size": 10964529373,
+   "parts": [
+    {
+     "name": "Win7-2.1-part1.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part1.zip"
+    },
+    {
+     "name": "Win7-2.1-part2.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part2.zip"
+    },
+    {
+     "name": "Win7-2.1-part3.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part3.zip"
+    },
+    {
+     "name": "Win7-2.1-part4.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part4.zip"
+    },
+    {
+     "name": "Win7-2.1-part5.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part5.zip"
+    },
+    {
+     "name": "Win7-2.1-part6.zip",
+     "url": "https://github.com/aohu20/win7/releases/download/v2.1/Win7-2.1-part6.zip"
+    }
+   ]
+  }
+ ]
 }

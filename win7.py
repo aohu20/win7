@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.41"
+VERSION = "2.42"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1541,6 +1541,32 @@ class XPWindow:
             self._set_geo(x, y, w, h)
 
     def _on_release(self, e):
+        if self._drag is not None and self.state == "normal" and self.resizable:
+            try:
+                rx = self.app.root.winfo_rootx()
+                ry = self.app.root.winfo_rooty()
+                W = self.app.W
+                H = self.app.H - TASKBAR_H
+                px = e.x_root - rx
+                py = e.y_root - ry
+                if py <= 4:
+                    self.normal_geo = list(self.geo)
+                    self.state = "max"
+                    self._apply_max()
+                    self.mgr.on_state_change(self)
+                    play_sound("maximize")
+                elif px <= 4 and W > 200:
+                    self.state = "normal"
+                    self._set_geo(0, 0, W // 2, H)
+                    self.mgr.on_state_change(self)
+                    play_sound("maximize")
+                elif px >= W - 4 and W > 200:
+                    self.state = "normal"
+                    self._set_geo(W // 2, 0, W - W // 2, H)
+                    self.mgr.on_state_change(self)
+                    play_sound("maximize")
+            except Exception:
+                pass
         self._drag = None
         self._resize = None
 
@@ -1923,7 +1949,8 @@ class Taskbar:
             dict(label="最小化所有窗口", cmd=app.minimize_all_windows),
             dict(label="显示桌面", cmd=app.show_desktop),
             dict(sep=True),
-            dict(label="任务管理器", icon="cmd", cmd=lambda: app.open_app("cmd")),
+            dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
+            dict(label="操作中心（通知）", icon="msg", cmd=lambda: app.show_notification_center()),
             dict(label="属性", icon="display", cmd=lambda: app.open_app("display")),
         ], rx, ry)
 
@@ -5405,7 +5432,7 @@ def build_explorer(win, opts):
                 for n in sorted(os.listdir(app.doc_dir())):
                     p = os.path.join(app.doc_dir(), n)
                     if os.path.isfile(p):
-                        items.append(dict(type="item", label=n, icon="txt", detail=p,
+                        items.append(dict(type="item", label=n, icon="txt", detail=p, fs=p,
                                           action=lambda pp=p: app.open_app("notepad", path=pp)))
             except Exception:
                 pass
@@ -5414,7 +5441,7 @@ def build_explorer(win, opts):
                 for n in sorted(os.listdir(app.pics_dir())):
                     p = os.path.join(app.pics_dir(), n)
                     if os.path.isfile(p):
-                        items.append(dict(type="item", label=n, icon="pics", detail=p,
+                        items.append(dict(type="item", label=n, icon="pics", detail=p, fs=p,
                                           action=lambda pp=p: app.open_app("imageviewer", path=pp, force_new=True)))
             except Exception:
                 pass
@@ -5423,7 +5450,7 @@ def build_explorer(win, opts):
                 for n in sorted(os.listdir(app.music_dir())):
                     p = os.path.join(app.music_dir(), n)
                     if os.path.isfile(p):
-                        items.append(dict(type="item", label=n, icon="media", detail=p + "\n双击用 Windows Media Player 播放",
+                        items.append(dict(type="item", label=n, icon="media", detail=p + "\n双击用 Windows Media Player 播放", fs=p,
                                           action=lambda pp=p: app.open_app("wmp", path=pp, force_new=True)))
             except Exception:
                 pass
@@ -5457,8 +5484,13 @@ def build_explorer(win, opts):
 
     MenuBar(win.content, win, [
         ("文件(F)", [dict(label="关闭", cmd=win.close)]),
-        ("编辑(E)", [dict(label="全选", cmd=lambda: None)]),
-        ("查看(V)", [dict(label="刷新", cmd=lambda: navigate(st["view"], push=False)),
+        ("编辑(E)", [dict(label="复制", shortcut="Ctrl+C", cmd=lambda: do_copy(False)),
+                     dict(label="剪切", shortcut="Ctrl+X", cmd=lambda: do_copy(True)),
+                     dict(label="粘贴", shortcut="Ctrl+V", cmd=lambda: do_paste()),
+                     dict(sep=True),
+                     dict(label="删除", shortcut="Delete", cmd=lambda: do_delete()),
+                     dict(label="重命名", shortcut="F2", cmd=lambda: do_rename())]),
+        ("查看(V)", [dict(label="刷新", shortcut="F5", cmd=lambda: navigate(st["view"], push=False)),
                      dict(label="大图标", checked=True, cmd=lambda: None), dict(label="列表", cmd=lambda: None)]),
         ("收藏(A)", [dict(label="我的文档", icon="docs", cmd=lambda: navigate(dict(kind="mydocs"))),
                      dict(label="我的电脑", icon="computer", cmd=lambda: navigate(dict(kind="mycomputer")))]),
@@ -5604,6 +5636,10 @@ def build_explorer(win, opts):
             it["action"]()
 
     def on_lc_click(e):
+        try:
+            lc.focus_set()
+        except Exception:
+            pass
         it = hit_item(e.x, e.y)
         if it is not st["sel"]:
             st["sel"] = it
@@ -5645,6 +5681,15 @@ def build_explorer(win, opts):
                     navigate(st["view"], push=False)
 
                 its.append(dict(label="删除", cmd=del_dl))
+            if it.get("fs"):
+                if its:
+                    its.append(dict(sep=True))
+                its.append(dict(label="复制", cmd=lambda: do_copy(False)))
+                its.append(dict(label="剪切", cmd=lambda: do_copy(True)))
+                its.append(dict(label="重命名", cmd=lambda: do_rename()))
+                its.append(dict(label="删除", cmd=lambda: do_delete()))
+                if os.path.isfile(it["fs"]) and it["fs"].lower().endswith(".zip"):
+                    its.append(dict(label="解压到当前文件夹", cmd=lambda: extract_zip(it["fs"])))
             if its:
                 its.append(dict(sep=True))
             its.append(dict(label="属性", cmd=lambda: app.msgbox(it["label"] + " 属性", it.get("detail") or it["label"], "info")))
@@ -5652,18 +5697,239 @@ def build_explorer(win, opts):
         else:
             st["sel"] = None
             draw_list()
-            app.show_menu([
+            its0 = [
                 dict(label="刷新", cmd=lambda: navigate(st["view"], push=False)),
                 dict(label="查看", sub=[dict(label="大图标", checked=True, cmd=lambda: None)]),
+            ]
+            if st.get("view", {}).get("kind") in ("mydocs", "mypics", "mymusic"):
+                its0.append(dict(label="粘贴", cmd=lambda: do_paste()))
+                its0.append(dict(label="新建文本文档", cmd=lambda: do_new_txt()))
+            its0 += [
                 dict(sep=True),
                 dict(label="属性", icon="display", cmd=lambda: app.open_app("display")),
-            ], rx, ry)
+            ]
+            app.show_menu(its0, rx, ry)
 
     lc.bind("<Button-1>", on_lc_click)
     lc.bind("<Double-Button-1>", on_lc_dbl)
     lc.bind("<Button-3>", on_lc_right)
     lc.bind("<Motion>", on_lc_motion)
     lc.bind("<Configure>", lambda e: draw_list())
+
+    def real_dir(view=None):
+        v = view or st.get("view") or {}
+        k = v.get("kind")
+        try:
+            if k == "mydocs":
+                return app.doc_dir()
+            if k == "mypics":
+                return app.pics_dir()
+            if k == "mymusic":
+                return app.music_dir()
+        except Exception:
+            return ""
+        return ""
+
+    def _exp_refresh():
+        st["sel"] = None
+        draw_list()
+
+    def do_copy(cut=False):
+        it = st.get("sel")
+        pth = (it or {}).get("fs")
+        if not pth or not os.path.exists(pth):
+            stat_lbl.configure(text="请先选中一个文件")
+            return
+        app._w7_clip = dict(mode="cut" if cut else "copy", path=pth)
+        stat_lbl.configure(text=("已剪切：" if cut else "已复制：") + os.path.basename(pth))
+
+    def do_paste(target=None):
+        clip = getattr(app, "_w7_clip", None)
+        d = target or real_dir()
+        if not d or not os.path.isdir(d):
+            stat_lbl.configure(text="当前文件夹不支持粘贴")
+            return
+        if not clip or not os.path.isfile(clip.get("path", "")):
+            stat_lbl.configure(text="剪贴板中没有文件")
+            return
+        src = clip["path"]
+        name = os.path.basename(src)
+        dst = os.path.join(d, name)
+        mode = clip.get("mode", "copy")
+
+        def do_it():
+            try:
+                stat_lbl.configure(text="正在%s：%s ..." % ("移动" if mode == "cut" else "复制", name))
+                app.root.update_idletasks()
+                if mode == "cut":
+                    shutil.move(src, dst)
+                    app._w7_clip = None
+                else:
+                    with open(src, "rb") as fi, open(dst, "wb") as fo:
+                        while True:
+                            blk = fi.read(4 * 1024 * 1024)
+                            if not blk:
+                                break
+                            fo.write(blk)
+                    try:
+                        shutil.copystat(src, dst)
+                    except Exception:
+                        pass
+                stat_lbl.configure(text="%s完成：%s（%s）" % ("移动" if mode == "cut" else "复制", name, _fmt_size(os.path.getsize(dst))))
+                _exp_refresh()
+            except Exception as exc:
+                app.msgbox("文件操作失败", str(exc), "error")
+
+        if os.path.abspath(src) == os.path.abspath(dst) or os.path.exists(dst):
+            if os.path.abspath(src) == os.path.abspath(dst):
+                stem, ext = os.path.splitext(name)
+                dst = os.path.join(d, stem + " - 副本" + ext)
+                n = 2
+                while os.path.exists(dst):
+                    dst = os.path.join(d, "%s - 副本 (%d)%s" % (stem, n, ext))
+                    n += 1
+            else:
+                app.msgbox("确认替换", "目标文件夹已存在同名文件：\n%s\n\n是否替换？" % name, "warn",
+                           buttons=[("替换", "over", True), ("跳过", "skip", False)],
+                           on_result=lambda r: do_it() if r == "over" else stat_lbl.configure(text="已跳过：" + name))
+                return
+        do_it()
+
+    def do_delete():
+        it = st.get("sel")
+        pth = (it or {}).get("fs")
+        if not pth or not os.path.isfile(pth):
+            stat_lbl.configure(text="请先选中一个文件")
+            return
+        nm = os.path.basename(pth)
+
+        def real(_=None):
+            try:
+                os.remove(pth)
+                app.recycle_bin.append(nm)
+                stat_lbl.configure(text="已删除（移入回收站）：" + nm)
+                play_sound("recycle")
+                _exp_refresh()
+            except Exception as exc:
+                app.msgbox("删除失败", str(exc), "error")
+        app.msgbox("删除文件", "确定要把 %s 移入回收站吗？" % nm, "warn",
+                   buttons=[("删除", True, True), ("取消", False, False)],
+                   on_result=lambda r: real() if r else None)
+
+    def _ask_text(title, prompt, initial=""):
+        d = tk.Toplevel(win)
+        d.title(title)
+        d.geometry("380x150")
+        d.configure(bg="#ECE9D8")
+        try:
+            d.transient(app.root)
+            d.grab_set()
+        except Exception:
+            pass
+        tk.Label(d, text=prompt, bg="#ECE9D8", font=F(9), anchor="w").pack(fill="x", padx=12, pady=(14, 4))
+        vv = tk.StringVar(value=initial)
+        ee = tk.Entry(d, textvariable=vv, font=F(9))
+        ee.pack(fill="x", padx=12)
+        out = [None]
+
+        def ok():
+            out[0] = vv.get().strip()
+            d.destroy()
+        bf = tk.Frame(d, bg="#ECE9D8")
+        bf.pack(fill="x", padx=12, pady=12)
+        XPButton(bf, "确定", command=ok, width=76, height=24).pack(side="right")
+        XPButton(bf, "取消", command=d.destroy, width=76, height=24).pack(side="right", padx=6)
+        ee.bind("<Return>", lambda e: ok())
+        ee.focus_set()
+        ee.selection_range(0, "end")
+        d.wait_window()
+        return out[0]
+
+    def do_rename():
+        it = st.get("sel")
+        pth = (it or {}).get("fs")
+        if not pth or not os.path.isfile(pth):
+            stat_lbl.configure(text="请先选中一个文件")
+            return
+        old = os.path.basename(pth)
+        stem, ext = os.path.splitext(old)
+        nv = _ask_text("重命名", "新文件名：", old)
+        if not nv or nv == old:
+            return
+        if any(ch in nv for ch in '\\/:*?"<>|'):
+            app.msgbox("重命名", "文件名不能包含 \\ / : * ? \" < > |", "error")
+            return
+        if not os.path.splitext(nv)[1] and ext:
+            nv += ext
+        dst = os.path.join(os.path.dirname(pth), nv)
+        if os.path.exists(dst):
+            app.msgbox("重命名", "已存在同名文件：" + nv, "error")
+            return
+        try:
+            os.rename(pth, dst)
+            stat_lbl.configure(text="已重命名：" + nv)
+            _exp_refresh()
+        except Exception as exc:
+            app.msgbox("重命名失败", str(exc), "error")
+
+    def do_new_txt():
+        d = real_dir()
+        if not d:
+            return
+        name = _ask_text("新建文本文档", "文件名：", "新建文本文档.txt")
+        if not name:
+            return
+        if not name.lower().endswith(".txt"):
+            name += ".txt"
+        pth = os.path.join(d, name)
+        if os.path.exists(pth):
+            app.msgbox("新建", "已存在同名文件", "error")
+            return
+        with open(pth, "w", encoding="utf-8") as fh:
+            fh.write("")
+        _exp_refresh()
+
+    def extract_zip(zpath):
+        d = os.path.dirname(zpath)
+        base = os.path.splitext(os.path.basename(zpath))[0] or "解压文件"
+        target = os.path.join(d, base)
+        n = 2
+        while os.path.exists(target):
+            target = os.path.join(d, "%s (%d)" % (base, n))
+            n += 1
+        try:
+            import zipfile
+            stat_lbl.configure(text="正在解压 %s ..." % os.path.basename(zpath))
+            app.root.update_idletasks()
+            cnt = 0
+            total = 0
+            os.makedirs(target, exist_ok=True)
+            with zipfile.ZipFile(zpath) as z:
+                for info in z.infolist():
+                    if info.is_dir():
+                        continue
+                    nm = info.filename.replace("\\", "/")
+                    parts = [q for q in nm.split("/") if q not in ("", ".")]
+                    if not parts or any(q == ".." for q in parts) or os.path.isabs(nm) or ":" in parts[0]:
+                        continue
+                    total += int(info.file_size or 0)
+                    if cnt >= 500 or total > 200 * 1024 * 1024:
+                        raise RuntimeError("压缩包过大或文件过多，已中止")
+                    dst = os.path.join(target, *parts)
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with z.open(info) as fi, open(dst, "wb") as fo:
+                        shutil.copyfileobj(fi, fo, 1024 * 1024)
+                    cnt += 1
+            stat_lbl.configure(text="解压完成：%d 个文件 → %s" % (cnt, os.path.basename(target)))
+            _exp_refresh()
+        except Exception as exc:
+            app.msgbox("解压失败", str(exc), "error")
+
+    lc.bind("<Control-c>", lambda e: do_copy(False))
+    lc.bind("<Control-x>", lambda e: do_copy(True))
+    lc.bind("<Control-v>", lambda e: do_paste())
+    lc.bind("<F2>", lambda e: do_rename())
+    lc.bind("<F5>", lambda e: navigate(st["view"], push=False))
 
     def update_panel():
         v = st["view"]
@@ -6655,6 +6921,9 @@ def run_qtweb(url, embed=0, cmd_file="", state_file=""):
     return app.exec()
 
 
+IE_PROXY = ""
+
+
 def ie_fetch(url, timeout=15, maxbytes=2 * 1024 * 1024):
     """Fetch a URL with the stdlib. Returns dict(ok, status, url, ctype, data, err)."""
     res = dict(ok=False, status=0, url=url, ctype="", data=b"", err="")
@@ -6674,7 +6943,9 @@ def ie_fetch(url, timeout=15, maxbytes=2 * 1024 * 1024):
         "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.6",
         "Accept-Encoding": "gzip, deflate"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        _opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": IE_PROXY, "https": IE_PROXY})) if IE_PROXY else None
+        _ctx = _opener.open(req, timeout=timeout) if _opener is not None else urllib.request.urlopen(req, timeout=timeout)
+        with _ctx as resp:
             data = ie_decompress(resp.read(maxbytes), resp.info().get("Content-Encoding"))
             res.update(ok=True, status=getattr(resp, "status", 200), url=resp.geturl(),
                        ctype=(resp.info().get("Content-Type") or "").lower(), data=data)
@@ -6957,12 +7228,21 @@ def _ie_word_units(text):
 
 def build_ie(win, opts):
     app = win.app
+    global IE_PROXY
+    try:
+        IE_PROXY = str(app.save.get("ie_proxy") or "").strip()
+    except Exception:
+        IE_PROXY = ""
     st = dict(hist=[], hidx=-1, page=dict(kind="home"), links=[], W=700, todo=[], job=0, imgcache={},
               img_n=0, widgets=[], installing=False, engine=ie_search_engine_get(),
-              emb=dict(proc=None, holder=None, cmd_file="", state_file="", last_url="", last_title="", seq=0))
+              emb=dict(proc=None, holder=None, cmd_file="", state_file="", last_url="", last_title="", seq=0),
+              history=[], downloads=[], favs=[dict(name="欢迎页", url="about:home"),
+               dict(name="必应搜索", url="https://www.bing.com/"), dict(name="示例网站", url="http://example.com/")],
+              tabs=[dict(hist=[], hidx=-1, page=dict(kind="home"))], cur=0)
     addr_var = tk.StringVar()
     engine_var = tk.StringVar()
 
+    tabbar = tk.Frame(win.content, bg="#DCE6F2", height=26)
     tb = tk.Canvas(win.content, height=48, bg="#ECE9D8", highlightthickness=0, bd=0)
     abar = tk.Frame(win.content, bg="#ECE9D8")
     tk.Label(abar, text="地址(D)", bg="#ECE9D8", font=F(9)).pack(side="left", padx=(8, 4))
@@ -6991,18 +7271,26 @@ def build_ie(win, opts):
     page.bind("<Button-5>", lambda e: page.yview_scroll(3, "units"))
 
     MenuBar(win.content, win, [
-        ("文件(F)", [dict(label="关闭", cmd=win.close)]),
-        ("编辑(E)", [dict(label="全选", cmd=lambda: None)]),
+        ("文件(F)", [dict(label="新建标签页", shortcut="Ctrl+T", cmd=lambda: new_tab()),
+                     dict(label="关闭当前标签页", shortcut="Ctrl+W", cmd=lambda: close_tab()),
+                     dict(sep=True), dict(label="关闭", cmd=win.close)]),
+        ("编辑(E)", [dict(label="在页面中查找", shortcut="Ctrl+F", cmd=lambda: open_find()),
+                     dict(label="复制当前网址", cmd=lambda: copy_url())]),
         ("查看(V)", [dict(label="刷新", shortcut="F5", cmd=lambda: refresh())]),
-        ("收藏夹(A)", [dict(label="欢迎页", icon="ie", cmd=lambda: navigate(dict(kind="home"))),
+        ("收藏夹(A)", [dict(label="添加到收藏夹", shortcut="Ctrl+D", cmd=lambda: add_favorite()),
+                     dict(label="管理收藏夹", cmd=lambda: open_favs()),
+                     dict(sep=True), dict(label="欢迎页", icon="ie", cmd=lambda: navigate(dict(kind="home"))),
                      dict(label="必应搜索", icon="search", cmd=lambda: navigate(dict(kind="search")))]),
-        ("工具(T)", [dict(label="用真 IE 内核打开当前网页", icon="ie", cmd=lambda: open_with_qt()),
+        ("工具(T)", [dict(label="历史记录", shortcut="Ctrl+H", cmd=lambda: open_history()),
+                     dict(label="下载管理器", shortcut="Ctrl+J", cmd=lambda: open_downloads()),
+                     dict(sep=True),
+                     dict(label="用真 IE 内核打开当前网页", icon="ie", cmd=lambda: open_with_qt()),
                      dict(label="用系统浏览器打开当前网页", icon="ie", cmd=lambda: open_external()),
                      dict(label="安装真 IE 内核（PyQt6-WebEngine）", cmd=lambda: start_qt_install()),
-                     dict(label="Internet 选项", cmd=lambda: app.msgbox(
-            "Internet 选项", "主页: about:home\n\n地址栏可输入网址（http:// 或 https://）访问真实网页，\n输入关键词回车会用必应搜索；也可输入 file:// 路径查看本地文件。\n\n装了真 IE 内核（PyQt6 + PyQt6-WebEngine，Chromium）时，\n网址会用真内核窗口打开，可执行 JavaScript、播放视频（如抖音）；\n未安装时用内置阅读器显示静态网页。", "info"))]),
+                     dict(label="Internet 选项", cmd=lambda: open_internet_options())]),
         ("帮助(H)", [dict(label="关于 Internet Explorer", cmd=lambda: navigate(dict(kind="about")))]),
     ])
+    tabbar.pack(side="top", fill="x")
     tb.pack(side="top", fill="x")
     abar.pack(side="top", fill="x", pady=(0, 3))
     status.pack(side="bottom", fill="x")
@@ -7076,11 +7364,15 @@ def build_ie(win, opts):
                 elif key == "refresh":
                     refresh()
                 elif key == "home":
-                    navigate(dict(kind="home"))
+                    _hh = str(app.save.get("ie_home") or "").strip()
+                    if _hh:
+                        go(_hh)
+                    else:
+                        navigate(dict(kind="home"))
                 elif key == "search":
                     navigate(dict(kind="search"))
                 elif key == "favs":
-                    app.msgbox("收藏夹", "收藏夹中的链接：\n· 欢迎页（本地）\n· 必应搜索（联网）\n· 示例网站 http://example.com/", "info")
+                    open_favs()
                 elif key == "stop":
                     if embed_alive():
                         embed_cmd("stop")
@@ -7366,6 +7658,12 @@ def build_ie(win, opts):
 
     def start_download(url, name=""):
         state = dict(pct=0, msg="正在连接下载源...", err=None, done=False, path="", name=name or "", total=0)
+        rec = dict(url=url, name=name or os.path.basename(urllib.parse.urlparse(url).path) or "文件", status="下载中",
+                   size=0, path="", time=time.strftime("%H:%M:%S"))
+        try:
+            st.setdefault("downloads", []).append(rec)
+        except Exception:
+            pass
         dwin = None
         parent = None
         lbls = {}
@@ -7416,9 +7714,11 @@ def build_ie(win, opts):
                 state["path"] = "C:\\下载\\" + nm
                 state["pct"] = 100
                 state["done"] = True
+                rec.update(name=nm, status="已完成", size=len(buf), path=state["path"])
             except Exception as exc:
                 state["err"] = str(exc) or exc.__class__.__name__
                 state["done"] = True
+                rec.update(status="失败", error=str(exc)[:80])
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -7885,10 +8185,25 @@ def build_ie(win, opts):
             st["hist"] = st["hist"][:st["hidx"] + 1]
             st["hist"].append(pg)
             st["hidx"] = len(st["hist"]) - 1
+            try:
+                if pg.get("kind") in ("web", "page", "webimg", "search", "error"):
+                    _u = pg.get("url") or ("搜索：" + str(pg.get("q") or "")) or pg.get("kind")
+                    _t = pg.get("title") or _u
+                    hl = st.setdefault("history", [])
+                    if not hl or hl[-1][1] != _u:
+                        hl.append((time.strftime("%m-%d %H:%M"), _u, _t, pg))
+                        del hl[:-150]
+            except Exception:
+                pass
         elif 0 <= st["hidx"] < len(st["hist"]):
             st["hist"][st["hidx"]] = pg
         st["page"] = pg
         draw_page()
+        try:
+            save_cur_tab()
+            render_tabs()
+        except Exception:
+            pass
 
     def navigate(pg):
         show(pg, push=True)
@@ -7907,11 +8222,329 @@ def build_ie(win, opts):
 
     page.bind("<Button-1>", on_page_click)
     page.bind("<Motion>", on_page_motion)
+    def _tab_title(pg):
+        k = pg.get("kind")
+        if k == "home":
+            return "欢迎页"
+        if k == "search":
+            return "搜索：" + str(pg.get("q") or pg.get("engine") or "")
+        if k in ("web", "page", "webimg", "needsjs", "error", "about", "qt", "qtembed"):
+            t = str(pg.get("title") or pg.get("url") or "").strip()
+            return (t[:16] + "…") if len(t) > 17 else (t or "新标签页")
+        return {"about": "关于", "installing": "安装内核", "blank": "空白页"}.get(k, "新标签页")
+
+    def render_tabs():
+        try:
+            for w in tabbar.winfo_children():
+                w.destroy()
+        except Exception:
+            return
+        for i, tb_ in enumerate(st.get("tabs") or [st.get("cur", 0)]):
+            if i >= len(st.get("tabs", [])):
+                break
+            cur = i == st.get("cur", 0)
+            pg = st["tabs"][i].get("page") or {}
+            b = tk.Button(tabbar, text=_tab_title(pg), font=F(8), relief="flat", bd=0, padx=8,
+                          bg="#FFFFFF" if cur else "#C9D9EC", fg="#123A68" if cur else "#334E6B",
+                          activebackground="#FFFFFF", command=lambda ii=i: switch_tab(ii))
+            b.pack(side="left", padx=(2, 0), pady=2)
+        nb = tk.Button(tabbar, text="＋", font=F(10, True), relief="flat", bd=0, padx=6, bg="#DCE6F2",
+                       fg="#1F5FA8", command=lambda: new_tab())
+        nb.pack(side="left", padx=2, pady=2)
+        tk.Label(tabbar, text="Ctrl+T 新建 · Ctrl+W 关闭 · Ctrl+F 查找 · Ctrl+H 历史 · Ctrl+J 下载",
+                 bg="#DCE6F2", fg="#5B7188", font=F(8)).pack(side="right", padx=8)
+
+    def save_cur_tab():
+        try:
+            st["tabs"][st["cur"]] = dict(hist=st["hist"], hidx=st["hidx"], page=st["page"])
+        except Exception:
+            pass
+
+    def load_tab(i):
+        t = st["tabs"][i]
+        st["hist"] = list(t.get("hist") or [])
+        st["hidx"] = int(t.get("hidx", len(st["hist"]) - 1))
+        st["page"] = t.get("page") or dict(kind="home")
+        st["cur"] = i
+        draw_page()
+        render_tabs()
+
+    def switch_tab(i):
+        if i == st.get("cur") or i < 0 or i >= len(st.get("tabs") or []):
+            return
+        save_cur_tab()
+        try:
+            if embed_alive():
+                stop_embed()
+        except Exception:
+            pass
+        load_tab(i)
+
+    def new_tab():
+        save_cur_tab()
+        try:
+            if embed_alive():
+                stop_embed()
+        except Exception:
+            pass
+        st["tabs"].append(dict(hist=[dict(kind="home")], hidx=0, page=dict(kind="home")))
+        load_tab(len(st["tabs"]) - 1)
+        try:
+            addr_entry.focus_set()
+        except Exception:
+            pass
+
+    def close_tab():
+        tabs = st.get("tabs") or []
+        if len(tabs) <= 1:
+            win.close()
+            return
+        i = st.get("cur", 0)
+        del tabs[i]
+        st["cur"] = max(0, i - 1)
+        try:
+            if embed_alive():
+                stop_embed()
+        except Exception:
+            pass
+        load_tab(st["cur"])
+
+    def _dlg(title, w=420, h=260):
+        d = tk.Toplevel(win)
+        d.title(title)
+        d.geometry("%dx%d" % (w, h))
+        d.configure(bg="#ECE9D8")
+        try:
+            d.transient(app.root)
+            d.grab_set()
+        except Exception:
+            pass
+        return d
+
+    def open_history():
+        d = _dlg("历史记录", 540, 360)
+        tk.Label(d, text="最近访问的网页（双击打开）", bg="#ECE9D8", fg="#123A68", font=F(10, True)).pack(anchor="w", padx=12, pady=(10, 4))
+        lb = tk.Listbox(d, font=F(9), bg="#FFFFFF", selectbackground="#316AC5", selectforeground="#FFFFFF")
+        lb.pack(fill="both", expand=True, padx=12, pady=4)
+        hl = list(reversed(st.get("history") or []))
+
+        def fill():
+            lb.delete(0, "end")
+            if not hl:
+                lb.insert("end", "  （暂无历史记录）")
+            for t, u, ti, _pg in hl:
+                lb.insert("end", "  %s  %s" % (t, ti[:44]))
+
+        def op(e=None):
+            sel = lb.curselection()
+            if not sel or not hl or sel[0] >= len(hl):
+                return
+            u = hl[sel[0]][1]
+            d.destroy()
+            go(u)
+        lb.bind("<Double-Button-1>", op)
+        fill()
+        bf = tk.Frame(d, bg="#ECE9D8")
+        bf.pack(fill="x", padx=12, pady=(0, 10))
+        XPButton(bf, "打开", command=op, width=76, height=26).pack(side="left")
+        XPButton(bf, "清空历史", command=lambda: (st.update(history=[]), hl.clear(), fill()), width=96, height=26).pack(side="left", padx=6)
+        XPButton(bf, "关闭", command=d.destroy, width=76, height=26).pack(side="right")
+
+    def add_favorite():
+        u = addr_var.get().strip()
+        if not u:
+            u = "about:home"
+        d = _dlg("添加到收藏夹", 420, 200)
+        tk.Label(d, text="名称：", bg="#ECE9D8", font=F(9)).place(x=14, y=16)
+        nv = tk.StringVar(value=(st.get("page", {}).get("title") or u)[:60])
+        en = tk.Entry(d, textvariable=nv, font=F(9), width=44)
+        en.place(x=70, y=16)
+        tk.Label(d, text="网址：", bg="#ECE9D8", font=F(9)).place(x=14, y=48)
+        uv = tk.StringVar(value=u)
+        eu = tk.Entry(d, textvariable=uv, font=F(9), width=44)
+        eu.place(x=70, y=48)
+
+        def ok():
+            name = (nv.get() or uv.get()).strip()
+            url = (uv.get() or "").strip()
+            if url:
+                st.setdefault("favs", []).append(dict(name=name, url=url))
+                app.notify("收藏夹", "已添加收藏：%s" % name)
+            d.destroy()
+        XPButton(d, "确定", command=ok, width=78, height=26).place(x=70, y=100)
+        XPButton(d, "取消", command=d.destroy, width=78, height=26).place(x=160, y=100)
+        en.focus_set()
+
+    def open_favs():
+        d = _dlg("收藏夹", 540, 360)
+        tk.Label(d, text="收藏夹（双击打开）", bg="#ECE9D8", fg="#123A68", font=F(10, True)).pack(anchor="w", padx=12, pady=(10, 4))
+        lb = tk.Listbox(d, font=F(9), bg="#FFFFFF", selectbackground="#316AC5", selectforeground="#FFFFFF")
+        lb.pack(fill="both", expand=True, padx=12, pady=4)
+        favs = st.setdefault("favs", [])
+
+        def fill():
+            lb.delete(0, "end")
+            for f in favs:
+                lb.insert("end", "  %s    %s" % (f["name"][:24], f["url"][:64]))
+
+        def op(e=None):
+            sel = lb.curselection()
+            if not sel or sel[0] >= len(favs):
+                return
+            u = favs[sel[0]]["url"]
+            d.destroy()
+            if u == "about:home":
+                navigate(dict(kind="home"))
+            else:
+                go(u)
+
+        def dele():
+            sel = lb.curselection()
+            if sel and sel[0] < len(favs):
+                favs.pop(sel[0])
+                fill()
+        lb.bind("<Double-Button-1>", op)
+        fill()
+        bf = tk.Frame(d, bg="#ECE9D8")
+        bf.pack(fill="x", padx=12, pady=(0, 10))
+        XPButton(bf, "打开", command=op, width=70, height=26).pack(side="left")
+        XPButton(bf, "删除", command=dele, width=70, height=26).pack(side="left", padx=6)
+        XPButton(bf, "添加当前页", command=lambda: (d.destroy(), add_favorite()), width=100, height=26).pack(side="left")
+        XPButton(bf, "关闭", command=d.destroy, width=70, height=26).pack(side="right")
+
+    def open_downloads():
+        d = _dlg("下载管理器", 600, 360)
+        tk.Label(d, text="下载记录（保存在模拟系统 C:\\下载）", bg="#ECE9D8", fg="#123A68", font=F(10, True)).pack(anchor="w", padx=12, pady=(10, 4))
+        lb = tk.Listbox(d, font=F(9), bg="#FFFFFF", selectbackground="#316AC5", selectforeground="#FFFFFF")
+        lb.pack(fill="both", expand=True, padx=12, pady=4)
+        recs = st.setdefault("downloads", [])
+
+        def fill():
+            lb.delete(0, "end")
+            if not recs:
+                lb.insert("end", "  （暂无下载记录）")
+            for r in reversed(recs):
+                sz = ("%.1f KB" % (r.get("size", 0) / 1024.0)) if r.get("size") else "--"
+                lb.insert("end", "  %s  %s  %s  %s" % (r.get("status", ""), sz, r.get("time", ""), r.get("name", "")[:36]))
+
+        def op(e=None):
+            sel = lb.curselection()
+            if not sel or sel[0] >= len(recs):
+                return
+            r = list(reversed(recs))[sel[0]]
+            for ff in app.dl_files:
+                if ff.get("name") == r.get("name"):
+                    d.destroy()
+                    app.open_dl_file(ff)
+                    return
+            app.msgbox("下载管理器", "未找到该文件的模拟存档记录。", "info")
+        lb.bind("<Double-Button-1>", op)
+        fill()
+        bf = tk.Frame(d, bg="#ECE9D8")
+        bf.pack(fill="x", padx=12, pady=(0, 10))
+        XPButton(bf, "打开文件", command=op, width=88, height=26).pack(side="left")
+        XPButton(bf, "清空记录", command=lambda: (recs.clear(), fill()), width=88, height=26).pack(side="left", padx=6)
+        XPButton(bf, "关闭", command=d.destroy, width=76, height=26).pack(side="right")
+
+    def open_internet_options():
+        d = _dlg("Internet 选项", 460, 250)
+        tk.Label(d, text="代理服务器（留空表示直接连接，例如 http://127.0.0.1:7890）", bg="#ECE9D8", fg="#123A68", font=F(9, True)).place(x=14, y=14)
+        pv = tk.StringVar(value=str(app.save.get("ie_proxy") or ""))
+        ep = tk.Entry(d, textvariable=pv, font=F(9), width=50)
+        ep.place(x=14, y=42)
+        tk.Label(d, text="主页网址（新建标签页/主页按钮打开）", bg="#ECE9D8", fg="#123A68", font=F(9, True)).place(x=14, y=78)
+        hv = tk.StringVar(value=str(app.save.get("ie_home") or ""))
+        eh = tk.Entry(d, textvariable=hv, font=F(9), width=50)
+        eh.place(x=14, y=104)
+        tk.Label(d, text="支持 http:// 与 https:// 代理；保存后立即对内置阅读器与下载生效。", bg="#ECE9D8", fg="#5B7188", font=F(8)).place(x=14, y=132)
+
+        def save():
+            global IE_PROXY
+            IE_PROXY = pv.get().strip()
+            app.save["ie_proxy"] = IE_PROXY
+            app.save["ie_home"] = hv.get().strip()
+            try:
+                app.persist()
+            except Exception:
+                pass
+            stat_lbl.configure(text="Internet 选项已保存")
+            d.destroy()
+        XPButton(d, "确定", command=save, width=78, height=26).place(x=14, y=170)
+        XPButton(d, "取消", command=d.destroy, width=78, height=26).place(x=104, y=170)
+
+    def open_find():
+        d = _dlg("查找", 400, 118)
+        tk.Label(d, text="查找内容：", bg="#ECE9D8", font=F(9)).place(x=12, y=18)
+        fv = tk.StringVar()
+        ef = tk.Entry(d, textvariable=fv, font=F(9), width=32)
+        ef.place(x=82, y=18)
+        hits = [0, []]
+
+        def clear_marks():
+            for it, old in hits[1]:
+                try:
+                    page.itemconfigure(it, fill=old)
+                except Exception:
+                    pass
+            hits[1] = []
+            hits[0] = 0
+
+        def do_find(e=None):
+            clear_marks()
+            q = fv.get().strip().lower()
+            if not q:
+                return
+            for it in page.find_all():
+                if page.type(it) != "text":
+                    continue
+                txt = str(page.itemcget(it, "text") or "")
+                if q in txt.lower():
+                    old = page.itemcget(it, "fill")
+                    hits[1].append((it, old))
+                    page.itemconfigure(it, fill="#E8590C")
+            if not hits[1]:
+                stat_lbl.configure(text="找不到 “%s”" % fv.get().strip())
+                return
+            hit = hits[0] % len(hits[1])
+            hits[0] += 1
+            it = hits[1][hit][0]
+            bb = page.bbox(it)
+            if bb:
+                total = max(1.0, float(page.cget("scrollregion").split()[3]) if page.cget("scrollregion") else 1.0)
+                page.yview_moveto(max(0.0, (bb[1] - 80) / total))
+            stat_lbl.configure(text="找到 %d 处匹配（第 %d 处）" % (len(hits[1]), hit + 1))
+        XPButton(d, "查找下一个", command=do_find, width=96, height=26).place(x=82, y=56)
+        XPButton(d, "关闭", command=lambda: (clear_marks(), d.destroy()), width=70, height=26).place(x=190, y=56)
+        ef.bind("<Return>", do_find)
+        d.protocol("WM_DELETE_WINDOW", lambda: (clear_marks(), d.destroy()))
+        ef.focus_set()
+
+    def copy_url():
+        try:
+            app.root.clipboard_clear()
+            app.root.clipboard_append(addr_var.get())
+            stat_lbl.configure(text="已复制当前网址")
+        except Exception:
+            pass
+
     def _ie_cleanup():
         stop_embed()
         return True
 
     win.before_close = _ie_cleanup
+    win.after(30, render_tabs)
+    win.bind("<Control-t>", lambda e: new_tab())
+    win.bind("<Control-T>", lambda e: new_tab())
+    win.bind("<Control-w>", lambda e: close_tab())
+    win.bind("<Control-W>", lambda e: close_tab())
+    win.bind("<Control-f>", lambda e: open_find())
+    win.bind("<Control-F>", lambda e: open_find())
+    win.bind("<Control-h>", lambda e: open_history())
+    win.bind("<Control-H>", lambda e: open_history())
+    win.bind("<Control-j>", lambda e: open_downloads())
+    win.bind("<Control-J>", lambda e: open_downloads())
+    win.bind("<Control-d>", lambda e: add_favorite())
+    win.bind("<Control-D>", lambda e: add_favorite())
     win.ie_nav = lambda url: go(url)
     win.ie_go = go
     win.ie_st = st
@@ -12277,6 +12910,86 @@ def win7_store_commit_dir(src, target):
         shutil.rmtree(backup, ignore_errors=True)
 
 
+def win7_store_install_delta(entry, delta, old, progress=None, control=None):
+    import hashlib
+    import tempfile
+    import zipfile
+    aid = str(entry.get("id") or "").strip()
+    target = str(old.get("_dir") or os.path.join(win7_store_dir(), aid))
+    if not os.path.isdir(target) or not os.path.isfile(os.path.join(target, "main.py")):
+        raise RuntimeError("旧版目录不完整")
+    rel = str(delta.get("file") or "").strip().lstrip("/")
+    if not rel:
+        raise RuntimeError("增量包缺少文件")
+    sha = str(delta.get("sha256") or "").strip().lower()
+    want = int(delta.get("size") or 0)
+    urls = win7_store_urls(rel, sha[:12] or str(int(time.time() // 60)))
+    if not urls:
+        raise RuntimeError("没有增量下载源")
+    td = tempfile.mkdtemp(prefix="w7delta_")
+    cdir = os.path.join(td, "cache")
+    os.makedirs(cdir, exist_ok=True)
+    pkg = os.path.join(td, "delta.w7delta")
+    try:
+        if progress:
+            progress(2, "增量更新：正在下载变更包 %.1f KB ..." % (want / 1024.0))
+        lastp = [-1]
+
+        def on_bytes(got, total, pct=None):
+            p = min(80, 2 + int(got * 78 / max(1, want or total or got)))
+            if p != lastp[0]:
+                lastp[0] = p
+                if progress:
+                    progress(p, "增量更新：%.1f / %.1f KB" % (got / 1024.0, (want or total or got) / 1024.0))
+        _store_download_model_cached(urls, pkg, cdir, max(1024 * 1024, int(want * 1.5) + 65536), want, sha,
+                                     on_bytes=on_bytes, control=control)
+        if sha:
+            h = hashlib.sha256()
+            with open(pkg, "rb") as fh:
+                for blk in iter(lambda: fh.read(1024 * 1024), b""):
+                    h.update(blk)
+            if h.hexdigest().lower() != sha:
+                raise RuntimeError("增量包 SHA256 校验失败")
+        if progress:
+            progress(86, "增量更新：正在应用变更 ...")
+        stage = os.path.join(os.path.dirname(target), "_tmp_delta_%s_%d" % (aid, int(time.time() * 1000)))
+        shutil.rmtree(stage, ignore_errors=True)
+        shutil.copytree(target, stage, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        allowed = (".py", ".txt", ".md", ".json", ".png", ".gif", ".wav", ".jpg")
+        with zipfile.ZipFile(pkg) as z:
+            for info in z.infolist():
+                name = info.filename.replace("\\", "/")
+                if info.is_dir() or name.endswith("/") or name == "store_meta.json":
+                    continue
+                parts = [q for q in name.split("/") if q not in ("", ".")]
+                if not parts or any(q == ".." for q in parts) or os.path.isabs(name) or len(parts) > 2:
+                    raise RuntimeError("增量包路径不安全")
+                ext = os.path.splitext(name)[1].lower()
+                if ext not in allowed:
+                    raise RuntimeError("增量包含不支持的文件类型：" + ext)
+                dst = os.path.join(stage, *parts)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with z.open(info) as src_fh, open(dst, "wb") as out_fh:
+                    shutil.copyfileobj(src_fh, out_fh, 65536)
+        meta = dict(entry)
+        meta["installed_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        meta["source"] = "https://github.com/%s" % WIN7_STORE_REPO
+        meta["_delta_from"] = str(old.get("version") or "")
+        with open(os.path.join(stage, "store_meta.json"), "w", encoding="utf-8") as fh:
+            json.dump(meta, fh, ensure_ascii=False, indent=1)
+        win7_store_commit_dir(stage, target)
+        if progress:
+            progress(100, "增量更新完成")
+        return dict(meta, _dir=target, kind="app", _delta=True)
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+        try:
+            if 'stage' in locals() and os.path.isdir(stage):
+                shutil.rmtree(stage, ignore_errors=True)
+        except Exception:
+            pass
+
+
 def win7_store_install(entry, progress=None, control=None):
     import hashlib
     import tempfile
@@ -12293,6 +13006,22 @@ def win7_store_install(entry, progress=None, control=None):
     urls = win7_store_entry_urls(entry)
     if not urls:
         raise RuntimeError("没有可用下载地址")
+    if not is_model:
+        try:
+            old = win7_store_installed().get(aid)
+            dlt = entry.get("delta")
+            if isinstance(dlt, list) and dlt:
+                dlt = dlt[0]
+            if isinstance(dlt, dict) and old and str(old.get("version") or "") != str(entry.get("version") or ""):
+                frm = str(dlt.get("from") or dlt.get("base_version") or "")
+                if frm and frm == str(old.get("version") or ""):
+                    try:
+                        return win7_store_install_delta(entry, dlt, old, progress=progress, control=control)
+                    except Exception as _dexc:
+                        if progress:
+                            progress(2, "增量更新失败，回退完整包：%s" % (str(_dexc) or _dexc.__class__.__name__)[:60])
+        except Exception:
+            pass
     td = tempfile.mkdtemp(prefix="w7store_")
     pkg = os.path.join(td, aid + (".zip" if is_model else ".w7app"))
     cdir = None
@@ -13074,13 +13803,16 @@ def build_appstore(win, opts):
                 except Exception:
                     pass
             else:
-                set_status("%s 安装成功，已在桌面创建快捷方式，可双击桌面图标或点击“打开应用”运行。" % meta.get("name", aid), "#2E6B3E")
+                if meta.get("_delta"):
+                    set_status("%s 增量更新成功（仅下载变更内容），桌面快捷方式已更新。" % meta.get("name", aid), "#2E6B3E")
+                else:
+                    set_status("%s 安装成功，已在桌面创建快捷方式，可双击桌面图标或点击“打开应用”运行。" % meta.get("name", aid), "#2E6B3E")
                 try:
                     app.desktop.reload_icons()
                 except Exception:
                     pass
                 try:
-                    app.notify("应用商店", "%s 已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid))
+                    app.notify("应用商店", ("%s 已增量更新到 V%s。" % (meta.get("name", aid), meta.get("version", ""))) if meta.get("_delta") else ("%s 已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid)))
                 except Exception:
                     pass
         else:
@@ -13270,6 +14002,16 @@ def win7_open_aihub(app, model_id=""):
     return app.open_app("aihub", model_id=model_id, autostart=True)
 
 
+def _safe_generate(mod, kwargs, q):
+    try:
+        mod.generate(**kwargs)
+    except Exception as exc:
+        try:
+            q.put(("gen_err", str(exc) or exc.__class__.__name__))
+        except Exception:
+            pass
+
+
 def build_aihub(win, opts):
     app = win.app
     bg = "#F2F6FB"
@@ -13316,8 +14058,20 @@ def build_aihub(win, opts):
     start_btn.pack(side="left", padx=(0, 4))
     run_btn = XPButton(btns, "生成", command=lambda: do_run(), width=92, height=26)
     run_btn.pack(side="left", padx=4)
+    stop_btn = XPButton(btns, "停止", command=lambda: do_stop(), width=64, height=26)
+    stop_btn.pack(side="left", padx=4)
+    unload_btn = XPButton(btns, "卸载模型", command=lambda: do_unload(), width=88, height=26)
+    unload_btn.pack(side="left", padx=4)
+    device_btn = XPButton(btns, "设备：CPU", command=lambda: do_toggle_device(), width=122, height=26)
+    device_btn.pack(side="left", padx=4)
     clear_btn = XPButton(btns, "清空输出", command=lambda: clear_out(), width=84, height=26)
     clear_btn.pack(side="right")
+    tls = tk.Frame(in_frame, bg="#FFFFFF")
+    tls.pack(fill="x", pady=(2, 0))
+    clear_chat_btn = XPButton(tls, "清空对话", command=lambda: do_clear_chat(), width=82, height=22)
+    clear_chat_btn.pack(side="left", padx=(0, 4))
+    ctx_lbl = tk.Label(tls, text="多轮上下文：0 轮 · 0 字", bg="#FFFFFF", fg="#5B7187", font=F(9))
+    ctx_lbl.pack(side="left", padx=8)
     out_lbl = tk.Label(right, text="输出", bg="#FFFFFF", fg="#24415F", font=F(9, True), anchor="w")
     out_lbl.pack(fill="x", padx=12, pady=(4, 0))
     out_frame = tk.Frame(right, bg="#FFFFFF")
@@ -13329,7 +14083,83 @@ def build_aihub(win, opts):
     out_txt.configure(yscrollcommand=sc.set)
     q = queue.Queue()
     st = {"models": [], "sel": None, "loaded_id": None, "loaded_name": "", "engine": None,
-          "mode": "", "busy": False, "ready": False}
+          "mode": "", "busy": False, "ready": False, "chat": [], "stop": False, "device": "cpu"}
+    _ENG = None
+    _ENG_LOCK = threading.Lock()
+
+    def upd_ctx():
+        try:
+            turns = len(st.get("chat") or [])
+            chars = sum(len(u) + len(a) for u, a in (st.get("chat") or []))
+            ctx_lbl.configure(text="多轮上下文：%d 轮 · %d 字" % (turns, chars))
+        except Exception:
+            pass
+
+    def do_clear_chat():
+        if st.get("busy"):
+            return
+        st["chat"] = []
+        upd_ctx()
+        set_top("已清空多轮上下文", "#34618F")
+
+    def do_stop():
+        if st.get("busy") and st.get("busy_kind") == "run":
+            st["stop"] = True
+            set_top("正在停止生成...", "#9A5B00")
+
+    def do_unload():
+        if st.get("busy"):
+            set_top("模型正在运行，请稍候", "#9A5B00")
+            return
+        if not st.get("engine"):
+            set_top("当前没有已加载的模型", "#34618F")
+            return
+        name = st.get("loaded_name") or ""
+        st["engine"] = None
+        st["loaded_id"] = None
+        st["loaded_name"] = ""
+        st["chat"] = []
+        nonlocal _ENG
+        _ENG = None
+        import gc
+        gc.collect()
+        try:
+            if "torch" in sys.modules:
+                if sys.modules["torch"].cuda.is_available():
+                    sys.modules["torch"].cuda.empty_cache()
+        except Exception:
+            pass
+        append_out("[已卸载] %s，内存已释放\n" % name)
+        set_top("已卸载 %s" % name, "#2E6B3E")
+        upd_ctx()
+        upd_detail()
+
+    def do_toggle_device():
+        if st.get("busy"):
+            set_top("模型正在运行，请稍候", "#9A5B00")
+            return
+        if st.get("device") == "cpu":
+            if st.get("engine"):
+                set_top("请先卸载模型，再切换设备", "#9A5B00")
+                return
+            try:
+                ok_lib, lib_msg = ai_runtime_status()
+                if not ok_lib:
+                    set_top("AI 运行库尚未安装，无法检测 GPU", "#9A5B00")
+                    return
+                import torch
+                if not torch.cuda.is_available():
+                    set_top("未检测到可用的 CUDA 显卡，继续使用 CPU", "#9A5B00")
+                    return
+                st["device"] = "cuda"
+                set_btn(device_btn, "设备：GPU (CUDA)")
+                set_top("已切换到 GPU 加速（下次启动模型生效）", "#2E6B3E")
+            except Exception as exc:
+                set_top("检测 GPU 失败：%s" % str(exc)[:60], "#B03030")
+        else:
+            st["device"] = "cpu"
+            set_btn(device_btn, "设备：CPU")
+            set_top("已切换回 CPU", "#2E6B3E")
 
     def set_top(text, color="#2E6B3E"):
         try:
@@ -13424,6 +14254,10 @@ def build_aihub(win, opts):
         if not m or st["busy"]:
             return
         st["busy"] = True
+        st["busy_kind"] = "start"
+        st["stop"] = False
+        st["chat"] = []
+        upd_ctx()
         st["loaded_id"] = None
         st["loaded_name"] = ""
         st["engine"] = None
@@ -13448,27 +14282,36 @@ def build_aihub(win, opts):
                     q.put(("status", "AI 运行库已就绪，开始加载模型..."))
                 import torch
                 from transformers import AutoTokenizer
+                dev = "cpu"
+                if st.get("device") == "cuda" and torch.cuda.is_available():
+                    dev = "cuda"
                 if mode == "audio":
                     from transformers import pipeline
-                    engine = ("audio", pipeline("automatic-speech-recognition", model=path, tokenizer=path, device=-1))
+                    engine = ("audio", pipeline("automatic-speech-recognition", model=path, tokenizer=path, device=0 if dev == "cuda" else -1))
                 elif mode == "embed":
                     from transformers import AutoModel
                     tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
                     mod = AutoModel.from_pretrained(path, local_files_only=True)
+                    mod.to(dev)
                     mod.eval()
-                    engine = ("embed", (tok, mod))
+                    engine = ("embed", (tok, mod, dev))
                 elif mode == "seq2seq":
                     from transformers import AutoModelForSeq2SeqLM
                     tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
                     mod = AutoModelForSeq2SeqLM.from_pretrained(path, local_files_only=True)
+                    mod.to(dev)
                     mod.eval()
-                    engine = ("seq2seq", (tok, mod))
+                    engine = ("seq2seq", (tok, mod, dev))
                 else:
                     from transformers import AutoModelForCausalLM
                     tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
                     mod = AutoModelForCausalLM.from_pretrained(path, local_files_only=True)
+                    mod.to(dev)
                     mod.eval()
-                    engine = ("causal", (tok, mod))
+                    engine = ("causal", (tok, mod, dev))
+                nonlocal _ENG
+                with _ENG_LOCK:
+                    _ENG = engine
                 q.put(("loaded", mid, m["name"], mode, engine, None))
             except Exception as exc:
                 q.put(("loaded", mid, m["name"], mode, None, str(exc) or exc.__class__.__name__))
@@ -13506,8 +14349,10 @@ def build_aihub(win, opts):
         st["loaded_id"] = mid
         st["loaded_name"] = name
         st["engine"] = engine
-        set_top("已启动：%s" % name, "#2E6B3E")
-        append_out("[已启动] %s（%s）\n" % (name, {"audio": "语音识别", "embed": "语义向量", "seq2seq": "指令生成", "causal": "文本生成"}.get(mode, mode)))
+        st["chat"] = []
+        upd_ctx()
+        set_top("已启动：%s（%s）" % (name, "GPU" if (engine and len(engine) > 1 and isinstance(engine[1], tuple) and len(engine[1]) > 2 and engine[1][2] == "cuda") else "CPU"), "#2E6B3E")
+        append_out("[已启动] %s（%s · %s）\n" % (name, {"audio": "语音识别", "embed": "语义向量", "seq2seq": "指令生成", "causal": "文本生成"}.get(mode, mode), "GPU" if (engine and len(engine) > 1 and isinstance(engine[1], tuple) and len(engine[1]) > 2 and engine[1][2] == "cuda") else "CPU"))
         upd_detail()
 
     def do_run():
@@ -13534,56 +14379,127 @@ def build_aihub(win, opts):
                 return
             text = lines[0] + "\n" + lines[1]
         st["busy"] = True
+        st["busy_kind"] = "run"
+        st["stop"] = False
         set_top("正在运行模型...", "#34618F")
         set_btn(run_btn, "运行中...", True)
         set_btn(start_btn, None, True)
         append_out("\n>>> 输入：%s\n" % text.replace("\n", " / ")[:500])
 
         def work():
+            nonlocal _ENG
+            hist = list(st.get("chat") or [])
+            kind = ""
             try:
-                kind, eng = st["engine"]
+                with _ENG_LOCK:
+                    eng_obj = st["engine"]
+                kind, eng_pair = eng_obj
                 if kind == "audio":
-                    res = eng(text)
+                    res = eng_pair(text)
                     out = res.get("text", "") if isinstance(res, dict) else str(res)
-                else:
-                    import torch
-                    tok, mod = eng
+                    if not out:
+                        out = "（模型未返回内容）"
+                    q.put(("result", mid, out, None, False))
+                    return
+                import torch
+                tok, mod, dev = eng_pair
+                if kind == "embed":
                     with torch.no_grad():
-                        if kind == "embed":
-                            lines = text.split("\n")[:2]
-                            vecs = []
-                            for line in lines:
-                                enc = tok(line, return_tensors="pt", truncation=True, max_length=256)
-                                o = mod(**enc).last_hidden_state
-                                mask = enc["attention_mask"].unsqueeze(-1).float()
-                                v = (o * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
-                                v = torch.nn.functional.normalize(v, dim=-1)
-                                vecs.append(v)
-                            sim = float((vecs[0] * vecs[1]).sum().item())
-                            out = "语义相似度：%.4f（越接近 1 越相似）" % sim
-                        elif kind == "seq2seq":
-                            enc = tok(text, return_tensors="pt", truncation=True, max_length=512)
-                            ids = mod.generate(**enc, max_new_tokens=160)
+                        lines = text.split("\n")[:2]
+                        vecs = []
+                        for line in lines:
+                            enc = tok(line, return_tensors="pt", truncation=True, max_length=256)
+                            enc = {k: v.to(dev) for k, v in enc.items()}
+                            o = mod(**enc).last_hidden_state
+                            mask = enc["attention_mask"].unsqueeze(-1).float()
+                            v = (o * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+                            v = torch.nn.functional.normalize(v, dim=-1)
+                            vecs.append(v.cpu())
+                        sim = float((vecs[0] * vecs[1]).sum().item())
+                    out = "语义相似度：%.4f（越接近 1 越相似）" % sim
+                    q.put(("result", mid, out, None, False))
+                    return
+                streamed = False
+                pieces = []
+                streamer = None
+                gen_kwargs = {}
+                if kind == "seq2seq":
+                    enc = tok(text, return_tensors="pt", truncation=True, max_length=512)
+                    enc = {k: v.to(dev) for k, v in enc.items()}
+                    gen_kwargs = dict(**enc, max_new_tokens=200)
+                    prompt = text
+                else:
+                    prompt = text
+                    if "qwen" in mid.lower():
+                        if getattr(tok, "chat_template", None):
+                            try:
+                                msgs = [{"role": "user", "content": u} for u, a in hist for _ in (0,)]
+                                msgs = []
+                                for u, a in hist:
+                                    msgs.append({"role": "user", "content": u})
+                                    msgs.append({"role": "assistant", "content": a})
+                                msgs.append({"role": "user", "content": text})
+                                prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+                            except Exception:
+                                prompt = text
+                        else:
+                            pre = "".join("<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n%s<|im_end|>\n" % (u, a) for u, a in hist)
+                            prompt = pre + "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n" % text
+                    else:
+                        if hist:
+                            prompt = "".join("用户：%s\n助手：%s\n" % (u, a) for u, a in hist) + "用户：%s\n助手：" % text
+                    try:
+                        enc = tok(prompt, return_tensors="pt", truncation=True, max_length=1024)
+                    except Exception:
+                        enc = tok(prompt[:1500], return_tensors="pt")
+                    enc = {k: v.to(dev) for k, v in enc.items()}
+                    gen_kwargs = dict(**enc, max_new_tokens=200, do_sample=True, temperature=0.8, top_p=0.9,
+                                      pad_token_id=tok.eos_token_id)
+                try:
+                    from transformers import TextIteratorStreamer
+                    streamer = TextIteratorStreamer(tok, skip_prompt=True, skip_special_tokens=True)
+                    gen_kwargs["streamer"] = streamer
+                except Exception:
+                    streamer = None
+                if streamer is not None:
+                    streamed = True
+                    _th = threading.Thread(target=lambda: _safe_generate(mod, gen_kwargs, q), daemon=True)
+                    _th.start()
+                    while True:
+                        try:
+                            piece = next(streamer)
+                        except StopIteration:
+                            break
+                        except Exception:
+                            break
+                        if st.get("stop"):
+                            break
+                        if piece:
+                            pieces.append(piece)
+                            q.put(("chunk", mid, piece))
+                    if st.get("stop"):
+                        out = "".join(pieces).strip() or "（已停止生成）"
+                        q.put(("result", mid, out, None, False, True))
+                        return
+                    out = "".join(pieces).strip()
+                    if not out:
+                        out = "（模型未返回内容）"
+                else:
+                    with torch.no_grad():
+                        ids = mod.generate(**gen_kwargs)
+                        if kind == "seq2seq":
                             out = tok.decode(ids[0], skip_special_tokens=True).strip()
                         else:
-                            prompt = text
-                            if "qwen" in mid.lower():
-                                if getattr(tok, "chat_template", None):
-                                    try:
-                                        prompt = tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True)
-                                    except Exception:
-                                        prompt = text
-                                else:
-                                    prompt = "<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n" % text
-                            enc = tok(prompt, return_tensors="pt")
-                            ids = mod.generate(**enc, max_new_tokens=160, do_sample=True, temperature=0.8, top_p=0.9,
-                                               pad_token_id=tok.eos_token_id)
-                            out = tok.decode(ids[0][enc["input_ids"].shape[1]:], skip_special_tokens=True).strip()
-                if not out:
-                    out = "（模型未返回内容）"
-                q.put(("result", mid, out, None))
+                            out = tok.decode(ids[0][gen_kwargs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+                    if not out:
+                        out = "（模型未返回内容）"
+                    q.put(("result", mid, out, None, False))
+                if kind == "causal":
+                    ch = list(st.get("chat") or [])
+                    ch.append((text, out))
+                    st["chat"] = ch[-6:]
             except Exception as exc:
-                q.put(("result", mid, None, str(exc) or exc.__class__.__name__))
+                q.put(("result", mid, None, str(exc) or exc.__class__.__name__, False, True if kind else False))
         threading.Thread(target=work, daemon=True).start()
         poll_run(0)
 
@@ -13595,14 +14511,31 @@ def build_aihub(win, opts):
         except queue.Empty:
             win.after(150, lambda: poll_run(n + 1))
             return
-        _, mid, out, err = item
+        if item[0] == "chunk":
+            set_top("正在生成...（可点击“停止”）", "#34618F")
+            append_out(item[2])
+            win.after(20, lambda: poll_run(n + 1))
+            return
+        if item[0] == "gen_err":
+            win.after(20, lambda: poll_run(n + 1))
+            return
+        _, mid, out, err = item[:4]
+        stopped = bool(item[5]) if len(item) > 5 else False
+        okhist = bool(item[4]) if len(item) > 4 else False
         st["busy"] = False
+        st["stop"] = False
         if err:
             set_top("运行失败", "#B03030")
             append_out("[运行失败] %s\n" % err)
+        elif stopped:
+            set_top("已停止生成", "#9A5B00")
+            if not str(out).endswith("\n"):
+                append_out("\n")
         else:
             set_top("运行完成", "#2E6B3E")
-            append_out(out + "\n")
+            if not out.endswith("\n"):
+                append_out("\n")
+        upd_ctx()
         upd_detail()
 
     def on_pick(e=None):
@@ -13627,6 +14560,10 @@ def build_aihub(win, opts):
     in_lbl.configure(text="提示词")
     set_btn(start_btn, "启动模型", False)
     set_btn(run_btn, "生成", True)
+    set_btn(stop_btn, "停止", True)
+    set_btn(unload_btn, "卸载模型", True)
+    set_btn(device_btn, "设备：CPU", False)
+    upd_ctx()
     set_top("请选择模型并点击“启动模型”", "#34618F")
     append_out("AI 模型启动器已就绪。\n1. 在左侧选择模型（应用商店下载的模型位于 Win7_Sim/模型，也会显示在这里）\n2. 点击“启动模型”加载本地模型\n3. 输入内容后点击右侧运行按钮（生成 / 开始识别 / 计算相似度）\n")
     refresh_models()
@@ -18314,6 +19251,30 @@ def winxp_apply_pending_update():
         shutil.rmtree(sd, ignore_errors=True)
         return False, ""
     try:
+        _new_src = open(os.path.join(src, "win7.py"), "r", encoding="utf-8", errors="replace").read()
+        compile(_new_src, "win7.py", "exec")
+    except Exception as _se:
+        try:
+            win7_log("更新包语法预检失败，已放弃安装并保留旧版：" + str(_se)[:160])
+        except Exception:
+            pass
+        shutil.rmtree(sd, ignore_errors=True)
+        return False, ""
+    _prev_py = os.path.join(dst, "win7_prev.py")
+    _prev_meta = os.path.join(dst, "win7_prev.json")
+    try:
+        _cur_py = os.path.join(dst, "win7.py")
+        if os.path.isfile(_cur_py):
+            _old_txt = open(_cur_py, "r", encoding="utf-8", errors="replace").read()
+            _m = re.search(r'^\s*VERSION\s*=\s*["\']([^"\']+)["\']', _old_txt, re.M)
+            _old_ver = _m.group(1) if _m else ""
+            shutil.copy2(_cur_py, _prev_py)
+            with open(_prev_meta, "w", encoding="utf-8") as _fh:
+                json.dump(dict(version=_old_ver, saved_at=time.strftime("%Y-%m-%d %H:%M:%S"),
+                               from_version=str(meta.get("version") or "")), _fh, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+    try:
         for name in os.listdir(src):
             if name in ("win7_save.json", "win7_save.json.tmp", "__pycache__", "win7_update"):
                 continue
@@ -18335,7 +19296,13 @@ def winxp_apply_pending_update():
                         shutil.copy2(a, b)
             else:
                 shutil.copy2(sp, dp)
-    except Exception:
+    except Exception as _ue:
+        try:
+            if os.path.isfile(_prev_py):
+                shutil.copy2(_prev_py, os.path.join(dst, "win7.py"))
+            win7_log("更新安装失败，已回滚旧版：" + str(_ue)[:160])
+        except Exception:
+            pass
         return False, ""
     shutil.rmtree(sd, ignore_errors=True)
     return True, str(meta.get("version") or "")
@@ -19073,6 +20040,12 @@ class XPApp:
 
     def notify(self, title, text, ms=8000):
         try:
+            hl = self.save.setdefault("notifications", [])
+            hl.append(dict(time=time.strftime("%m-%d %H:%M:%S"), title=str(title)[:80], text=str(text)[:300]))
+            del hl[:-200]
+        except Exception:
+            pass
+        try:
             tw, th = 300, 92
             x = self.root.winfo_rootx() + max(0, self.W - tw - 12)
             y = self.root.winfo_rooty() + max(0, self.H - TASKBAR_H - th - 12)
@@ -19486,6 +20459,39 @@ class XPApp:
                 os.makedirs(os.path.join(base, d), exist_ok=True)
             except Exception:
                 pass
+        try:
+            import shutil as _sh
+            _roots = [base]
+            try:
+                _roots.append(win7_store_dir())
+            except Exception:
+                pass
+            try:
+                _roots.append(win7_store_model_root())
+            except Exception:
+                pass
+            for _rt in _roots:
+                if not os.path.isdir(_rt):
+                    continue
+                for _nm in os.listdir(_rt):
+                    _p = os.path.join(_rt, _nm)
+                    try:
+                        if os.path.isdir(_p) and _nm.startswith("_tmp"):
+                            _sh.rmtree(_p, ignore_errors=True)
+                        elif os.path.isfile(_p) and _nm.lower().endswith((".part", ".tmp", ".w7delta.part")):
+                            os.remove(_p)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        try:
+            self._run_flag = os.path.join(winxp_data_dir(), "win7_running.flag")
+            self._had_crash_flag = os.path.isfile(self._run_flag)
+            with open(self._run_flag, "w", encoding="utf-8") as _ff:
+                _ff.write("%d %s" % (os.getpid(), time.strftime("%Y-%m-%d %H:%M:%S")))
+        except Exception:
+            self._run_flag = ""
+            self._had_crash_flag = False
 
     def doc_dir(self):
         return os.path.join(self.fs_root, "我的文档")
@@ -19910,6 +20916,55 @@ class XPApp:
         top_widget(c)
 
     # ---- popups
+    def show_notification_center(self):
+        try:
+            self.hide_popup()
+        except Exception:
+            pass
+        w = self.mgr.create("notifycenter", "操作中心", 520, 400, icon="msg", resizable=False)
+        self.center_win(w, 2)
+        fr = tk.Frame(w.content, bg="#F4F7FB")
+        fr.pack(fill="both", expand=True)
+        tk.Label(fr, text="操作中心 · 通知历史", bg="#D9E8F8", fg="#123A68", font=F(12, True), anchor="w").pack(fill="x", ipady=6, padx=0)
+        lb = tk.Listbox(fr, font=F(9), bg="#FFFFFF", relief="solid", bd=1, activestyle="none",
+                        selectbackground="#316AC5", selectforeground="#FFFFFF", highlightthickness=0)
+        lb.pack(fill="both", expand=True, padx=12, pady=8)
+        detail = tk.Label(fr, text="", bg="#F4F7FB", fg="#334E6B", font=F(9), anchor="w", justify="left", wraplength=480)
+        detail.pack(fill="x", padx=12)
+
+        def items():
+            return list(reversed(self.save.get("notifications") or []))
+
+        def fill():
+            lb.delete(0, "end")
+            its = items()
+            if not its:
+                lb.insert("end", "  （暂无通知）")
+            for n in its:
+                lb.insert("end", "  [%s] %s — %s" % (n.get("time", ""), n.get("title", ""), str(n.get("text", ""))[:40]))
+            detail.configure(text="共 %d 条通知" % len(its))
+
+        def sel(e=None):
+            s = lb.curselection()
+            its = items()
+            if s and s[0] < len(its):
+                n = its[s[0]]
+                detail.configure(text="%s  %s\n%s" % (n.get("time", ""), n.get("title", ""), n.get("text", "")))
+
+        def clear():
+            self.save["notifications"] = []
+            try:
+                self.persist(force=True)
+            except Exception:
+                pass
+            fill()
+        lb.bind("<<ListboxSelect>>", sel)
+        bf = tk.Frame(fr, bg="#F4F7FB")
+        bf.pack(fill="x", padx=12, pady=(0, 10))
+        XPButton(bf, "清空全部", command=clear, width=90, height=26).pack(side="left")
+        XPButton(bf, "关闭", command=w.close, width=80, height=26).pack(side="right")
+        fill()
+
     def show_clock_popup(self):
         import calendar
         c = tk.Canvas(self.root, width=252, height=234, bg="#FFFFFF", highlightthickness=1, highlightbackground="#0A4FA8")
@@ -20921,6 +21976,11 @@ class XPApp:
 
     def quit_app(self):
         try:
+            if getattr(self, "_run_flag", "") and os.path.isfile(self._run_flag):
+                os.remove(self._run_flag)
+        except Exception:
+            pass
+        try:
             self.auto_shutdown_backup()
         except Exception:
             pass
@@ -21222,6 +22282,56 @@ def win7_hide_host_console():
         pass
 
 
+_WIN7_LOCK_SOCK = [None]
+
+
+def win7_acquire_single():
+    try:
+        import socket
+        import zlib
+        if os.environ.get("WIN7_ALLOW_MULTI"):
+            return True
+        base = "WIN7SIM|" + os.path.abspath(winxp_data_dir())
+        port = 41000 + (zlib.crc32(base.encode("utf-8")) % 18000)
+        for _try in range(24):
+            sk = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                try:
+                    sk.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                except Exception:
+                    pass
+            try:
+                sk.bind(("127.0.0.1", port))
+                sk.listen(1)
+                _WIN7_LOCK_SOCK[0] = sk
+                return True
+            except Exception:
+                try:
+                    sk.close()
+                except Exception:
+                    pass
+                if _try < 23:
+                    time.sleep(0.15)
+        return False
+    except Exception:
+        return False
+
+
+def win7_restore_prev():
+    import shutil
+    dst = winxp_app_dir()
+    prev = os.path.join(dst, "win7_prev.py")
+    cur = os.path.join(dst, "win7.py")
+    if not os.path.isfile(prev):
+        return False, "没有可回滚的上一版本（win7_prev.py 不存在）"
+    try:
+        compile(open(prev, "r", encoding="utf-8", errors="replace").read(), "win7_prev.py", "exec")
+        shutil.copy2(prev, cur)
+        return True, "已回滚到上一版本，请重新启动"
+    except Exception as exc:
+        return False, "回滚失败：%s" % exc
+
+
 def main():
     import argparse
     global FORCE_DRAWN
@@ -21245,7 +22355,12 @@ def main():
     ap.add_argument("--from-xp", default="", metavar="DIR", help="direct upgrade: import Windows XP data into this Win7 standalone store on startup")
     ap.add_argument("--xp-mode", choices=["retain", "clean"], default="retain", help="with --from-xp: retain XP data (default) or clean install")
     ap.add_argument("--xp-save", default="", metavar="FILE", help="with --from-xp: explicit Windows XP save file path")
+    ap.add_argument("--rollback", action="store_true", help="restore win7.py from the previous version backup (win7_prev.py)")
     args = ap.parse_args()
+    if args.rollback:
+        _ok, _msg = win7_restore_prev()
+        print(_msg)
+        sys.exit(0 if _ok else 1)
     if args.qtvideo:
         sys.exit(run_qtvideo(args.qtvideo))
     if args.wxie:
@@ -21271,6 +22386,20 @@ def main():
             winxp_pick_data_dir(root)
     else:
         winxp_load_config()
+    if not args.shot and not win7_acquire_single():
+        try:
+            if os.name == "nt":
+                import ctypes
+                ctypes.windll.user32.MessageBoxW(0, "Windows 7 独立模拟器已经在运行（同一数据目录只允许一个实例）。", "Windows 7", 0x40)
+            else:
+                print("Windows 7 already running; only one instance per data directory is allowed.")
+        except Exception:
+            pass
+        try:
+            root.destroy()
+        except Exception:
+            pass
+        return
     mig_res = None
     if args.from_xp:
         try:
@@ -21280,6 +22409,15 @@ def main():
     app = XPApp(root, vars(args))
     if mig_res is not None:
         app._xp_migration = mig_res
+    if getattr(app, "_had_crash_flag", False) and not args.shot:
+        try:
+            win7_log("检测到上次异常退出标记，本次启动已清理临时文件")
+        except Exception:
+            pass
+        try:
+            root.after(2200, lambda: app.notify("系统恢复", "检测到上次未正常退出。已清理临时文件，自动备份仍可在“系统备份与还原”中恢复。", 10000))
+        except Exception:
+            pass
     if not args.shot:
         root.after(150, app.bring_self_to_front)
     if args.upd:

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.69"
+VERSION = "2.70"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4463,6 +4463,8 @@ def build_calc(win, opts):
             percent()
 
     win.canvas.bind("<Key>", on_key)
+    win.content.bind("<Key>", on_key)
+    win.after(80, lambda: (win.canvas.focus_set() if win.alive else None))
     win.content.bind("<Key>", on_key)
     win.canvas.focus_set()
     show()

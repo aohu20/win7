@@ -1,15 +1,15 @@
 {
- "version": "2.69",
+ "version": "2.70",
  "date": "2026-12-30",
- "notes": "操作中心通知历史新增“删除选中”按钮，可逐条删除指定通知并立即保存。",
- "size": 303916,
- "sha256": "cbdb5f2a2950283a7e1ec60189f47e9ab105267428ced0715de2b00707cad0c0",
- "asset": "updates/Win7-2.68-to-2.69-patch.zip",
+ "notes": "计算器键盘输入修复：打开后自动聚焦窗口，并同时绑定 canvas/content 键盘事件，数字、运算符、Enter、Esc、Backspace 可直接使用。",
+ "size": 304103,
+ "sha256": "3a80bf0ab43881284ad54f6bbed3aded7c62e746d2d9bd75c0bcc79964d368dd",
+ "asset": "updates/Win7-2.69-to-2.70-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.69/updates/Win7-2.68-to-2.69-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.68-to-2.69-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.68-to-2.69-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.68-to-2.69-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.70/updates/Win7-2.69-to-2.70-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.69-to-2.70-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.69-to-2.70-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.69-to-2.70-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.69",
+   "date": "2026-12-30",
+   "notes": "操作中心通知历史新增“删除选中”按钮，可逐条删除指定通知并立即保存。"
+  },
   {
    "version": "2.68",
    "date": "2026-12-30",

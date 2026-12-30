@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.55）
+# Windows 7 模拟器（独立云端版 · V2.56）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,11 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.56 更新（Windows 功能与文件关联联动）
+
+- Windows 功能开关实际生效：在“Windows 功能”中关闭 Internet Explorer 8、Windows Media Center、游戏、PowerShell、XPS 查看器或 Windows 搜索后，再打开对应应用会提示该功能已关闭，可回控制面板重新启用。
+- 默认程序的文件关联实际驱动本地文件打开：`.txt/.md/.py/.json/.csv/.log/.ini/.bat/.cmd` → 记事本或写字板，图片 → 照片查看器或画图，音频/视频 → Media Player，`.zip` → 压缩管理器，`.html/.htm` → Internet Explorer。
 
 ## V2.55 更新（隐藏属性、文件属性与打开方式）
 

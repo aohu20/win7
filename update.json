@@ -1,15 +1,15 @@
 {
- "version": "2.55",
+ "version": "2.56",
  "date": "2026-12-30",
- "notes": "文件系统真实感增强：文件属性对话框新增“隐藏(H)”属性并保存；本地文件夹视图遵循文件夹选项过滤隐藏文件与系统文件，属性显示大小、修改时间和隐藏状态；本地文件夹右键新增“打开方式”（记事本/画图/照片查看器/Media Player）。",
- "size": 298953,
- "sha256": "fbc6e1621ec0db9e322f70cbdfa1e160f8cdb28928761cf8c591e25c3b4c586d",
- "asset": "updates/Win7-2.54-to-2.55-patch.zip",
+ "notes": "功能联动：Windows 功能开关实际生效，关闭 IE、Media Center、游戏、PowerShell、XPS 查看器或 Windows 搜索后打开对应程序会提示已关闭；默认程序的文件关联实际驱动本地文件打开（记事本/写字板/照片查看器/Media Player/压缩管理器/画图/IE）。",
+ "size": 299804,
+ "sha256": "dc3fe0a73295cc937e1d79e2aaa3bec1336f8c677ebf641412be5cc22fa5fa71",
+ "asset": "updates/Win7-2.55-to-2.56-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.55/updates/Win7-2.54-to-2.55-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.54-to-2.55-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.54-to-2.55-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.54-to-2.55-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.56/updates/Win7-2.55-to-2.56-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.55-to-2.56-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.55-to-2.56-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.55-to-2.56-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.55",
+   "date": "2026-12-30",
+   "notes": "文件系统真实感增强：文件属性对话框新增“隐藏(H)”属性并保存；本地文件夹视图遵循文件夹选项过滤隐藏文件与系统文件，属性显示大小、修改时间和隐藏状态；本地文件夹右键新增“打开方式”（记事本/画图/照片查看器/Media Player）。"
+  },
   {
    "version": "2.54",
    "date": "2026-12-30",

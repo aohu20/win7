@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.55"
+VERSION = "2.56"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -3043,6 +3043,30 @@ def win7_open_local_path(app, path):
         app.msgbox("打开", "找不到文件或文件夹：\n" + path, "error")
         return None
     ext = os.path.splitext(path)[1].lower()
+    _assoc = ((getattr(app, "save", {}) or {}).get("file_assoc") or {})
+    if isinstance(_assoc, dict) and ext in _assoc:
+        _choice = str(_assoc.get(ext) or "")
+        try:
+            if _choice in ("记事本", "写字板") and ext in (".txt", ".md", ".py", ".json", ".csv", ".log", ".ini", ".bat", ".cmd", ".html", ".htm", ""):
+                return app.open_app("wordpad" if _choice == "写字板" else "notepad", path=path)
+            if _choice == "Windows 照片查看器" and ext in W7_IMAGE_EXT:
+                if not win7_image_allowed(app, path):
+                    app.msgbox("图片查看器", "图片查看器只能查看 Windows 7 模拟器内部的图片（我的图片、壁纸或模拟器下载）。", "info")
+                    return None
+                return app.open_app("imageviewer", path=path, force_new=True)
+            if _choice == "Windows Media Player" and (ext in W7_AUDIO_EXT or ext in W7_VIDEO_EXT):
+                if not win7_media_allowed(app, path):
+                    app.msgbox("Windows Media Player", "Windows Media Player 只能播放 Windows 7 模拟器内部的音频和视频。", "info")
+                    return None
+                return app.open_app("wmp", path=path, force_new=True)
+            if _choice == "压缩管理器" and ext == ".zip":
+                return app.open_app("zipmgr", path=path, force_new=True)
+            if _choice == "画图" and ext in W7_IMAGE_EXT:
+                return app.open_app("paint", path=path, force_new=True)
+            if _choice == "Internet Explorer" and ext in (".html", ".htm"):
+                return app.open_app("ie", url="file:///" + path.replace("\\", "/"), force_new=True)
+        except Exception:
+            pass
     if ext == ".lnk":
         try:
             data = json.loads(open(path, "r", encoding="utf-8").read())
@@ -22414,6 +22438,18 @@ class XPApp:
     def open_app(self, app_id, **opts):
         d = APP_REG[app_id]
         _pol = (self.save or {}).get("gpedit") or {}
+        _feat = (self.save or {}).get("windows_features") or {}
+        if isinstance(_feat, dict) and not opts.get("_feat_bypass"):
+            _fmap = {"ie": "Internet Explorer 8", "mediacenter": "Windows Media Center", "minesweeper": "游戏", "solitaire": "游戏",
+                     "freecell": "游戏", "spider": "游戏", "hearts": "游戏", "chess": "游戏", "mahjong": "游戏", "purble": "游戏",
+                     "powershell": "Windows PowerShell", "xpsviewer": "XPS 查看器", "wsearch": "Windows 搜索"}
+            _fn = _fmap.get(app_id)
+            if _fn is not None and _fn in _feat and not _feat.get(_fn, True):
+                try:
+                    self.msgbox("Windows 功能", "“%s”功能已在“Windows 功能”中关闭。\n请到 控制面板 → Windows 功能 重新启用。" % _fn, "info")
+                except Exception:
+                    pass
+                return None
         if isinstance(_pol, dict):
             _blocked = (app_id == "control" and _pol.get("hide_control")) or (app_id == "taskmgr" and _pol.get("disable_taskmgr")) or (app_id == "regedit" and _pol.get("disable_regedit"))
             if _blocked and not opts.get("_gp_bypass"):

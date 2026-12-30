@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.61"
+VERSION = "2.62"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19477,12 +19477,37 @@ def win7_clock_widget(app, show):
             d.attributes("-alpha", 0.92)
         except Exception:
             pass
-        x = max(20, app.W - 200)
-        y = max(40, app.H - TASKBAR_H - 130)
+        _pos = (app.save or {}).get("widget_clock_pos") or []
+        if isinstance(_pos, (list, tuple)) and len(_pos) == 2:
+            x = max(0, min(int(_pos[0]), max(0, app.W - 170)))
+            y = max(0, min(int(_pos[1]), max(0, app.H - TASKBAR_H - 96)))
+        else:
+            x = max(20, app.W - 200)
+            y = max(40, app.H - TASKBAR_H - 130)
         d.geometry("170x96+%d+%d" % (x, y))
+        _drag = [None]
+        def _p(e):
+            _drag[0] = (e.x_root - d.winfo_x(), e.y_root - d.winfo_y())
+        def _m(e):
+            if _drag[0] is None:
+                return
+            nx = max(0, min(e.x_root - _drag[0][0], max(0, app.W - 170)))
+            ny = max(0, min(e.y_root - _drag[0][1], max(0, app.H - TASKBAR_H - 96)))
+            d.geometry("170x96+%d+%d" % (nx, ny))
+        def _r(e):
+            if _drag[0] is not None:
+                try:
+                    app.save["widget_clock_pos"] = [d.winfo_x(), d.winfo_y()]; app.persist()
+                except Exception:
+                    pass
+            _drag[0] = None
         d.configure(bg="#0D2E57")
         lbl = tk.Label(d, text="", bg="#0D2E57", fg="#E8F4FF", font=F(18, True))
         lbl.pack(expand=True)
+        for _w in (d, lbl):
+            _w.bind("<ButtonPress-1>", _p); _w.bind("<B1-Motion>", _m); _w.bind("<ButtonRelease-1>", _r)
+            try: _w.configure(cursor="fleur")
+            except Exception: pass
         dt = tk.Label(d, text="", bg="#0D2E57", fg="#A9CCEE", font=F(9))
         dt.pack(side="bottom", pady=4)
         def upd():

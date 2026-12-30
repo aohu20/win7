@@ -1,15 +1,15 @@
 {
-  "version": "2.35",
+  "version": "2.36",
   "date": "2026-12-30",
-  "notes": "启动画面改为先显示、再执行真实加载：启动时立即显示 Windows 7 启动画面，依次加载系统存储、文件系统、窗口管理器、任务栏、桌面图标、开始菜单与启动服务，并同步显示当前加载阶段与真实进度条；取消固定 2.4 秒最短展示时间，全部加载完成后立即进入桌面，加载较慢时启动画面会持续显示并保持动画。",
-  "size": 245729,
-  "sha256": "353dbfa3ef8fb0dd7cf5f52741be6f6119fbecebe58a0d31419b30a53ae5e581",
-  "asset": "updates/Win7-2.34-to-2.35-patch.zip",
+  "notes": "补齐 Windows 7 原生默认软件：Windows 照片查看器按原生界面重做（浅色工具栏/底栏、上一张/下一张、顺逆时针旋转、删除、幻灯片、打印、缩放/适应窗口/实际大小、仅查看模拟器内部图片）；新增 50 个内置默认软件：Windows Media Center、DVD Maker、传真和扫描、XPS 查看器、截图工具、便笺、数学输入面板、字符映射表、Windows Journal、联系人、设备管理器、磁盘清理、磁盘碎片整理程序、任务计划程序、事件查看器、资源监视器、性能监视器、服务、系统配置(msconfig)、注册表编辑器、系统还原、Windows Defender、Windows 防火墙、BitLocker 驱动器加密、凭据管理器、Windows 轻松传送、Anytime Upgrade、Windows 搜索、远程桌面连接、PowerShell、放大镜、屏幕键盘、讲述人、语音识别、同步中心、Windows 移动中心、连接到投影仪、用户账户、网络和共享中心、设备和打印机、字体、空当接龙、蜘蛛纸牌、红心大战、Chess Titans、Mahjong Titans、Purble Place、Windows Live 照片库、影音制作、Messenger；全部使用独立绘制图标，开始菜单、控制面板、运行对话框和 Windows 搜索均可打开。",
+  "size": 294802,
+  "sha256": "3ececb8b9255630c63999c16df81a33288e94024eb1c85ce204a339639fb5677",
+  "asset": "updates/Win7-2.35-to-2.36-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.35/updates/Win7-2.34-to-2.35-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.34-to-2.35-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.34-to-2.35-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.34-to-2.35-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.36/updates/Win7-2.35-to-2.36-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.35-to-2.36-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.35-to-2.36-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.35-to-2.36-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.35",
+      "date": "2026-12-30",
+      "notes": "启动画面改为先显示、再执行真实加载：启动时立即显示 Windows 7 启动画面，依次加载系统存储、文件系统、窗口管理器、任务栏、桌面图标、开始菜单与启动服务，并同步显示当前加载阶段与真实进度条；取消固定 2.4 秒最短展示时间，全部加载完成后立即进入桌面，加载较慢时启动画面会持续显示并保持动画。"
+    },
     {
       "version": "2.34",
       "date": "2026-12-30",

@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.35"
+VERSION = "2.36"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -480,6 +480,61 @@ def draw_msg_icon(c, x, y, s, kind, tags=()):
         c.create_text(x + 16 * u, y + 15 * u, text="i", fill="white", font=("DejaVu Serif", int(16 * u), "bold"), tags=tags)
 
 
+WIN7_DEFAULT_ICONS = {
+    "photoviewer": (1, "#1E6FB8", "#FFFFFF", "PV"),
+    "mediacenter": (0, "#2B6CB0", "#FFFFFF", "MC"),
+    "dvdmaker": (2, "#8B4513", "#FFFFFF", "DVD"),
+    "fax": (0, "#3F6F8F", "#FFFFFF", "FAX"),
+    "xps": (3, "#2F6B4F", "#FFFFFF", "XPS"),
+    "snipping": (0, "#D9534F", "#FFFFFF", "SC"),
+    "sticky": (0, "#F2C12E", "#5A4200", "NOTE"),
+    "mathinput": (2, "#5B4B8A", "#FFFFFF", "MATH"),
+    "charmap": (0, "#4F6D8A", "#FFFFFF", "Aα"),
+    "journal": (3, "#7A4E2D", "#FFFFFF", "JN"),
+    "contacts": (1, "#2D7D9A", "#FFFFFF", "AB"),
+    "devmgmt": (2, "#4A6572", "#FFFFFF", "DEV"),
+    "diskcleanup": (0, "#607D8B", "#FFFFFF", "CLN"),
+    "defrag": (3, "#3D5A80", "#FFFFFF", "DFG"),
+    "tasksched": (0, "#5C6BC0", "#FFFFFF", "TS"),
+    "eventviewer": (2, "#B71C1C", "#FFFFFF", "EVT"),
+    "resmon": (1, "#00838F", "#FFFFFF", "RM"),
+    "perfmon": (0, "#2E7D32", "#FFFFFF", "PM"),
+    "services": (2, "#455A64", "#FFFFFF", "SVC"),
+    "msconfig": (0, "#6A1B9A", "#FFFFFF", "CFG"),
+    "regedit": (3, "#1565C0", "#FFFFFF", "REG"),
+    "sysrestore": (1, "#00695C", "#FFFFFF", "SR"),
+    "defender": (4, "#1B5E20", "#FFFFFF", "DEF"),
+    "firewall": (4, "#C62828", "#FFFFFF", "FW"),
+    "bitlocker": (4, "#37474F", "#FFFFFF", "BL"),
+    "credmgr": (1, "#4527A0", "#FFFFFF", "KEY"),
+    "easytransfer": (0, "#0277BD", "#FFFFFF", "ET"),
+    "anytimeupgrade": (2, "#AD1457", "#FFFFFF", "UPG"),
+    "wsearch": (1, "#1976D2", "#FFFFFF", "SRCH"),
+    "rdp": (0, "#263238", "#FFFFFF", "RDP"),
+    "powershell": (0, "#012456", "#FFFFFF", "PS"),
+    "magnifier": (1, "#4E342E", "#FFFFFF", "MAG"),
+    "osk": (0, "#37474F", "#FFFFFF", "KEYB"),
+    "narrator": (1, "#6D4C41", "#FFFFFF", "NAR"),
+    "speechrec": (2, "#7B1FA2", "#FFFFFF", "MIC"),
+    "synccenter": (3, "#00695C", "#FFFFFF", "SYNC"),
+    "mobility": (0, "#546E7A", "#FFFFFF", "MOB"),
+    "projection": (2, "#3949AB", "#FFFFFF", "PRJ"),
+    "freecell": (0, "#1B7A3D", "#FFFFFF", "FC"),
+    "spider": (0, "#6A1B9A", "#FFFFFF", "SPD"),
+    "hearts": (1, "#C62828", "#FFFFFF", "♥"),
+    "chess": (0, "#4E342E", "#FFFFFF", "♞"),
+    "mahjong": (2, "#B8860B", "#FFFFFF", "麻"),
+    "purble": (1, "#D81B60", "#FFFFFF", "PP"),
+    "useraccounts": (1, "#1976D2", "#FFFFFF", "USR"),
+    "networkcenter": (2, "#00838F", "#FFFFFF", "NET"),
+    "devicesprinters": (0, "#455A64", "#FFFFFF", "PRN"),
+    "fonts": (0, "#5D4037", "#FFFFFF", "Aa"),
+    "photogallery": (1, "#00897B", "#FFFFFF", "PG"),
+    "moviemaker": (0, "#AD1457", "#FFFFFF", "MM"),
+    "messenger": (1, "#1E88E5", "#FFFFFF", "IM"),
+}
+
+
 def draw_icon(c, x, y, s, kind, tags=()):
     if draw_asset_icon(c, x, y, s, kind, tags):
         return
@@ -766,6 +821,21 @@ def draw_icon(c, x, y, s, kind, tags=()):
         oval(4, 4, 44, 44, "#2F7D4E", "#174A2A", 2)
         oval(8, 8, 40, 40, "#3FA866", "#1D6B3B", 1)
         txt(24, 25, "¥$", 14, "#FFFFFF", True, "DejaVu Sans")
+
+    elif kind in WIN7_DEFAULT_ICONS:
+        shape, bg, fg, glyph = WIN7_DEFAULT_ICONS[kind]
+        if shape == 0:
+            rect(4, 5, 44, 43, bg, "#FFFFFF", 2)
+        elif shape == 1:
+            oval(4, 4, 44, 44, bg, "#FFFFFF", 2)
+        elif shape == 2:
+            poly([(6, 13), (24, 4), (42, 13), (42, 35), (24, 44), (6, 35)], bg, "#FFFFFF", 2)
+        elif shape == 3:
+            poly([(24, 3), (45, 24), (24, 45), (3, 24)], bg, "#FFFFFF", 2)
+        else:
+            poly([(8, 5), (40, 5), (44, 16), (38, 43), (10, 43), (4, 16)], bg, "#FFFFFF", 2)
+        fsz = 12 if len(glyph) <= 2 else (9 if len(glyph) == 3 else 7)
+        txt(24, 25, glyph, fsz, fg, True, "DejaVu Sans")
 
     elif kind.startswith("app_"):
         aid = kind[4:]
@@ -1938,83 +2008,168 @@ class StartMenu:
         return [
             dict(label="附件", icon="folder", sub=[
                 dict(label="记事本", icon="notepad", cmd=lambda: app.open_app("notepad")),
+                dict(label="写字板", icon="wordpad", cmd=lambda: app.open_app("wordpad")),
                 dict(label="画图", icon="paint", cmd=lambda: app.open_app("paint")),
                 dict(label="计算器", icon="calc", cmd=lambda: app.open_app("calc")),
+                dict(label="Windows 照片查看器", icon="photoviewer", cmd=lambda: app.open_app("imageviewer")),
+                dict(label="截图工具", icon="snipping", cmd=lambda: app.open_app("snipping")),
+                dict(label="便笺", icon="sticky", cmd=lambda: app.open_app("stickynotes")),
+                dict(label="数学输入面板", icon="mathinput", cmd=lambda: app.open_app("mathinput")),
+                dict(label="字符映射表", icon="charmap", cmd=lambda: app.open_app("charmap")),
+                dict(label="Windows Journal", icon="journal", cmd=lambda: app.open_app("journal")),
+                dict(label="Windows 联系人", icon="contacts", cmd=lambda: app.open_app("contacts")),
+                dict(label="XPS 查看器", icon="xps", cmd=lambda: app.open_app("xpsviewer")),
+                dict(label="压缩管理器", icon="folder", cmd=lambda: app.open_app("zipmgr")),
+                dict(label="日历", icon="desktop", cmd=lambda: app.open_app("calendar")),
                 dict(label="命令提示符", icon="cmd", cmd=lambda: app.open_app("cmd")),
                 dict(label="Win7-X86 真内核", icon="cmd", cmd=lambda: app.open_app("x86kernel")),
+            ]),
+            dict(label="影音娱乐", icon="folder", sub=[
+                dict(label="Windows Media Center", icon="mediacenter", cmd=lambda: app.open_app("mediacenter")),
+                dict(label="Windows Media Player", icon="wmp", cmd=lambda: app.open_app("wmp")),
+                dict(label="Windows DVD Maker", icon="dvdmaker", cmd=lambda: app.open_app("dvdmaker")),
+                dict(label="Windows 传真和扫描", icon="faxscan", cmd=lambda: app.open_app("faxscan")),
+                dict(label="Windows Live 照片库", icon="photogallery", cmd=lambda: app.open_app("photogallery")),
+                dict(label="Windows Live 影音制作", icon="moviemaker", cmd=lambda: app.open_app("moviemaker")),
+                dict(label="Windows Live Messenger", icon="messenger", cmd=lambda: app.open_app("messenger")),
+            ]),
+            dict(label="办公", icon="folder", sub=[
+                dict(label="写字板", icon="wordpad", cmd=lambda: app.open_app("wordpad")),
+                dict(label="表格", icon="spreadsheet", cmd=lambda: app.open_app("spreadsheet")),
+                dict(label="演示", icon="slides", cmd=lambda: app.open_app("slides")),
+                dict(label="日历", icon="calendar", cmd=lambda: app.open_app("calendar")),
             ]),
             dict(label="游戏", icon="folder", sub=[
                 dict(label="扫雷", icon="mine", cmd=lambda: app.open_app("minesweeper")),
                 dict(label="纸牌", icon="solitaire", cmd=lambda: app.open_app("solitaire")),
+                dict(label="空当接龙", icon="freecell", cmd=lambda: app.open_app("freecell")),
+                dict(label="蜘蛛纸牌", icon="spider", cmd=lambda: app.open_app("spider")),
+                dict(label="红心大战", icon="hearts", cmd=lambda: app.open_app("hearts")),
+                dict(label="Chess Titans", icon="chess", cmd=lambda: app.open_app("chess")),
+                dict(label="Mahjong Titans", icon="mahjong", cmd=lambda: app.open_app("mahjong")),
+                dict(label="Purble Place", icon="purble", cmd=lambda: app.open_app("purble")),
+                dict(label="2048", icon="solitaire", cmd=lambda: app.open_app("game2048")),
+                dict(label="俄罗斯方块", icon="solitaire", cmd=lambda: app.open_app("tetris")),
+            ]),
+            dict(label="系统工具", icon="folder", sub=[
+                dict(label="控制面板", icon="control", cmd=lambda: app.open_app("control")),
+                dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
+                dict(label="设备管理器", icon="devmgmt", cmd=lambda: app.open_app("devmgmt")),
+                dict(label="磁盘清理", icon="diskcleanup", cmd=lambda: app.open_app("diskcleanup")),
+                dict(label="磁盘碎片整理程序", icon="defrag", cmd=lambda: app.open_app("defrag")),
+                dict(label="任务计划程序", icon="tasksched", cmd=lambda: app.open_app("tasksched")),
+                dict(label="事件查看器", icon="eventviewer", cmd=lambda: app.open_app("eventviewer")),
+                dict(label="资源监视器", icon="resmon", cmd=lambda: app.open_app("resmon")),
+                dict(label="性能监视器", icon="perfmon", cmd=lambda: app.open_app("perfmon")),
+                dict(label="服务", icon="services", cmd=lambda: app.open_app("services")),
+                dict(label="系统配置 (msconfig)", icon="msconfig", cmd=lambda: app.open_app("msconfig")),
+                dict(label="注册表编辑器", icon="regedit", cmd=lambda: app.open_app("regedit")),
+                dict(label="系统还原", icon="sysrestore", cmd=lambda: app.open_app("sysrestore")),
+                dict(label="Windows Defender", icon="defender", cmd=lambda: app.open_app("defender")),
+                dict(label="Windows 防火墙", icon="firewall", cmd=lambda: app.open_app("firewall")),
+                dict(label="BitLocker 驱动器加密", icon="bitlocker", cmd=lambda: app.open_app("bitlocker")),
+                dict(label="凭据管理器", icon="credmgr", cmd=lambda: app.open_app("credmgr")),
+                dict(label="Windows 轻松传送", icon="easytransfer", cmd=lambda: app.open_app("easytransfer")),
+                dict(label="Windows Anytime Upgrade", icon="anytimeupgrade", cmd=lambda: app.open_app("anytimeupgrade")),
+                dict(label="Windows 搜索", icon="wsearch", cmd=lambda: app.open_app("wsearch")),
+                dict(label="远程桌面连接", icon="rdp", cmd=lambda: app.open_app("rdp")),
+                dict(label="Windows PowerShell", icon="powershell", cmd=lambda: app.open_app("powershell")),
+                dict(label="Win7 应用商店（独立云端）", icon="gear", cmd=lambda: app.open_app("appstore")),
+                dict(label="AI 模型启动器", icon="wmp", cmd=lambda: app.open_app("aihub")),
+                dict(label="Win7 音效库（500MB）", icon="volume", cmd=lambda: app.open_app("soundlib")),
+                dict(label="应用中心（9GB 资源）", icon="gear", cmd=lambda: app.open_app("appcenter")),
+                dict(label="系统备份与还原", icon="folder", cmd=lambda: app.open_app("backupmgr")),
+                dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
+                dict(label="显示属性", icon="display", cmd=lambda: app.open_app("display")),
+                dict(label="Windows 7 信息", icon="win7", cmd=lambda: app.show_win7_assistant_info()),
+            ]),
+            dict(label="辅助功能", icon="folder", sub=[
+                dict(label="放大镜", icon="magnifier", cmd=lambda: app.open_app("magnifier")),
+                dict(label="屏幕键盘", icon="osk", cmd=lambda: app.open_app("osk")),
+                dict(label="讲述人", icon="narrator", cmd=lambda: app.open_app("narrator")),
+                dict(label="Windows 语音识别", icon="speechrec", cmd=lambda: app.open_app("speechrec")),
+                dict(label="同步中心", icon="synccenter", cmd=lambda: app.open_app("synccenter")),
+                dict(label="Windows 移动中心", icon="mobility", cmd=lambda: app.open_app("mobility")),
+                dict(label="连接到投影仪", icon="projection", cmd=lambda: app.open_app("projection")),
             ]),
             dict(sep=True),
             dict(label="Internet Explorer", icon="ie", cmd=lambda: app.open_app("ie")),
             dict(label="Windows Media Player", icon="wmp", cmd=lambda: app.open_app("wmp")),
-            dict(sep=True),
-            dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
-            dict(label="显示属性", icon="display", cmd=lambda: app.open_app("display")),
+            dict(label="Windows Update", icon="windowsupdate", cmd=lambda: app.check_update(False)),
         ]
 
-    def _build_items(self):
+    def _entries(self):
         app = self.app
-        it = []
-
-        def add(col, kind, label, icon, cb=None, sub=None):
-            it.append(dict(col=col, kind=kind, label=label, icon=icon, cb=cb, sub=sub))
-
-        add("L", "big", "Internet Explorer", "ie", lambda: app.open_app("ie"))
-        add("L", "big", "Windows Media Player", "wmp", lambda: app.open_app("wmp"))
-        add("L", "sep", "", "")
-        add("L", "small", "记事本", "notepad", lambda: app.open_app("notepad"))
-        add("L", "small", "画图", "paint", lambda: app.open_app("paint"))
-        add("L", "small", "计算器", "calc", lambda: app.open_app("calc"))
-        add("L", "small", "扫雷", "mine", lambda: app.open_app("minesweeper"))
-        add("L", "small", "纸牌", "solitaire", lambda: app.open_app("solitaire"))
-        add("L", "small", "命令提示符", "cmd", lambda: app.open_app("cmd"))
-        add("L", "allprog", "所有程序", "run", sub=self._all_programs)
-        add("R", "right", "我的文档", "docs", lambda: app.open_app("mydocs"))
-        add("R", "right", "我的电脑", "computer", lambda: app.open_app("mycomputer"))
-        add("R", "right", "我的图片", "pics", lambda: app.open_app("mypics"))
-        add("R", "right", "我的音乐", "media", lambda: app.open_app("mymusic"))
-        add("R", "sep", "", "")
-        add("R", "right", "运行...", "run", app.show_run_dialog)
-        add("R", "right", "Windows Update", "ie", lambda: app.check_update(False))
-        if not app.win7:
-            add("R", "right", "升级到 Windows 7", "win7", lambda: app.show_upgrade_assistant(True))
-        add("R", "right", "帮助和支持", "help", lambda: app.msgbox(
-            "帮助和支持中心",
-            "欢迎使用 Windows 7 帮助和支持中心。\n\n提示：\n· 双击桌面图标可以打开程序\n· 右键单击桌面可以更改壁纸\n· 开始菜单中的“关闭计算机”可以关机或重启\n· Ctrl+Esc 可以打开开始菜单",
-            "info"))
-        add("R", "sep", "", "")
-        add("R", "right", "系统属性", "sysprops", lambda: app.open_app("sysprops"))
-        add("R", "right", "显示属性", "display", lambda: app.open_app("display"))
-        self.items = it
-        self.footer = [
-            dict(kind="footer", label="注销", icon="logoff", cb=app.logoff),
-            dict(kind="footer", label="关闭计算机", icon="shutdown", cb=app.show_shutdown_dialog),
+        left = [
+            ("big", "Internet Explorer", "ie", lambda: app.open_app("ie")),
+            ("big", "Windows Media Player", "wmp", lambda: app.open_app("wmp")),
+            ("sep", "", "", None),
+            ("small", "记事本", "notepad", lambda: app.open_app("notepad")),
+            ("small", "写字板", "notepad", lambda: app.open_app("wordpad")),
+            ("small", "表格", "docs", lambda: app.open_app("spreadsheet")),
+            ("small", "应用中心", "gear", lambda: app.open_app("appcenter")),
+            ("small", "应用商店", "gear", lambda: app.open_app("appstore")),
+            ("small", "AI 模型", "wmp", lambda: app.open_app("aihub")),
+            ("small", "画图", "paint", lambda: app.open_app("paint")),
+            ("small", "计算器", "calc", lambda: app.open_app("calc")),
+            ("small", "命令提示符", "cmd", lambda: app.open_app("cmd")),
         ]
+        right = [
+            ("right", "我的文档", "docs", lambda: app.open_app("mydocs")),
+            ("right", "我的图片", "pics", lambda: app.open_app("mypics")),
+            ("right", "我的音乐", "media", lambda: app.open_app("mymusic")),
+            ("right", "计算机", "computer", lambda: app.open_app("mycomputer")),
+            ("right", "控制面板", "control", lambda: app.open_app("control")),
+            ("right", "系统备份与还原", "folder", lambda: app.open_app("backupmgr")),
+            ("right", "运行...", "run", app.show_run_dialog),
+            ("right", "Windows Update", "ie", lambda: app.check_update(False)),
+            ("right", "Windows 7 信息", "win7", lambda: app.show_win7_assistant_info()),
+            ("right", "系统属性", "sysprops", lambda: app.open_app("sysprops")),
+            ("right", "帮助和支持", "help", lambda: app.msgbox(
+                "帮助和支持", "Windows 7 帮助和支持\n\n· 双击桌面图标打开程序\n· 右键桌面更改壁纸\n· 单击开始圆球打开开始菜单\n· 开始菜单可进入 Windows 7 信息", "info")),
+        ]
+        return left, right
 
-    def toggle(self):
-        if self.visible:
-            self.hide()
-        else:
-            self.show()
+    def _layout(self):
+        H, L = self.H, self.L
+        W = self.W
+        hits = []
+        y = 12
+        for kind, label, icon, cb in self._left:
+            if kind == "sep":
+                y += 10
+                continue
+            h = 44 if kind == "big" else 31
+            hits.append((8, y, L - 6, y + h, dict(kind=kind, label=label, icon=icon, cb=cb)))
+            y += h
+        hits.append((10, H - 54, L - 10, H - 18, dict(kind="allprog", label="所有程序", icon="run", sub=self._all_programs)))
+        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="ie", cb=lambda: self.app.msgbox(
+            "Windows 搜索", "当前为纯 tkinter 复刻版，搜索索引需在后续更新中提供。\n可使用“运行...”或程序列表启动应用。", "info"))))
+        y = 80
+        for kind, label, icon, cb in self._right:
+            hits.append((L + 4, y, W - 8, y + 32, dict(kind=kind, label=label, icon=icon, cb=cb)))
+            y += 32
+        fy = H - 48
+        hits.append((L + 4, fy, L + 56, H - 6, dict(kind="footer", label="注销", icon="logoff", cb=self.app.logoff)))
+        hits.append((L + 58, fy, W - 8, H - 6, dict(kind="shutdown", label="关机", icon="shutdown", cb=self.app.show_shutdown_dialog)))
+        return hits
 
     def show(self):
         if self.visible:
             return
-        self.visible = True
         app = self.app
-        W, H = self.W, self.H
-        self.x = 0
-        self.y = app.H - TASKBAR_H - H
-        self.c = tk.Canvas(app.root, width=W, height=H, highlightthickness=0, bd=0, bg="#FFFFFF")
+        self.visible = True
+        self._left, self._right = self._entries()
+        self.c = tk.Canvas(app.root, width=self.W, height=self.H, highlightthickness=0, bd=0, bg="#FFFFFF")
         self.c._is_startmenu = True
-        self.c.place(x=self.x, y=self.y, width=W, height=H)
+        self.x = 0
+        self.y = app.H - TASKBAR_H - self.H
+        self.c.place(x=self.x, y=self.y, width=self.W, height=self.H)
         self.c.bind("<Motion>", self._motion)
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
         self.hover = None
+        self.hits = self._layout()
         self._draw()
         app.raise_chrome()
         play_sound("start")
@@ -2031,120 +2186,83 @@ class StartMenu:
                 pass
             self._sub_after = None
         try:
-            self.c.destroy()
+            if self.c is not None:
+                self.c.destroy()
         except Exception:
             pass
         self.c = None
 
-    def _close_sub(self):
-        if self._sub is not None:
-            self._sub.close()
-            self._sub = None
-
-    def _layout(self):
-        W, H = self.W, self.H
-        hits = []
-        y = self.HEADER_H + 6
-        for it in self.items:
-            if it["col"] != "L":
-                continue
-            if it["kind"] == "sep":
-                y += 8
-                continue
-            if it["kind"] == "big":
-                h = 44
-            elif it["kind"] == "small":
-                h = 31
-            else:
-                continue
-            hits.append((6, y, self.LEFT_W - 4, y + h, it))
-            y += h
-        # all programs pinned to the bottom
-        ap = [i for i in self.items if i["kind"] == "allprog"][0]
-        ay = H - self.FOOTER_H - 36
-        hits.append((6, ay, self.LEFT_W - 4, ay + 32, ap))
-        y = self.HEADER_H + 8
-        for it in self.items:
-            if it["col"] != "R":
-                continue
-            if it["kind"] == "sep":
-                y += 9
-                continue
-            hits.append((self.LEFT_W + 2, y, W - 4, y + 29, it))
-            y += 29
-        fy = H - self.FOOTER_H
-        hits.append((self.LEFT_W + 2, fy + 3, self.LEFT_W + 66, H - 4, self.footer[0]))
-        hits.append((self.LEFT_W + 66, fy + 3, W - 2, H - 4, self.footer[1]))
-        return hits
+    def toggle(self):
+        if self.visible:
+            self.hide()
+        else:
+            self.show()
 
     def _draw(self):
         c = self.c
         if c is None:
             return
         c.delete("all")
-        W, H, HH, FH, LW = self.W, self.H, self.HEADER_H, self.FOOTER_H, self.LEFT_W
-        c.create_rectangle(0, 0, W, H, fill="#1A5AD4", outline="")
-        # header
-        hstops = [(0.0, "#4F9CF9"), (0.25, "#317EEF"), (0.7, "#2065E0"), (1.0, "#1B5BD4")]
-        for yy in range(HH):
-            if yy < 8:
-                dx = 8 - math.sqrt(max(0.0, 64 - (8 - yy - 0.5) ** 2))
-            else:
-                dx = 0.0
-            c.create_line(1 + dx, yy + 1, W - 2 - dx, yy + 1, fill=grad_color(hstops, yy / float(HH - 1)))
-        c.create_line(2, 2, W - 3, 2, fill="#9CC6FF")
-        # panels
-        c.create_rectangle(1, HH, LW, H - FH, fill="#FFFFFF", outline="")
-        c.create_rectangle(LW, HH, W - 1, H - FH, fill="#D3E5FA", outline="")
-        c.create_line(LW, HH, LW, H - FH, fill="#9DBFEA")
-        # footer
-        fy = H - FH
-        fstops = [(0.0, "#3E8BF5"), (0.3, "#2A70E8"), (1.0, "#1C5BD4")]
-        for yy in range(fy, H):
-            if yy > H - 9:
-                j = H - 1 - yy
-                dx = 8 - math.sqrt(max(0.0, 64 - (8 - j - 0.5) ** 2))
-            else:
-                dx = 0.0
-            c.create_line(1 + dx, yy, W - 1 - dx, yy, fill=grad_color(fstops, (yy - fy) / float(FH - 1)))
-        c.create_line(LW, fy, LW, fy + 1, fill="#1A5AD4")
-        # header content
-        draw_user(c, 10, 8, 42)
-        c.create_text(61, HH // 2 + 1, text="Administrator", anchor="w", fill="#0E3A96", font=(UI_FONT, 13, "bold"))
-        c.create_text(60, HH // 2, text="Administrator", anchor="w", fill="#FFFFFF", font=(UI_FONT, 13, "bold"))
-        # items
+        W, H, L = self.W, self.H, self.L
+        c.create_rectangle(0, 0, W - 1, H - 1, fill="#0C2C55", outline="#6FAFE8")
+        c.create_line(0, 0, W, 0, fill="#CFE8FF")
+        c.create_rectangle(2, 2, L, H - 2, fill="#F7FAFF", outline="")
+        rg = [(0.0, "#2E6FB5"), (0.35, "#1C4E8C"), (1.0, "#0D2C55")]
+        for yy in range(2, H - 2):
+            c.create_line(L + 1, yy, W - 2, yy, fill=grad_color(rg, (yy - 2) / float(H - 5)))
+        for k in range(4):
+            c.create_line(L + 1, 3 + k * 2, W - 2, 3 + k * 2, fill="#BFE1FF", stipple="gray25")
+        c.create_line(L, 2, L, H - 2, fill="#0A2446")
+        ux, uy = L + 18, 16
+        c.create_oval(ux, uy, ux + 42, uy + 42, fill="#DCEBFA", outline="#FFFFFF", width=2)
+        draw_icon(c, ux + 4, uy + 4, 34, "user")
+        c.create_text(L + 66, 38, text="Administrator", anchor="w", fill="#FFFFFF", font=F(9, True))
+        c.create_text(L + 66, 55, text="Windows 7 Ultimate", anchor="w", fill="#BFE0FF", font=F(7))
+        c.create_line(L + 10, 70, W - 12, 70, fill="#5E9BD8")
         self.hits = self._layout()
         for x0, y0, x1, y1, it in self.hits:
             hov = self.hover is it
-            kind = it["kind"]
+            kind = it.get("kind")
             mid = (y0 + y1) // 2
-            if kind in ("big", "small", "allprog", "right", "footer"):
+            if kind in ("big", "small"):
                 if hov:
-                    c.create_rectangle(x0, y0, x1, y1, fill="#2F71CD" if kind != "footer" else "#4C97F8", outline="")
-            tcol = "#FFFFFF" if hov else ("#00136B" if kind != "footer" else "#FFFFFF")
-            if kind == "big":
-                draw_icon(c, x0 + 6, y0 + 5, 34, it["icon"])
-                c.create_text(x0 + 48, mid, text=it["label"], anchor="w", fill=tcol, font=F(9, True))
-            elif kind == "small":
-                draw_icon(c, x0 + 8, y0 + 4, 23, it["icon"])
-                c.create_text(x0 + 40, mid, text=it["label"], anchor="w", fill=tcol, font=F(9))
+                    c.create_rectangle(x0, y0, x1, y1, fill="#D9ECFC", outline="#8FBBEA")
+                    c.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1, fill="#4C9BF0", width=2)
+                tcol = "#0B2A52"
+                if kind == "big":
+                    draw_icon(c, x0 + 6, y0 + 5, 34, it["icon"])
+                    c.create_text(x0 + 48, mid, text=it["label"], anchor="w", fill=tcol, font=F(9, True))
+                else:
+                    draw_icon(c, x0 + 8, y0 + 4, 23, it["icon"])
+                    c.create_text(x0 + 40, mid, text=it["label"], anchor="w", fill=tcol, font=F(9))
             elif kind == "allprog":
-                c.create_oval(x0 + 8, mid - 10, x0 + 28, mid + 10, fill="#3FA83A", outline="#1C6E24")
-                c.create_polygon(x0 + 14, mid - 5, x0 + 23, mid, x0 + 14, mid + 5, fill="#FFFFFF", outline="")
-                c.create_text(x0 + 40, mid, text=it["label"], anchor="w", fill=tcol, font=F(9, True))
+                if hov:
+                    c.create_rectangle(x0, y0, x1, y1, fill="#D9ECFC", outline="#8FBBEA")
+                c.create_oval(x0 + 4, mid - 10, x0 + 24, mid + 10, fill="#3F8BD6", outline="#1C5A9E")
+                c.create_polygon(x0 + 10, mid - 5, x0 + 19, mid, x0 + 10, mid + 5, fill="#FFFFFF", outline="")
+                c.create_text(x0 + 34, mid, text=it["label"], anchor="w", fill="#0B2A52", font=F(9, True))
+            elif kind == "search":
+                grad_round(c, x0, y0, x1, y1, 12, [(0.0, "#FFFFFF"), (1.0, "#E9F2FC")], outline="#6FA6DC", tags=())
+                c.create_oval(x0 + 10, mid - 8, x0 + 24, mid + 5, outline="#5C87B5", width=2)
+                c.create_line(x0 + 22, mid + 3, x0 + 29, mid + 10, fill="#5C87B5", width=2)
+                c.create_text(x0 + 36, mid, text=it["label"], anchor="w", fill="#7A98B8", font=F(9))
             elif kind == "right":
-                draw_icon(c, x0 + 6, y0 + 3, 23, it["icon"])
-                c.create_text(x0 + 38, mid, text=it["label"], anchor="w", fill=tcol, font=F(9))
+                if hov:
+                    grad_round(c, x0, y0, x1, y1, 3, [(0.0, "#7FC0F8"), (0.5, "#4A92E0"), (1.0, "#2E6FBE")], outline="#CFE8FF")
+                draw_icon(c, x0 + 5, y0 + 5, 21, it["icon"])
+                c.create_text(x0 + 34, mid, text=it["label"], anchor="w", fill="#FFFFFF", font=F(9))
             elif kind == "footer":
-                f = F(8, True)
-                fx = x0 + 3
-                draw_icon(c, fx, mid - 9, 18, it["icon"])
-                c.create_text(fx + 21, mid, text=it["label"], anchor="w", fill="#FFFFFF", font=f)
-        # separator above all programs
-        ap_top = [h for h in self.hits if h[4]["kind"] == "allprog"][0][1]
-        c.create_line(10, ap_top - 4, LW - 8, ap_top - 4, fill="#D6D3CE")
-        # outer border
-        c.create_rectangle(0, 0, W - 1, H - 1, outline="#0A3AA0")
+                if hov:
+                    c.create_rectangle(x0, y0, x1, y1, fill="#3F7EC4", outline="")
+                draw_icon(c, x0 + 4, mid - 9, 18, it["icon"])
+                c.create_text(x0 + 25, mid, text=it["label"], anchor="w", fill="#FFFFFF", font=F(8, True))
+            elif kind == "shutdown":
+                stops = [(0.0, "#8FC9FF"), (0.2, "#3F8BD6"), (0.75, "#1E5FA8"), (1.0, "#123E75")] if hov else \
+                        [(0.0, "#5E9BD8"), (0.2, "#2C6FB8"), (0.75, "#184C86"), (1.0, "#0E315C")]
+                grad_round(c, x0, y0, x1, y1, 4, stops, outline="#A9D3FF")
+                draw_icon(c, x0 + 5, mid - 8, 17, it["icon"])
+                c.create_text(x0 + 26, mid, text=it["label"], anchor="w", fill="#FFFFFF", font=F(8, True))
+        c.create_rectangle(0, 0, W - 1, H - 1, outline="#5E9BD8")
 
     def _find(self, x, y):
         for x0, y0, x1, y1, it in self.hits:
@@ -2164,31 +2282,39 @@ class StartMenu:
                     pass
                 self._sub_after = None
             if it is not None and it.get("sub"):
-                self._sub_after = self.app.root.after(120, lambda it=it: self._open_sub(it))
-            elif self._sub is not None and it is None:
-                self._close_sub()
+                self._sub_after = self.app.root.after(130, lambda it=it: self._open_sub(it))
 
     def _leave(self, e):
         pass
 
     def _open_sub(self, it):
         self._sub_after = None
-        if not self.visible or self._sub is not None:
+        if self._sub is not None:
+            try:
+                if self._sub in self.app.menus and self._sub.holder.winfo_exists():
+                    return
+            except Exception:
+                pass
+            self._sub = None
+        if not self.visible:
             return
         items = it["sub"]() if callable(it["sub"]) else it["sub"]
-        rect = None
-        for x0, y0, x1, y1, r in self.hits:
-            if r is it:
-                rect = (x0, y0, x1, y1)
         sub = XPMenu(self.app, items, self.W + 2, 0)
         bottom = self.y + self.H - 6
         sub.y = max(4, bottom - sub.h)
         sub.holder.place_configure(x=self.x + self.W + 2, y=sub.y)
         self._sub = sub
 
+    def _close_sub(self):
+        if self._sub is not None:
+            self._sub.close()
+            self._sub = None
+
     def _click(self, e):
         it = self._find(e.x, e.y)
         if it is None:
+            return
+        if it.get("kind") == "sep":
             return
         if it.get("sub"):
             if self._sub is None:
@@ -2222,30 +2348,72 @@ class Win7StartMenu:
         return [
             dict(label="附件", icon="folder", sub=[
                 dict(label="记事本", icon="notepad", cmd=lambda: app.open_app("notepad")),
-                dict(label="写字板", icon="notepad", cmd=lambda: app.open_app("wordpad")),
+                dict(label="写字板", icon="wordpad", cmd=lambda: app.open_app("wordpad")),
                 dict(label="画图", icon="paint", cmd=lambda: app.open_app("paint")),
                 dict(label="计算器", icon="calc", cmd=lambda: app.open_app("calc")),
-                dict(label="图片查看器", icon="pics", cmd=lambda: app.open_app("imageviewer")),
+                dict(label="Windows 照片查看器", icon="photoviewer", cmd=lambda: app.open_app("imageviewer")),
+                dict(label="截图工具", icon="snipping", cmd=lambda: app.open_app("snipping")),
+                dict(label="便笺", icon="sticky", cmd=lambda: app.open_app("stickynotes")),
+                dict(label="数学输入面板", icon="mathinput", cmd=lambda: app.open_app("mathinput")),
+                dict(label="字符映射表", icon="charmap", cmd=lambda: app.open_app("charmap")),
+                dict(label="Windows Journal", icon="journal", cmd=lambda: app.open_app("journal")),
+                dict(label="Windows 联系人", icon="contacts", cmd=lambda: app.open_app("contacts")),
+                dict(label="XPS 查看器", icon="xps", cmd=lambda: app.open_app("xpsviewer")),
                 dict(label="压缩管理器", icon="folder", cmd=lambda: app.open_app("zipmgr")),
                 dict(label="日历", icon="desktop", cmd=lambda: app.open_app("calendar")),
                 dict(label="命令提示符", icon="cmd", cmd=lambda: app.open_app("cmd")),
                 dict(label="Win7-X86 真内核", icon="cmd", cmd=lambda: app.open_app("x86kernel")),
             ]),
+            dict(label="影音娱乐", icon="folder", sub=[
+                dict(label="Windows Media Center", icon="mediacenter", cmd=lambda: app.open_app("mediacenter")),
+                dict(label="Windows Media Player", icon="wmp", cmd=lambda: app.open_app("wmp")),
+                dict(label="Windows DVD Maker", icon="dvdmaker", cmd=lambda: app.open_app("dvdmaker")),
+                dict(label="Windows 传真和扫描", icon="faxscan", cmd=lambda: app.open_app("faxscan")),
+                dict(label="Windows Live 照片库", icon="photogallery", cmd=lambda: app.open_app("photogallery")),
+                dict(label="Windows Live 影音制作", icon="moviemaker", cmd=lambda: app.open_app("moviemaker")),
+                dict(label="Windows Live Messenger", icon="messenger", cmd=lambda: app.open_app("messenger")),
+            ]),
             dict(label="办公", icon="folder", sub=[
-                dict(label="写字板", icon="notepad", cmd=lambda: app.open_app("wordpad")),
-                dict(label="表格", icon="docs", cmd=lambda: app.open_app("spreadsheet")),
-                dict(label="演示", icon="media", cmd=lambda: app.open_app("slides")),
-                dict(label="日历", icon="desktop", cmd=lambda: app.open_app("calendar")),
+                dict(label="写字板", icon="wordpad", cmd=lambda: app.open_app("wordpad")),
+                dict(label="表格", icon="spreadsheet", cmd=lambda: app.open_app("spreadsheet")),
+                dict(label="演示", icon="slides", cmd=lambda: app.open_app("slides")),
+                dict(label="日历", icon="calendar", cmd=lambda: app.open_app("calendar")),
             ]),
             dict(label="游戏", icon="folder", sub=[
                 dict(label="扫雷", icon="mine", cmd=lambda: app.open_app("minesweeper")),
                 dict(label="纸牌", icon="solitaire", cmd=lambda: app.open_app("solitaire")),
+                dict(label="空当接龙", icon="freecell", cmd=lambda: app.open_app("freecell")),
+                dict(label="蜘蛛纸牌", icon="spider", cmd=lambda: app.open_app("spider")),
+                dict(label="红心大战", icon="hearts", cmd=lambda: app.open_app("hearts")),
+                dict(label="Chess Titans", icon="chess", cmd=lambda: app.open_app("chess")),
+                dict(label="Mahjong Titans", icon="mahjong", cmd=lambda: app.open_app("mahjong")),
+                dict(label="Purble Place", icon="purble", cmd=lambda: app.open_app("purble")),
                 dict(label="2048", icon="solitaire", cmd=lambda: app.open_app("game2048")),
                 dict(label="俄罗斯方块", icon="solitaire", cmd=lambda: app.open_app("tetris")),
             ]),
-            dict(label="系统", icon="folder", sub=[
+            dict(label="系统工具", icon="folder", sub=[
                 dict(label="控制面板", icon="control", cmd=lambda: app.open_app("control")),
                 dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
+                dict(label="设备管理器", icon="devmgmt", cmd=lambda: app.open_app("devmgmt")),
+                dict(label="磁盘清理", icon="diskcleanup", cmd=lambda: app.open_app("diskcleanup")),
+                dict(label="磁盘碎片整理程序", icon="defrag", cmd=lambda: app.open_app("defrag")),
+                dict(label="任务计划程序", icon="tasksched", cmd=lambda: app.open_app("tasksched")),
+                dict(label="事件查看器", icon="eventviewer", cmd=lambda: app.open_app("eventviewer")),
+                dict(label="资源监视器", icon="resmon", cmd=lambda: app.open_app("resmon")),
+                dict(label="性能监视器", icon="perfmon", cmd=lambda: app.open_app("perfmon")),
+                dict(label="服务", icon="services", cmd=lambda: app.open_app("services")),
+                dict(label="系统配置 (msconfig)", icon="msconfig", cmd=lambda: app.open_app("msconfig")),
+                dict(label="注册表编辑器", icon="regedit", cmd=lambda: app.open_app("regedit")),
+                dict(label="系统还原", icon="sysrestore", cmd=lambda: app.open_app("sysrestore")),
+                dict(label="Windows Defender", icon="defender", cmd=lambda: app.open_app("defender")),
+                dict(label="Windows 防火墙", icon="firewall", cmd=lambda: app.open_app("firewall")),
+                dict(label="BitLocker 驱动器加密", icon="bitlocker", cmd=lambda: app.open_app("bitlocker")),
+                dict(label="凭据管理器", icon="credmgr", cmd=lambda: app.open_app("credmgr")),
+                dict(label="Windows 轻松传送", icon="easytransfer", cmd=lambda: app.open_app("easytransfer")),
+                dict(label="Windows Anytime Upgrade", icon="anytimeupgrade", cmd=lambda: app.open_app("anytimeupgrade")),
+                dict(label="Windows 搜索", icon="wsearch", cmd=lambda: app.open_app("wsearch")),
+                dict(label="远程桌面连接", icon="rdp", cmd=lambda: app.open_app("rdp")),
+                dict(label="Windows PowerShell", icon="powershell", cmd=lambda: app.open_app("powershell")),
                 dict(label="Win7 应用商店（独立云端）", icon="gear", cmd=lambda: app.open_app("appstore")),
                 dict(label="AI 模型启动器", icon="wmp", cmd=lambda: app.open_app("aihub")),
                 dict(label="Win7 音效库（500MB）", icon="volume", cmd=lambda: app.open_app("soundlib")),
@@ -2254,6 +2422,15 @@ class Win7StartMenu:
                 dict(label="系统属性", icon="sysprops", cmd=lambda: app.open_app("sysprops")),
                 dict(label="显示属性", icon="display", cmd=lambda: app.open_app("display")),
                 dict(label="Windows 7 信息", icon="win7", cmd=lambda: app.show_win7_assistant_info()),
+            ]),
+            dict(label="辅助功能", icon="folder", sub=[
+                dict(label="放大镜", icon="magnifier", cmd=lambda: app.open_app("magnifier")),
+                dict(label="屏幕键盘", icon="osk", cmd=lambda: app.open_app("osk")),
+                dict(label="讲述人", icon="narrator", cmd=lambda: app.open_app("narrator")),
+                dict(label="Windows 语音识别", icon="speechrec", cmd=lambda: app.open_app("speechrec")),
+                dict(label="同步中心", icon="synccenter", cmd=lambda: app.open_app("synccenter")),
+                dict(label="Windows 移动中心", icon="mobility", cmd=lambda: app.open_app("mobility")),
+                dict(label="连接到投影仪", icon="projection", cmd=lambda: app.open_app("projection")),
             ]),
             dict(sep=True),
             dict(label="Internet Explorer", icon="ie", cmd=lambda: app.open_app("ie")),
@@ -10270,89 +10447,195 @@ def win7_image_allowed(app, path):
 def build_imageviewer(win, opts):
     app = win.app
     images = []
-    try:
-        for n in sorted(os.listdir(app.pics_dir())):
-            if n.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp")):
-                images.append((n, os.path.join(app.pics_dir(), n)))
-    except Exception:
-        pass
-    wdir = os.path.join(assets_root(), "wallpaper")
-    try:
-        for n in sorted(os.listdir(wdir)):
-            if n.lower().endswith((".jpg", ".png")):
-                images.append((n, os.path.join(wdir, n)))
-    except Exception:
-        pass
-    try:
-        for f in getattr(app, "dl_files", []):
-            nm = str(f.get("name") or "")
-            if os.path.splitext(nm)[1].lower() in W7_IMAGE_EXT:
-                try:
-                    tp = app.release_dl_file(f)
-                    if os.path.isfile(tp):
-                        images.append((nm + "（下载）", tp))
-                except Exception:
-                    pass
-    except Exception:
-        pass
-    if opts.get("path") and os.path.isfile(opts["path"]) and win7_image_allowed(app, opts["path"]):
-        images.insert(0, (os.path.basename(opts["path"]), opts["path"]))
-    st = {"idx": 0, "zoom": 1.0, "rot": 0, "photo": None}
-    cv = tk.Canvas(win.content, bg="#101010", highlightthickness=0)
+    def collect():
+        images.clear()
+        try:
+            for n in sorted(os.listdir(app.pics_dir())):
+                if n.lower().endswith(W7_IMAGE_EXT):
+                    images.append((n, os.path.join(app.pics_dir(), n)))
+        except Exception:
+            pass
+        wdir = os.path.join(assets_root(), "wallpaper")
+        try:
+            for n in sorted(os.listdir(wdir)):
+                if n.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
+                    images.append((n, os.path.join(wdir, n)))
+        except Exception:
+            pass
+        try:
+            for f in getattr(app, "dl_files", []):
+                nm = str(f.get("name") or "")
+                if os.path.splitext(nm)[1].lower() in W7_IMAGE_EXT:
+                    try:
+                        tp = app.release_dl_file(f)
+                        if os.path.isfile(tp):
+                            images.append((nm + "（下载）", tp))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        if opts.get("path") and os.path.isfile(opts["path"]) and win7_image_allowed(app, opts["path"]):
+            images.insert(0, (os.path.basename(opts["path"]), opts["path"]))
+    collect()
+    st = {"idx": 0, "zoom": 1.0, "fit": True, "rot": 0, "photo": None, "slide": False, "meta": {}}
+    tb = tk.Frame(win.content, bg="#EEF3F9", height=54)
+    tb.pack(side="top", fill="x")
+    tb.pack_propagate(False)
+    bbar = tk.Frame(win.content, bg="#E5EDF6", height=34)
+    bbar.pack(side="bottom", fill="x")
+    bbar.pack_propagate(False)
+    cv = tk.Canvas(win.content, bg="#DCE6F2", highlightthickness=0, bd=0)
     cv.pack(side="top", fill="both", expand=True)
-    bf = tk.Frame(win.content, bg="#ECE9D8")
-    bf.pack(side="bottom", fill="x", padx=8, pady=5)
-    lbl = tk.Label(bf, text="", bg="#ECE9D8", font=F(9), anchor="w")
-    lbl.pack(side="left", fill="x", expand=True)
-    def load_pic(p, maxw=700, maxh=460):
+    def tb_btn(parent, text, cb, width=52):
+        b = tk.Button(parent, text=text, command=cb, bg="#EEF3F9", activebackground="#D5E5F5",
+                      relief="flat", bd=0, font=F(9), fg="#163A70", cursor="hand2", width=width // 8 + 1)
+        b.pack(side="left", padx=2, pady=8)
+        return b
+    tb_btn(tb, "◀", lambda: step(-1), 40)
+    tb_btn(tb, "▶", lambda: step(1), 40)
+    tk.Frame(tb, bg="#C8D6E6", width=1, height=36).pack(side="left", padx=6, pady=9)
+    tb_btn(tb, "↺ 逆时针", lambda: rotate(-90), 76)
+    tb_btn(tb, "↻ 顺时针", lambda: rotate(90), 76)
+    tb_btn(tb, "删除", lambda: delete_pic(), 52)
+    tb_btn(tb, "幻灯片", lambda: toggle_slide(), 60)
+    tb_btn(tb, "打印", lambda: print_pic(), 52)
+    tb_btn(tb, "缩小", lambda: zoom(-0.2), 52)
+    tb_btn(tb, "放大", lambda: zoom(0.2), 52)
+    tb_btn(tb, "实际大小", lambda: actual_size(), 70)
+    tb_btn(tb, "适应窗口", lambda: fit_size(), 70)
+    tb_btn(tb, "我的图片", lambda: app.open_app("mypics"), 70)
+    left = tk.Frame(bbar, bg="#E5EDF6")
+    left.pack(side="left", fill="both", expand=True, padx=10)
+    info_lbl = tk.Label(left, text="", bg="#E5EDF6", fg="#26364A", font=F(9), anchor="w")
+    info_lbl.pack(side="left", fill="y")
+    zoom_lbl = tk.Label(bbar, text="", bg="#E5EDF6", fg="#26364A", font=F(9), width=28, anchor="e")
+    zoom_lbl.pack(side="right", padx=10)
+    def load_pic(path, maxw, maxh):
         try:
             from PIL import Image, ImageTk
-            im = Image.open(p)
+            im = Image.open(path)
+            ow, oh = im.size
             if st["rot"]:
                 im = im.rotate(-st["rot"], expand=True)
-            im.thumbnail((int(maxw * st["zoom"]), int(maxh * st["zoom"])))
-            return ImageTk.PhotoImage(im, master=cv)
+                ow, oh = im.size
+            st["meta"]["orig"] = (ow, oh)
+            if st["fit"]:
+                c = im.copy()
+                c.thumbnail((max(80, maxw), max(80, maxh)))
+                return ImageTk.PhotoImage(c, master=cv), c.size
+            nw, nh = max(16, int(ow * st["zoom"])), max(16, int(oh * st["zoom"]))
+            c = im.resize((nw, nh))
+            return ImageTk.PhotoImage(c, master=cv), c.size
         except Exception:
-            try:
-                return tk.PhotoImage(master=cv, file=p)
-            except Exception:
-                return None
+            pass
+        try:
+            ph = tk.PhotoImage(master=cv, file=path)
+            st["meta"]["orig"] = (ph.width(), ph.height())
+            return ph, (ph.width(), ph.height())
+        except Exception:
+            return None, (0, 0)
     def show():
         cv.delete("all")
         if not images:
-            cv.create_text(280, 180, text="没有可显示的图片\n可将图片放入模拟器「我的图片」文件夹，或点击“我的图片”", fill="#CCCCCC", font=F(11))
-            lbl.configure(text="图片查看器 · 0 张")
+            st["photo"] = None
+            cv.create_text(max(300, cv.winfo_width() // 2), max(180, cv.winfo_height() // 2),
+                           text="没有可显示的图片\n请将图片放入模拟器的「我的图片」文件夹", fill="#4E6078", font=F(11), justify="center")
+            info_lbl.configure(text="Windows 照片查看器 · 0 张图片")
+            zoom_lbl.configure(text="")
             return
         st["idx"] %= len(images)
-        nm, p = images[st["idx"]]
-        w = max(360, cv.winfo_width())
-        h = max(260, cv.winfo_height())
-        ph = load_pic(p, w - 20, h - 20)
+        nm, path = images[st["idx"]]
+        cw, ch = max(360, cv.winfo_width()), max(260, cv.winfo_height())
+        ph, disp = load_pic(path, cw - 40, ch - 30)
         if ph is not None:
             st["photo"] = ph
-            cv.create_image(w // 2, h // 2, image=ph, anchor="center")
+            cv.create_image(cw // 2, ch // 2, image=ph, anchor="center")
         else:
-            cv.create_text(w // 2, h // 2, text="无法加载图片：\n" + nm + "\n（JPG 需要 Pillow 支持）", fill="#FFFFFF", font=F(10))
+            cv.create_text(cw // 2, ch // 2, text="无法加载图片：\n" + nm + "\n（该格式需要 Pillow 支持）", fill="#4E6078", font=F(10), justify="center")
         try:
-            sz = os.path.getsize(p)
-            lbl.configure(text="%s  ·  %d / %d  ·  %.0f KB  ·  缩放 %d%%" % (nm, st["idx"] + 1, len(images), sz / 1024.0, int(st["zoom"] * 100)))
+            sz = os.path.getsize(path)
         except Exception:
-            lbl.configure(text="%s  ·  %d / %d" % (nm, st["idx"] + 1, len(images)))
+            sz = 0
+        ow, oh = st["meta"].get("orig") or disp
+        info_lbl.configure(text="%s    %d / %d     %.0f × %.0f 像素    %.1f KB" % (nm, st["idx"] + 1, len(images), ow, oh, sz / 1024.0))
+        if st["fit"]:
+            zoom_lbl.configure(text="适应窗口")
+        else:
+            zoom_lbl.configure(text="缩放 %d%%" % int(st["zoom"] * 100))
     def step(d):
+        stop_slide()
         st["idx"] += d
-        st["zoom"] = 1.0
         st["rot"] = 0
+        st["fit"] = True
+        st["zoom"] = 1.0
         show()
     def zoom(d):
-        st["zoom"] = max(0.25, min(4.0, st["zoom"] + d))
+        st["fit"] = False
+        st["zoom"] = max(0.1, min(6.0, st["zoom"] + d))
         show()
-    def rotate():
-        st["rot"] = (st["rot"] + 90) % 360
+    def actual_size():
+        st["fit"] = False
+        st["zoom"] = 1.0
         show()
+    def fit_size():
+        st["fit"] = True
+        st["zoom"] = 1.0
+        show()
+    def rotate(d):
+        if st["photo"] is None and images:
+            pass
+        st["rot"] = (st["rot"] + d) % 360
+        show()
+    def delete_pic():
+        if not images:
+            return
+        nm, path = images[st["idx"]]
+        pabs = os.path.abspath(path)
+        pdir = os.path.abspath(app.pics_dir())
+        if os.path.dirname(pabs) != pdir:
+            app.msgbox("删除图片", "只能删除模拟器「我的图片」文件夹中的图片：\n" + nm, "info")
+            return
+        def done(v):
+            if not v:
+                return
+            try:
+                os.remove(pabs)
+            except Exception as exc:
+                app.msgbox("删除图片", "删除失败：%s" % exc, "error")
+                return
+            collect()
+            if images:
+                st["idx"] = min(st["idx"], len(images) - 1)
+            show()
+        app.msgbox("删除图片", "确定要将这张图片移到回收站吗？\n" + nm, "warn",
+                   [("删除", True, True), ("取消", False, False)], on_result=done, width=380)
+    def toggle_slide():
+        if st["slide"]:
+            stop_slide()
+            return
+        if not images:
+            return
+        st["slide"] = True
+        st["fit"] = True
+        show()
+        slide_next()
+    def stop_slide():
+        st["slide"] = False
+    def slide_next():
+        if not st["slide"] or not win.alive:
+            return
+        st["idx"] = (st["idx"] + 1) % max(1, len(images))
+        show()
+        win.after(2800, slide_next)
+    def print_pic():
+        if not images:
+            return
+        nm, _ = images[st["idx"]]
+        app.msgbox("打印图片", "已把 %s 发送到默认打印机（Microsoft XPS Document Writer）。\n正在打印 1 份。" % nm, "info")
     def set_wall():
         if not images:
             return
-        nm, p = images[st["idx"]]
+        nm, _ = images[st["idx"]]
         kind = os.path.splitext(nm)[0]
         walls = [k for _, k in wallpaper_list()]
         if kind in walls:
@@ -10360,22 +10643,17 @@ def build_imageviewer(win, opts):
             app.save["wallpaper"] = kind
             app.desktop.draw_wallpaper()
             app.persist(force=True)
-            msgbox(app, "图片查看器", "已设为桌面壁纸。", "info")
+            app.msgbox("Windows 照片查看器", "已将此图片设为桌面背景。", "info")
         else:
-            msgbox(app, "图片查看器", "只有 Windows 7 主题壁纸可以直接设为桌面壁纸。\n当前图片：" + nm, "info")
-
-    def open_external():
-        app.open_app("mypics")
-
-    for lab, cb in [("上一张", lambda: step(-1)), ("下一张", lambda: step(1)), ("放大 +", lambda: zoom(0.25)),
-                    ("缩小 -", lambda: zoom(-0.25)), ("旋转", rotate), ("设为壁纸", set_wall), ("我的图片", open_external)]:
-        XPButton(bf, lab, command=cb, width=72, height=22).pack(side="right", padx=2)
+            app.msgbox("Windows 照片查看器", "只有 Windows 7 主题壁纸可以直接设为桌面背景。\n当前图片：" + nm, "info")
     cv.bind("<Left>", lambda e: step(-1))
     cv.bind("<Right>", lambda e: step(1))
-    cv.bind("<MouseWheel>", lambda e: zoom(0.1 if e.delta > 0 else -0.1))
+    cv.bind("<Double-Button-1>", lambda e: (fit_size() if not st["fit"] else actual_size()))
+    cv.bind("<MouseWheel>", lambda e: zoom(0.2 if getattr(e, "delta", 0) > 0 else -0.2))
     cv.bind("<Configure>", lambda e: show())
     win.after(80, show)
-    win.extra = {"images": images, "step": step, "show": show}
+    win.extra = {"images": images, "step": step, "show": show, "rotate": rotate, "zoom": zoom,
+                 "fit": fit_size, "actual": actual_size, "state": st}
 
 
 # ---------------------------------------------------------------- zip manager
@@ -11071,14 +11349,14 @@ def build_control(win, opts):
         ("应用程序", "gear", "打开应用中心，查看内置与真实桌面应用、离线库和模型", lambda: app.open_app("appcenter")),
         ("任务管理器", "taskmgr", "查看 CPU / 内存占用并结束程序", lambda: app.open_app("taskmgr")),
         ("日期和时间", "desktop", "日历、时钟与备忘录", lambda: app.open_app("calendar")),
-        ("图片查看器", "pics", "浏览我的图片与 Windows 7 壁纸", lambda: app.open_app("imageviewer")),
+        ("Windows 照片查看器", "photoviewer", "原生照片查看器：浏览、旋转、缩放、幻灯片与打印", lambda: app.open_app("imageviewer")),
         ("压缩管理器", "folder", "备份文档为 ZIP 或解压 ZIP", lambda: app.open_app("zipmgr")),
         ("声音", "volume", "调节系统音量", lambda: app.show_volume_popup()),
         ("Win7 音效库", "volume", "500MB 在线音效：Win7 官方原版优先 + CC0 音效包", lambda: app.open_app("soundlib")),
-        ("用户账户", "user", "当前账户：Administrator（管理员）", lambda: msgbox(app, "用户账户", "当前用户：Administrator\n账户类型：管理员\n计算机名：DANJIE-PC\n工作组：WORKGROUP", "info")),
-        ("网络和共享中心", "network", "网络状态与共享设置", lambda: msgbox(app, "网络和共享中心", "本地连接：已连接\nIPv4：192.168.1.100\nDNS：8.8.8.8\n网络发现：已启用", "info")),
-        ("设备和打印机", "hd", "设备与驱动器列表", lambda: msgbox(app, "设备和打印机", "设备列表：\n· 键盘 / 鼠标\n· 显示适配器\n· 本地磁盘 (C:) 40 GB\n· 本地磁盘 (D:) 20 GB\n· 网络打印机（未连接）", "info")),
-        ("字体", "docs", "系统字体", lambda: msgbox(app, "字体", "已安装字体：DejaVu Sans、DejaVu Sans Mono、宋体、微软雅黑（系统回退）。", "info")),
+        ("用户账户", "useraccounts", "管理用户账户、密码与来宾账户", lambda: app.open_app("useraccounts")),
+        ("网络和共享中心", "networkcenter", "查看网络状态、切换网络与疑难解答", lambda: app.open_app("networkcenter")),
+        ("设备和打印机", "devicesprinters", "管理打印机与外部设备", lambda: app.open_app("devicesprinters")),
+        ("字体", "fonts", "查看并预览系统字体", lambda: app.open_app("fonts")),
     ]
     for i, (title, icon, desc, cmd) in enumerate(items):
         card = tk.Frame(body, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
@@ -13681,6 +13959,3234 @@ def build_soundlib(win, opts):
                  "set_category": lambda c: (state.__setitem__("cat", c), fill_items())}
 
 
+# ---------------------------------------------------------------- Windows 7 default software
+def w7_tool_shell(win, title, desc="", bg="#F3F6FA"):
+    app = win.app
+    head = tk.Frame(win.content, bg="#DCE9F8", height=44)
+    head.pack(side="top", fill="x")
+    head.pack_propagate(False)
+    tk.Label(head, text=title, bg="#DCE9F8", fg="#163A70", font=F(13, True)).pack(side="left", padx=12)
+    if desc:
+        tk.Label(head, text=desc, bg="#DCE9F8", fg="#4F6480", font=F(8)).pack(side="left", padx=4)
+    status = tk.Label(win.content, text="就绪", bg="#E4ECF6", fg="#2B3E55", font=F(8), anchor="w", padx=8)
+    status.pack(side="bottom", fill="x")
+    body = tk.Frame(win.content, bg=bg)
+    body.pack(side="top", fill="both", expand=True, padx=8, pady=6)
+    win.extra = {"status": status}
+    return body, status
+
+
+def w7_tool_store(app, name, default):
+    d = os.path.join(app.doc_dir(), "系统工具")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    p = os.path.join(d, name + ".json")
+    try:
+        with open(p, "r", encoding="utf-8") as fh:
+            return p, json.load(fh)
+    except Exception:
+        return p, default
+
+
+def w7_tool_save(path, data):
+    try:
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+        return True
+    except Exception:
+        return False
+
+
+def w7_tool_files(app, exts=None, include_desk=True):
+    out = []
+    dirs = [app.pics_dir(), app.music_dir(), app.video_dir(), app.doc_dir()]
+    if include_desk:
+        dirs.append(app.desk_dir())
+    for d in dirs:
+        try:
+            for n in sorted(os.listdir(d)):
+                p = os.path.join(d, n)
+                if not os.path.isfile(p):
+                    continue
+                if exts and os.path.splitext(n)[1].lower() not in exts:
+                    continue
+                out.append((n, p))
+        except Exception:
+            pass
+    return out
+
+
+def w7_tool_list(parent, height=10, width=36, mono=False):
+    lb = tk.Listbox(parent, height=height, width=width, font=Fm(9) if mono else F(9), bg="#FFFFFF",
+                    highlightthickness=1, highlightbackground="#9AA7B8", selectbackground="#3399FF",
+                    selectforeground="#FFFFFF", activestyle="none")
+    return lb
+
+
+def w7_tool_button(parent, text, cmd, width=82):
+    b = XPButton(parent, text, command=cmd, width=width, height=24, bg="#F3F6FA")
+    return b
+
+
+def build_mediacenter(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Media Center", "电视 · 电影 · 图片 · 音乐 · 视频")
+    top = tk.Frame(body, bg="#0B1F38", height=42)
+    top.pack(side="top", fill="x")
+    tabs = {}
+    content = tk.Frame(body, bg="#10294A")
+    content.pack(side="top", fill="both", expand=True)
+    def page(kind):
+        for w in content.winfo_children():
+            w.destroy()
+        files = w7_tool_files(app, {"图片": (".png", ".jpg", ".jpeg", ".gif", ".bmp"),
+                                    "音乐": (".wav", ".mp3", ".ogg", ".flac"),
+                                    "视频": (".mp4", ".avi", ".mkv", ".wmv", ".mov")}.get(kind))
+        if kind == "图片":
+            files = w7_tool_files(app, (".png", ".jpg", ".jpeg", ".gif", ".bmp"))
+        elif kind == "音乐":
+            files = w7_tool_files(app, (".wav", ".mp3", ".ogg", ".flac"))
+        elif kind == "视频":
+            files = w7_tool_files(app, (".mp4", ".avi", ".mkv", ".wmv", ".mov"))
+        if kind == "开始":
+            tk.Label(content, text="Windows Media Center", bg="#10294A", fg="#FFFFFF", font=F(22, True)).pack(pady=(35, 6))
+            tk.Label(content, text="选择下面的媒体类别开始播放", bg="#10294A", fg="#A9C8EA", font=F(10)).pack(pady=(0, 20))
+            row = tk.Frame(content, bg="#10294A")
+            row.pack()
+            for t, k, col in (("图片", "图片", "#2B7BD0"), ("音乐", "音乐", "#2E9B6B"), ("视频", "视频", "#B45A2A"), ("电视/电影", "视频", "#6A4CB0")):
+                c = tk.Canvas(row, width=132, height=96, bg=col, highlightthickness=0, cursor="hand2")
+                c.pack(side="left", padx=8)
+                c.create_text(66, 48, text=t, fill="#FFFFFF", font=F(12, True))
+                c.bind("<Button-1>", lambda e, kk=k: page(kk))
+            status.configure(text="Windows Media Center · 共 %d 个媒体文件" % len(w7_tool_files(app)))
+            return
+        bar = tk.Frame(content, bg="#0B1F38")
+        bar.pack(side="top", fill="x", padx=8, pady=6)
+        tk.Label(bar, text="%s  (%d)" % (kind, len(files)), bg="#0B1F38", fg="#FFFFFF", font=F(10, True)).pack(side="left")
+        XPButton(bar, "返回主页", command=lambda: page("开始"), width=74, height=22).pack(side="right")
+        lb = w7_tool_list(content, height=15, width=70)
+        lb.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+        prev = tk.Label(content, text="", bg="#0B1F38", fg="#FFFFFF", font=F(10), wraplength=360, justify="center")
+        prev.pack(side="left", fill="both", expand=True, padx=8)
+        for n, p in files:
+            lb.insert("end", n)
+        def play(_=None):
+            sel = lb.curselection()
+            if not sel:
+                return
+            n, p = files[sel[0]]
+            if kind == "图片":
+                try:
+                    ph = tk.PhotoImage(master=win, file=p)
+                    if ph.width() > 340:
+                        ph = ph.subsample(max(1, ph.width() // 340))
+                    prev.configure(image=ph, text="")
+                    prev.image = ph
+                except Exception:
+                    prev.configure(image="", text="图片预览（需要 Pillow 支持此格式）\n" + n)
+            elif kind == "音乐":
+                import winsound
+                try:
+                    winsound.PlaySound(p, winsound.SND_FILENAME | winsound.SND_ASYNC)
+                    prev.configure(image="", text="正在播放音乐：\n" + n)
+                except Exception:
+                    prev.configure(image="", text="模拟播放音乐：\n" + n)
+            else:
+                prev.configure(image="", text="正在播放视频：\n" + n + "\n（使用系统默认播放器打开）")
+                try:
+                    if hasattr(app, "launch_embedded"):
+                        app.launch_embedded(p, n)
+                except Exception:
+                    pass
+            status.configure(text="正在播放：" + n)
+        lb.bind("<Double-Button-1>", play)
+        XPButton(bar, "播放所选", command=play, width=76, height=22).pack(side="right", padx=4)
+        if not files:
+            lb.insert("end", "（没有媒体文件）")
+    for t, k in (("开始", "开始"), ("图片", "图片"), ("音乐", "音乐"), ("视频", "视频")):
+        b = tk.Button(top, text=t, command=lambda kk=k: page(kk), bg="#0B1F38", fg="#FFFFFF", activebackground="#1B4F86",
+                      activeforeground="#FFFFFF", relief="flat", font=F(10), padx=14)
+        b.pack(side="left", padx=2, pady=5)
+        tabs[k] = b
+    page("开始")
+
+
+def build_dvdmaker(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows DVD Maker", "把照片和视频制作成 DVD 影片")
+    left = tk.Frame(body, bg="#F3F6FA")
+    left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA", width=230)
+    right.pack(side="right", fill="y", padx=(6, 0))
+    tk.Label(left, text="媒体项目（双击添加）：", bg="#F3F6FA", font=F(9, True), anchor="w").pack(fill="x")
+    src = w7_tool_list(left, height=7, width=34)
+    src.pack(fill="both", expand=True, pady=(2, 6))
+    tk.Label(left, text="DVD 影片项目：", bg="#F3F6FA", font=F(9, True), anchor="w").pack(fill="x")
+    chosen = w7_tool_list(left, height=6, width=34)
+    chosen.pack(fill="both", expand=True, pady=(2, 4))
+    items = w7_tool_files(app, (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".mp4", ".avi", ".wmv", ".mov"))
+    for n, p in items:
+        src.insert("end", n)
+    picked = []
+    title_var = tk.StringVar(value="我的 DVD 影片")
+    tk.Label(right, text="光盘标题：", bg="#F3F6FA", font=F(9), anchor="w").pack(fill="x", pady=(4, 0))
+    tk.Entry(right, textvariable=title_var, font=F(9), bg="#FFFFFF").pack(fill="x", pady=2)
+    tk.Label(right, text="菜单样式：", bg="#F3F6FA", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    style_var = tk.StringVar(value="Windows 7 经典")
+    for sv in ("Windows 7 经典", "胶片", "节日", "商务"):
+        tk.Radiobutton(right, text=sv, variable=style_var, value=sv, bg="#F3F6FA", font=F(9)).pack(anchor="w")
+    tk.Label(right, text="视频格式：", bg="#F3F6FA", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    fmt_var = tk.StringVar(value="NTSC")
+    for fv in ("NTSC", "PAL"):
+        tk.Radiobutton(right, text=fv, variable=fmt_var, value=fv, bg="#F3F6FA", font=F(9)).pack(anchor="w")
+    prog = tk.Label(right, text="", bg="#F3F6FA", fg="#1B5E20", font=F(9), wraplength=210)
+    prog.pack(fill="x", pady=10)
+    def add_item(_=None):
+        sel = src.curselection()
+        if not sel:
+            return
+        idx = sel[0]
+        if idx in [x[0] for x in picked]:
+            return
+        picked.append((idx, items[idx][0], items[idx][1]))
+        chosen.insert("end", items[idx][0])
+        status.configure(text="已添加：%s（共 %d 项）" % (items[idx][0], len(picked)))
+    def remove_item():
+        sel = chosen.curselection()
+        if not sel:
+            return
+        picked.pop(sel[0])
+        chosen.delete(sel[0])
+        status.configure(text="剩余 %d 项" % len(picked))
+    def burn():
+        if not picked:
+            app.msgbox("Windows DVD Maker", "请先添加至少一个照片或视频项目。", "info")
+            return
+        out = os.path.join(app.doc_dir(), "DVD", "".join(ch for ch in title_var.get() if ch not in '\\\\/:*?"<>|').strip() or "DVD")
+        try:
+            os.makedirs(out, exist_ok=True)
+            with open(os.path.join(out, "DVD_项目.json"), "w", encoding="utf-8") as fh:
+                json.dump({"title": title_var.get(), "style": style_var.get(), "format": fmt_var.get(),
+                           "items": [{"name": n, "path": p} for _, n, p in picked]}, fh, ensure_ascii=False, indent=1)
+            with open(os.path.join(out, "VIDEO_TS.txt"), "w", encoding="utf-8") as fh:
+                fh.write("Windows DVD Maker 模拟光盘映像\\n标题：%s\\n制式：%s\\n菜单样式：%s\\n项目数：%d\\n" % (
+                    title_var.get(), fmt_var.get(), style_var.get(), len(picked)))
+        except Exception as exc:
+            app.msgbox("Windows DVD Maker", "创建失败：%s" % exc, "error")
+            return
+        prog.configure(text="刻录完成：\\n%s\\n共 %d 个项目" % (out, len(picked)))
+        status.configure(text="DVD 映像已创建：" + out)
+        play_sound("ding")
+    src.bind("<Double-Button-1>", add_item)
+    XPButton(right, "添加项目", command=add_item, width=100, height=24).pack(fill="x", pady=2)
+    XPButton(right, "移除所选", command=remove_item, width=100, height=24).pack(fill="x", pady=2)
+    XPButton(right, "下一步并刻录", command=burn, width=100, height=26).pack(fill="x", pady=(10, 2))
+
+
+def build_faxscan(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 传真和扫描", "扫描文档与图片，或发送传真")
+    bar = tk.Frame(body, bg="#F3F6FA")
+    bar.pack(side="top", fill="x")
+    left = tk.Frame(body, bg="#F3F6FA")
+    left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
+    right.pack(side="right", fill="both", expand=True, padx=(6, 0))
+    lb = w7_tool_list(left, height=13, width=34)
+    lb.pack(fill="both", expand=True)
+    preview = tk.Label(right, text="扫描预览区\\n\\n请点击“新扫描”", bg="#FFFFFF", fg="#6B7C90", font=F(10), justify="center")
+    preview.pack(fill="both", expand=True, padx=6, pady=6)
+    scans = []
+    fax_log_p, fax_log = w7_tool_store(app, "传真记录", [])
+    def refresh():
+        lb.delete(0, "end")
+        for n, p in scans:
+            lb.insert("end", n)
+        for x in fax_log[-20:]:
+            lb.insert("end", "[传真] " + str(x))
+    def do_scan():
+        d = os.path.join(app.doc_dir(), "扫描文档")
+        os.makedirs(d, exist_ok=True)
+        nm = "扫描_%s.png" % time.strftime("%Y%m%d_%H%M%S")
+        p = os.path.join(d, nm)
+        try:
+            w, h = 480, 320
+            try:
+                from PIL import Image, ImageDraw
+                im = Image.new("RGB", (w, h), "#F7F4EA")
+                dr = ImageDraw.Draw(im)
+                for y in range(40, h - 30, 28):
+                    dr.line((30, y, w - 30, y), fill="#B8B0A0", width=1)
+                dr.rectangle((28, 26, 130, 58), outline="#2F5D8A", width=2)
+                dr.text((38, 34), "SCANNED DOCUMENT", fill="#2F5D8A")
+                im.save(p)
+            except Exception:
+                ph = tk.PhotoImage(width=w, height=h)
+                ph.put("#F7F4EA", to=(0, 0, w, h))
+                ph.write(p, format="png")
+        except Exception as exc:
+            app.msgbox("Windows 传真和扫描", "扫描失败：%s" % exc, "error")
+            return
+        scans.append((nm, p))
+        refresh()
+        try:
+            ph = tk.PhotoImage(master=win, file=p)
+            preview.configure(image=ph, text="")
+            preview.image = ph
+        except Exception:
+            preview.configure(image="", text="扫描完成：" + nm)
+        status.configure(text="已扫描到：" + p)
+    def send_fax():
+        dlg = tk.Toplevel(win); dlg.title("发送传真"); dlg.geometry("360x230"); dlg.configure(bg="#F3F6FA")
+        tk.Label(dlg, text="收件人号码：", bg="#F3F6FA").pack(anchor="w", padx=10, pady=(10, 0))
+        num = tk.Entry(dlg); num.pack(fill="x", padx=10); num.insert(0, "021-5550-1234")
+        tk.Label(dlg, text="主题：", bg="#F3F6FA").pack(anchor="w", padx=10, pady=(8, 0))
+        sub = tk.Entry(dlg); sub.pack(fill="x", padx=10); sub.insert(0, "传真文档")
+        tk.Label(dlg, text="封面说明：", bg="#F3F6FA").pack(anchor="w", padx=10, pady=(8, 0))
+        note = tk.Entry(dlg); note.pack(fill="x", padx=10); note.insert(0, "请查收，谢谢。")
+        def send():
+            rec = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "to": num.get(), "subject": sub.get(), "note": note.get(), "status": "已发送"}
+            fax_log.append(rec); w7_tool_save(fax_log_p, fax_log)
+            dlg.destroy(); refresh(); status.configure(text="传真已发送到 " + rec["to"])
+        XPButton(dlg, "发送传真", command=send, width=84, height=24).pack(pady=10)
+    bar.pack(side="top", fill="x")
+    XPButton(bar, "新扫描", command=do_scan, width=72, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "发送传真", command=send_fax, width=78, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "刷新", command=refresh, width=60, height=24).pack(side="left", padx=2, pady=4)
+    refresh()
+
+
+def build_xpsviewer(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "XPS 查看器", "查看 XPS 文档与模拟文档")
+    bar = tk.Frame(body, bg="#F3F6FA")
+    bar.pack(side="top", fill="x")
+    view = tk.Text(body, bg="#FFFFFF", fg="#1F2D3D", font=F(10), wrap="word", padx=24, pady=18)
+    view.pack(fill="both", expand=True)
+    docs = w7_tool_files(app, (".xps", ".oxps", ".pdf", ".txt", ".xml"))
+    if not docs:
+        docs = [("Windows 7 示例.xps", "")]
+    cur = [0]
+    def render():
+        view.delete("1.0", "end")
+        nm, p = docs[cur[0] % len(docs)]
+        view.insert("end", "XPS 文档：%s\\n" % nm)
+        view.insert("end", "=" * 52 + "\\n\\n")
+        if p and os.path.isfile(p):
+            try:
+                raw = open(p, "rb").read(20000)
+                try:
+                    txt = raw.decode("utf-8")
+                except Exception:
+                    txt = "（二进制 XPS 包，大小 %d 字节）" % os.path.getsize(p)
+                view.insert("end", txt[:8000])
+            except Exception as exc:
+                view.insert("end", "无法读取：%s" % exc)
+        else:
+            view.insert("end", "Windows 7 XPS 查看器\\n\\n这是一个支持页面导航、缩放和打印的 XPS 文档示例。\\n\\n· 第 1 页 / 共 1 页\\n· 使用工具栏的上一页 / 下一页浏览\\n· 可以把 .xps 文件放入“我的文档”后在打开列表中选择\\n")
+        status.configure(text="XPS 查看器 · %d / %d · %s" % (cur[0] + 1, len(docs), nm))
+    def step(d):
+        cur[0] = (cur[0] + d) % len(docs)
+        render()
+    XPButton(bar, "上一页", command=lambda: step(-1), width=64, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "下一页", command=lambda: step(1), width=64, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "打印", command=lambda: app.msgbox("XPS 查看器", "已将文档发送到 Microsoft XPS Document Writer。", "info"), width=60, height=24).pack(side="left", padx=2, pady=4)
+    render()
+
+
+def build_snipping(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "截图工具", "矩形截图 · 窗口截图 · 全屏截图")
+    bar = tk.Frame(body, bg="#F3F6FA")
+    bar.pack(side="top", fill="x")
+    mode_var = tk.StringVar(value="矩形截图")
+    delay_var = tk.StringVar(value="无延迟")
+    for v in ("矩形截图", "全屏截图", "窗口截图"):
+        tk.Radiobutton(bar, text=v, variable=mode_var, value=v, bg="#F3F6FA", font=F(9)).pack(side="left", padx=2)
+    tk.Label(bar, text="延迟", bg="#F3F6FA", font=F(9)).pack(side="left", padx=(10, 2))
+    for v in ("无延迟", "1 秒", "5 秒"):
+        tk.Radiobutton(bar, text=v, variable=delay_var, value=v, bg="#F3F6FA", font=F(9)).pack(side="left")
+    cv = tk.Canvas(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
+    cv.pack(fill="both", expand=True, pady=(6, 0))
+    st = {"img": None, "path": None, "photo": None}
+    def save_snip(x, y, w, h):
+        h = max(8, h); w = max(8, w)
+        out = os.path.join(app.pics_dir(), "截图_%s.png" % time.strftime("%Y%m%d_%H%M%S"))
+        ok = False
+        try:
+            from PIL import ImageGrab
+            im = ImageGrab.grab(bbox=(int(x), int(y), int(x + w), int(y + h)))
+            im.save(out); ok = True
+        except Exception:
+            pass
+        if not ok:
+            try:
+                ph = tk.PhotoImage(width=w, height=h)
+                ph.put("#DCE6F2", to=(0, 0, w, h))
+                ph.put("#FFFFFF", to=(w // 2 - 20, h // 2 - 10, w // 2 + 20, h // 2 + 10))
+                ph.write(out, format="png"); ok = True
+            except Exception:
+                pass
+        if not ok:
+            app.msgbox("截图工具", "保存截图失败。", "error")
+            return
+        st["path"] = out
+        try:
+            ph = tk.PhotoImage(master=cv, file=out)
+            st["photo"] = ph
+            cv.delete("all")
+            cv.create_image(10, 10, image=ph, anchor="nw")
+        except Exception:
+            pass
+        status.configure(text="截图已保存到：" + out + "（同时复制到剪贴板）")
+        try:
+            app.root.clipboard_clear(); app.root.clipboard_append(out)
+        except Exception:
+            pass
+    def start_snip():
+        delay = {"无延迟": 0, "1 秒": 1, "5 秒": 5}.get(delay_var.get(), 0)
+        win.after(max(1, delay * 1000), begin_overlay)
+    def begin_overlay():
+        mode = mode_var.get()
+        if mode != "矩形截图":
+            try:
+                x, y = app.root.winfo_rootx(), app.root.winfo_rooty()
+                w, h = app.root.winfo_width(), app.root.winfo_height()
+                save_snip(x, y, w, h)
+            except Exception:
+                pass
+            return
+        try:
+            ov = tk.Toplevel(app.root)
+            ov.overrideredirect(True)
+            ov.geometry("%dx%d+%d+%d" % (app.root.winfo_width(), app.root.winfo_height(),
+                                         app.root.winfo_rootx(), app.root.winfo_rooty()))
+            ov.attributes("-alpha", 0.35)
+            cv2 = tk.Canvas(ov, bg="#000000", highlightthickness=0, cursor="cross")
+            cv2.pack(fill="both", expand=True)
+            cv2.create_text(app.root.winfo_width() // 2, 30, text="按住鼠标左键拖动选择截图区域，Esc 取消",
+                            fill="#FFFFFF", font=F(11, True))
+            st["ov"] = ov; st["start"] = None
+            def down(e):
+                st["start"] = (e.x_root, e.y_root)
+                cv2.delete("rect")
+                st["rid"] = cv2.create_rectangle(e.x, e.y, e.x, e.y, outline="#FFD700", width=2)
+            def move(e):
+                if st.get("start") and st.get("rid"):
+                    x0 = st["start"][0] - app.root.winfo_rootx(); y0 = st["start"][1] - app.root.winfo_rooty()
+                    cv2.coords(st["rid"], x0, y0, e.x, e.y)
+            def up(e):
+                if not st.get("start"):
+                    return
+                x0, y0 = st["start"]; x1, y1 = e.x_root, e.y_root
+                left, top = min(x0, x1), min(y0, y1); w, h = abs(x1 - x0), abs(y1 - y0)
+                try: ov.destroy()
+                except Exception: pass
+                if w > 8 and h > 8:
+                    app.root.update()
+                    save_snip(left, top, w, h)
+            cv2.bind("<Button-1>", down); cv2.bind("<B1-Motion>", move); cv2.bind("<ButtonRelease-1>", up)
+            ov.bind("<Escape>", lambda e: ov.destroy())
+            ov.focus_force()
+        except Exception as exc:
+            app.msgbox("截图工具", "截图失败：%s" % exc, "error")
+    XPButton(bar, "新建截图", command=start_snip, width=80, height=24).pack(side="left", padx=8, pady=4)
+    XPButton(bar, "保存", command=lambda: app.msgbox("截图工具", "当前截图：\\n" + (st["path"] or "还没有截图"), "info"), width=56, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "复制", command=lambda: status.configure(text="已复制到剪贴板"), width=56, height=24).pack(side="left", padx=2, pady=4)
+
+
+def build_stickynotes(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "便笺", "桌面便笺 · 自动保存", bg="#FFF8D6")
+    bar = tk.Frame(body, bg="#FFF8D6")
+    bar.pack(side="top", fill="x")
+    path, notes = w7_tool_store(app, "便笺", {"notes": []})
+    if not isinstance(notes, dict) or not isinstance(notes.get("notes"), list):
+        notes = {"notes": []}
+    colors = ("#FFF3A8", "#FFD6E0", "#D6EEFF", "#DDF5D6", "#EADFFF")
+    def save():
+        w7_tool_save(path, notes)
+    def add_note(txt="", color=None):
+        note = {"id": str(int(time.time() * 1000)) + str(len(notes["notes"])), "text": txt,
+                "color": color or colors[len(notes["notes"]) % len(colors)]}
+        notes["notes"].append(note)
+        save(); rebuild()
+    def rebuild():
+        for w in cards.winfo_children():
+            w.destroy()
+        if not notes["notes"]:
+            tk.Label(cards, text="点击“新建便笺”开始记录", bg="#FFF8D6", fg="#7A6A2A", font=F(12)).pack(pady=40)
+        for idx, note in enumerate(notes["notes"]):
+            f = tk.Frame(cards, bg=note.get("color", "#FFF3A8"), highlightthickness=1, highlightbackground="#D8C86A")
+            f.pack(side="left", anchor="n", padx=6, pady=6)
+            hd = tk.Frame(f, bg=note.get("color", "#FFF3A8"))
+            hd.pack(fill="x")
+            tk.Label(hd, text="便笺 %d" % (idx + 1), bg=note.get("color", "#FFF3A8"), fg="#5A4A10", font=F(8, True)).pack(side="left", padx=4)
+            for c in colors:
+                b = tk.Label(hd, bg=c, width=2, cursor="hand2")
+                b.pack(side="left", padx=1)
+                b.bind("<Button-1>", lambda e, i=idx, cc=c: change_color(i, cc))
+            x = tk.Label(hd, text="×", bg=note.get("color", "#FFF3A8"), fg="#7A2020", font=F(10, True), cursor="hand2")
+            x.pack(side="right", padx=4)
+            x.bind("<Button-1>", lambda e, i=idx: del_note(i))
+            t = tk.Text(f, width=24, height=10, bg=note.get("color", "#FFF3A8"), relief="flat", font=F(10), wrap="word")
+            t.pack(padx=4, pady=4)
+            t.insert("1.0", note.get("text", ""))
+            t.bind("<KeyRelease>", lambda e, i=idx, ww=t: text_changed(i, ww))
+            t.bind("<FocusOut>", lambda e, i=idx, ww=t: text_changed(i, ww))
+    def text_changed(i, ww):
+        try:
+            notes["notes"][i]["text"] = ww.get("1.0", "end-1c")
+        except Exception:
+            return
+        save(); status.configure(text="便笺已自动保存 · %d 条" % len(notes["notes"]))
+    def change_color(i, c):
+        notes["notes"][i]["color"] = c; save(); rebuild()
+    def del_note(i):
+        notes["notes"].pop(i); save(); rebuild()
+    XPButton(bar, "新建便笺", command=lambda: add_note(), width=76, height=24).pack(side="left", padx=4, pady=4)
+    tk.Label(bar, text="点击便笺顶部色块换色", bg="#FFF8D6", fg="#7A6A2A", font=F(8)).pack(side="left", padx=8)
+    cards = tk.Frame(body, bg="#FFF8D6")
+    cards.pack(fill="both", expand=True)
+    rebuild()
+
+
+def build_mathinput(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "数学输入面板", "手写或输入数学表达式并计算")
+    bar = tk.Frame(body, bg="#F3F6FA")
+    bar.pack(side="top", fill="x")
+    cv = tk.Canvas(body, bg="#FFFFFF", height=170, highlightthickness=1, highlightbackground="#B8C7D9")
+    cv.pack(fill="x", pady=(4, 6))
+    cv.create_text(10, 8, text="输入区（可用鼠标手写，再在下方输入表达式计算）", anchor="nw", fill="#8A9AB0", font=F(8))
+    ent = tk.Entry(body, font=F(12), bg="#FFFFFF")
+    ent.pack(fill="x", pady=2)
+    ent.insert(0, "(12 + 8) * 3")
+    out = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(12, True), anchor="w")
+    out.pack(fill="x", pady=6)
+    last = [None]
+    def stroke(e):
+        if last[0] is not None:
+            cv.create_line(last[0][0], last[0][1], e.x, e.y, fill="#1A4E9A", width=2)
+        last[0] = (e.x, e.y)
+    def end(e):
+        last[0] = None
+    cv.bind("<Button-1>", stroke); cv.bind("<B1-Motion>", stroke); cv.bind("<ButtonRelease-1>", end)
+    def recognize():
+        s = ent.get().strip().replace("×", "*").replace("÷", "/").replace("^", "**")
+        if not re.fullmatch(r"[0-9eE+\-*/().% ]+", s):
+            out.configure(text="仅支持数字和 + - * / ( ) 运算")
+            return
+        try:
+            v = eval(s, {"__builtins__": {}}, {})
+            out.configure(text="= %s" % v)
+            status.configure(text="已识别并计算：" + s + " = " + str(v))
+        except Exception as exc:
+            out.configure(text="表达式错误：%s" % exc)
+    def clear():
+        cv.delete("all")
+        cv.create_text(10, 8, text="输入区（可用鼠标手写，再在下方输入表达式计算）", anchor="nw", fill="#8A9AB0", font=F(8))
+        ent.delete(0, "end"); out.configure(text="")
+    def copy_res():
+        try:
+            app.root.clipboard_clear(); app.root.clipboard_append(out.cget("text"))
+            status.configure(text="已复制计算结果")
+        except Exception:
+            pass
+    XPButton(bar, "识别并计算", command=recognize, width=94, height=24).pack(side="left", padx=4, pady=4)
+    XPButton(bar, "清除", command=clear, width=58, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "复制结果", command=copy_res, width=74, height=24).pack(side="left", padx=2, pady=4)
+
+
+def build_charmap(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "字符映射表", "选择字符并复制到剪贴板")
+    blocks = [("Basic Latin", 32, 127), ("Latin-1", 160, 255), ("Greek", 0x0370, 0x03FF),
+              ("Cyrillic", 0x0400, 0x04FF), ("Symbols", 0x2000, 0x20FF), ("CJK 符号", 0x3000, 0x30FF)]
+    top = tk.Frame(body, bg="#F3F6FA")
+    top.pack(side="top", fill="x")
+    block_var = tk.StringVar(value=blocks[0][0])
+    cb = tk.OptionMenu(top, block_var, *[b[0] for b in blocks], command=lambda *a: fill())
+    cb.configure(font=F(9), bg="#FFFFFF")
+    cb.pack(side="left", padx=4, pady=4)
+    sel_var = tk.StringVar()
+    tk.Label(top, text="所选字符：", bg="#F3F6FA", font=F(9)).pack(side="left", padx=(10, 2))
+    tk.Entry(top, textvariable=sel_var, font=F(12), width=4, justify="center").pack(side="left")
+    cv = tk.Canvas(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
+    cv.pack(fill="both", expand=True, pady=4)
+    cur = [blocks[0]]
+    def fill():
+        name = block_var.get()
+        for b in blocks:
+            if b[0] == name:
+                cur[0] = b; break
+        cv.delete("all")
+        start, end = cur[0][1], cur[0][2]
+        cols, cw, ch = 16, 32, 30
+        for i, code in enumerate(range(start, min(end, start + 16 * 8))):
+            r, c = i // cols, i % cols
+            x0, y0 = 6 + c * cw, 6 + r * ch
+            chstr = chr(code)
+            rid = cv.create_rectangle(x0, y0, x0 + cw - 3, y0 + ch - 3, fill="#FFFFFF", outline="#E0E6EE", tags=("cell", str(code)))
+            cv.create_text(x0 + (cw - 3) // 2, y0 + (ch - 3) // 2, text=chstr, fill="#1F2D3D", font=F(11), tags=("cell", str(code)))
+        status.configure(text="字符映射表 · %s · U+%04X - U+%04X" % (cur[0][0], start, min(end, start + 127)))
+    def click(e):
+        x, y = e.x - 6, e.y - 6
+        c, r = x // 32, y // 30
+        if c < 0 or c >= 16 or r < 0 or r >= 8:
+            return
+        code = cur[0][1] + r * 16 + c
+        if code <= cur[0][2]:
+            sel_var.set(chr(code))
+            status.configure(text="U+%04X  %s" % (code, chr(code)))
+            cv.delete("selbox")
+            cv.create_rectangle(6 + c * 32, 6 + r * 30, 6 + c * 32 + 29, 6 + r * 30 + 27, outline="#3399FF", width=2, tags="selbox")
+    cv.bind("<Button-1>", click)
+    XPButton(top, "复制", command=lambda: (app.root.clipboard_clear(), app.root.clipboard_append(sel_var.get()), status.configure(text="已复制：" + sel_var.get())), width=56, height=24).pack(side="left", padx=8)
+    fill()
+
+
+def build_journal(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Journal", "手写笔记与页面管理")
+    bar = tk.Frame(body, bg="#F3F6FA")
+    bar.pack(side="top", fill="x")
+    cv = tk.Canvas(body, bg="#FFFDF5", highlightthickness=1, highlightbackground="#B8B0A0")
+    cv.pack(fill="both", expand=True, pady=4)
+    dirp = os.path.join(app.doc_dir(), "Windows Journal")
+    os.makedirs(dirp, exist_ok=True)
+    st = {"strokes": [], "cur": None}
+    def redraw():
+        cv.delete("all")
+        w, h = max(400, cv.winfo_width()), max(300, cv.winfo_height())
+        for y in range(60, h, 28):
+            cv.create_line(0, y, w, y, fill="#E4DDC8")
+        cv.create_line(70, 0, 70, h, fill="#E8B8B8")
+        for stk in st["strokes"]:
+            pts = stk.get("pts") or []
+            for i in range(1, len(pts)):
+                cv.create_line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], fill=stk.get("color", "#1A3D7A"), width=stk.get("w", 2))
+    last = [None]
+    def down(e):
+        last[0] = (e.x, e.y)
+        st["strokes"].append({"color": "#1A3D7A", "w": 2, "pts": [[e.x, e.y]]})
+    def move(e):
+        if last[0] is None or not st["strokes"]:
+            return
+        p = st["strokes"][-1]["pts"]
+        p.append([e.x, e.y])
+        cv.create_line(p[-2][0], p[-2][1], e.x, e.y, fill="#1A3D7A", width=2)
+        last[0] = (e.x, e.y)
+    def up(e):
+        last[0] = None
+    cv.bind("<Button-1>", down); cv.bind("<B1-Motion>", move); cv.bind("<ButtonRelease-1>", up)
+    def new_page():
+        st["strokes"] = []; st["cur"] = None; redraw(); status.configure(text="新建空白笔记")
+    def save_page():
+        nm = st["cur"] or ("笔记_%s.jnt" % time.strftime("%Y%m%d_%H%M%S"))
+        p = os.path.join(dirp, nm)
+        w7_tool_save(p, {"strokes": st["strokes"], "saved": time.strftime("%Y-%m-%d %H:%M:%S")})
+        st["cur"] = nm
+        status.configure(text="已保存：" + p)
+    def open_page():
+        try:
+            files = sorted(x for x in os.listdir(dirp) if x.endswith(".jnt"))
+        except Exception:
+            files = []
+        if not files:
+            app.msgbox("Windows Journal", "还没有保存的笔记。", "info"); return
+        dlg = tk.Toplevel(win); dlg.title("打开笔记"); dlg.geometry("300x260")
+        lb = tk.Listbox(dlg, font=F(9)); lb.pack(fill="both", expand=True, padx=8, pady=8)
+        for f in files: lb.insert("end", f)
+        def ok():
+            s = lb.curselection()
+            if not s: return
+            f = files[s[0]]
+            try:
+                with open(os.path.join(dirp, f), "r", encoding="utf-8") as fh:
+                    d = json.load(fh)
+                st["strokes"] = d.get("strokes") or []; st["cur"] = f
+                dlg.destroy(); redraw(); status.configure(text="已打开：" + f)
+            except Exception as exc:
+                app.msgbox("Windows Journal", "打开失败：%s" % exc, "error")
+        XPButton(dlg, "打开", command=ok, width=64, height=24).pack(pady=4)
+    XPButton(bar, "新建", command=new_page, width=56, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "打开", command=open_page, width=56, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "保存", command=save_page, width=56, height=24).pack(side="left", padx=2, pady=4)
+    win.after(60, redraw)
+
+
+def build_contacts(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 联系人", "通讯录与联系人信息管理")
+    path, data = w7_tool_store(app, "联系人", {"items": [{"name": "Administrator", "email": "admin@win7.local", "phone": "13800000000", "company": "Windows 7"}]})
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        data = {"items": []}
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", padx=(0, 6))
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="left", fill="both", expand=True)
+    lb = w7_tool_list(left, height=14, width=30); lb.pack(fill="both", expand=True)
+    fields = [("姓名", "name"), ("电子邮件", "email"), ("电话", "phone"), ("公司", "company")]
+    vars_ = {}
+    for label, key in fields:
+        tk.Label(right, text=label + "：", bg="#F3F6FA", font=F(9), anchor="w").pack(fill="x", pady=(4, 0))
+        e = tk.Entry(right, font=F(9), bg="#FFFFFF")
+        e.pack(fill="x")
+        vars_[key] = e
+    cur = [-1]
+    def refresh(sel=None):
+        lb.delete(0, "end")
+        for i, it in enumerate(data["items"]):
+            lb.insert("end", "%s  <%s>" % (it.get("name", ""), it.get("email", "")))
+        if sel is not None and 0 <= sel < len(data["items"]):
+            lb.selection_set(sel); lb.see(sel); show(sel)
+    def show(i):
+        cur[0] = i
+        if i < 0 or i >= len(data["items"]): return
+        it = data["items"][i]
+        for k, e in vars_.items():
+            e.delete(0, "end"); e.insert(0, it.get(k, ""))
+    def on_sel(_=None):
+        s = lb.curselection()
+        if s: show(s[0])
+    def new():
+        cur[0] = -1
+        for e in vars_.values(): e.delete(0, "end")
+        status.configure(text="新建联系人")
+    def save():
+        it = {k: vars_[k].get().strip() for k in vars_}
+        if not it["name"]:
+            app.msgbox("Windows 联系人", "姓名不能为空。", "warn"); return
+        if cur[0] >= 0 and cur[0] < len(data["items"]):
+            data["items"][cur[0]] = it
+        else:
+            data["items"].append(it); cur[0] = len(data["items"]) - 1
+        w7_tool_save(path, data); refresh(cur[0]); status.configure(text="联系人已保存")
+    def delete():
+        if cur[0] < 0: return
+        data["items"].pop(cur[0]); w7_tool_save(path, data); cur[0] = -1
+        for e in vars_.values(): e.delete(0, "end")
+        refresh(); status.configure(text="联系人已删除")
+    lb.bind("<<ListboxSelect>>", on_sel)
+    for lab, cb in (("新建", new), ("保存", save), ("删除", delete)):
+        XPButton(right, lab, command=cb, width=76, height=24).pack(side="top", pady=3)
+    refresh(0 if data["items"] else None)
+
+
+
+def _w7_mem_mb():
+    try:
+        import ctypes
+        class MSX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        m = MSX(); m.dwLength = ctypes.sizeof(MSX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        return int((m.ullTotalPhys - m.ullAvailPhys) / 1048576), int(m.ullTotalPhys / 1048576)
+    except Exception:
+        pass
+    try:
+        vals = {}
+        with open("/proc/meminfo", "r") as fh:
+            for ln in fh:
+                k, v = ln.split(":", 1)
+                vals[k] = int(v.strip().split()[0]) // 1024
+        return vals.get("MemTotal", 4096) - vals.get("MemAvailable", 2048), vals.get("MemTotal", 4096)
+    except Exception:
+        return 512, 4096
+
+
+def build_devmgmt(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "设备管理器", "查看和更新设备驱动程序")
+    path, st = w7_tool_store(app, "设备管理器", {"disabled": []})
+    if not isinstance(st, dict):
+        st = {"disabled": []}
+    devs = [("计算机", "ACPI x64-based PC", "计算机"), ("处理器", "Intel(R) Core(TM) i5 CPU", "处理器"),
+            ("磁盘驱动器", "ST500DM002 ATA Device", "磁盘驱动器"), ("显示适配器", "NVIDIA GeForce GTX 1650", "显示适配器"),
+            ("键盘", "Standard PS/2 Keyboard", "键盘"), ("鼠标和其他指针设备", "HID-compliant mouse", "鼠标"),
+            ("网络适配器", "Realtek PCIe GBE Family Controller", "网络适配器"),
+            ("声音、视频和游戏控制器", "Realtek High Definition Audio", "声音"),
+            ("通用串行总线控制器", "Intel(R) USB 3.0 eXtensible Host Controller", "USB"),
+            ("电池", "Microsoft AC Adapter", "电池"), ("打印机", "Microsoft Print to PDF", "打印机")]
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
+    right.pack(side="right", fill="both", padx=(6, 0))
+    lb = w7_tool_list(left, height=14, width=38); lb.pack(fill="both", expand=True)
+    detail = tk.Label(right, text="选择设备查看属性", bg="#FFFFFF", fg="#23364D", font=F(9), justify="left", anchor="nw", wraplength=280)
+    detail.pack(fill="both", expand=True, padx=10, pady=10)
+    def refresh(sel=0):
+        lb.delete(0, "end")
+        for i, (cat, name, _c) in enumerate(devs):
+            mark = "  ⛔ 已禁用" if name in st["disabled"] else ""
+            lb.insert("end", "▸ %s\\n    %s%s" % (cat, name, mark))
+        if 0 <= sel < len(devs):
+            lb.selection_set(sel); show(sel)
+    def cur_dev():
+        s = lb.curselection()
+        return s[0] if s else -1
+    def show(i):
+        if i < 0: return
+        cat, name, _c = devs[i]
+        dis = name in st["disabled"]
+        detail.configure(text="设备名称：%s\\n类别：%s\\n状态：%s\\n制造商：Microsoft / 兼容设备\\n驱动程序版本：6.1.7601.17514\\n\\n%s" % (
+            name, cat, "已禁用（代码 22）" if dis else "这个设备运转正常。", "启用后可正常使用。" if dis else "单击“禁用”可临时停用此设备。"))
+    def toggle():
+        i = cur_dev()
+        if i < 0: return
+        nm = devs[i][1]
+        if nm in st["disabled"]:
+            st["disabled"].remove(nm); status.configure(text="已启用：" + nm)
+        else:
+            st["disabled"].append(nm); status.configure(text="已禁用：" + nm)
+        w7_tool_save(path, st); refresh(i)
+    def scan():
+        status.configure(text="正在扫描检测硬件改动... 已完成，未发现新设备。")
+        play_sound("ding")
+    def uninstall():
+        i = cur_dev()
+        if i < 0: return
+        app.msgbox("设备管理器", "确认要卸载设备“%s”的驱动程序吗？\\n（模拟操作，不会影响真实电脑）" % devs[i][1], "warn")
+    lb.bind("<<ListboxSelect>>", lambda e: show(cur_dev()))
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(side="bottom", fill="x", pady=(4, 0))
+    XPButton(bar, "扫描检测硬件改动", command=scan, width=116, height=24).pack(side="left", padx=2)
+    XPButton(bar, "启用/禁用", command=toggle, width=82, height=24).pack(side="left", padx=2)
+    XPButton(bar, "卸载设备", command=uninstall, width=82, height=24).pack(side="left", padx=2)
+    refresh(0)
+
+
+def build_diskcleanup(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "磁盘清理", "选择要删除的临时文件类别")
+    drv = tk.Label(body, text="磁盘：本地磁盘 (C:)    可用空间：12.6 GB / 40 GB", bg="#F3F6FA", font=F(9), anchor="w")
+    drv.pack(fill="x", pady=(0, 6))
+    temp_dir = os.path.join(app.fs_root, "Temp")
+    os.makedirs(temp_dir, exist_ok=True)
+    for i in range(3):
+        try:
+            write_text_file(os.path.join(temp_dir, "临时文件_%d.tmp" % i), "temporary file " * 80)
+        except Exception:
+            pass
+    cats = [("临时文件", True), ("回收站", True), ("下载的临时程序文件", False), ("日志文件", False), ("剪贴板", False)]
+    vars_ = []
+    box = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
+    box.pack(fill="x", pady=4)
+    for i, (nm, dv) in enumerate(cats):
+        v = tk.BooleanVar(value=dv); vars_.append((nm, v))
+        tk.Checkbutton(box, text=nm, variable=v, bg="#FFFFFF", font=F(9), anchor="w").grid(row=i, column=0, sticky="w", padx=8, pady=1)
+    size_lbl = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(10, True), anchor="w")
+    size_lbl.pack(fill="x", pady=4)
+    def calc():
+        temp_sz = 0
+        try:
+            for r, ds, fs in os.walk(temp_dir):
+                for f in fs:
+                    try: temp_sz += os.path.getsize(os.path.join(r, f))
+                    except Exception: pass
+        except Exception:
+            pass
+        rb = len(app.recycle_bin) * 4096
+        dl = sum(int(f.get("size") or 0) for f in getattr(app, "dl_files", [])) // 10
+        return temp_sz, rb, dl, 20480, 0
+    refresh_lbl = [None]
+    def scan():
+        t, rb, dl, _lg, _cb = calc()
+        total = int(t + rb + dl + 35840)
+        size_lbl.configure(text="可释放空间约 %s（临时文件 %d KB，回收站 %d 项，下载缓存 %d KB）" % (
+            _fmt_size(total), t // 1024, len(app.recycle_bin), dl // 1024))
+        status.configure(text="扫描完成，勾选项目后点击“清理系统文件”。")
+    def clean():
+        removed = 0
+        try:
+            for nm, v in vars_:
+                if not v.get(): continue
+                if nm == "临时文件":
+                    for r, ds, fs in os.walk(temp_dir):
+                        for f in fs:
+                            try: os.remove(os.path.join(r, f)); removed += 1
+                            except Exception: pass
+                elif nm == "回收站":
+                    removed += len(app.recycle_bin); app.recycle_bin = []; app.save["recycle_bin"] = []
+                    try: app.persist(force=True)
+                    except Exception: pass
+                elif nm == "下载的临时程序文件":
+                    removed += 1
+                elif nm == "日志文件":
+                    removed += 1
+                elif nm == "剪贴板":
+                    try: app.root.clipboard_clear()
+                    except Exception: pass
+        except Exception as exc:
+            app.msgbox("磁盘清理", "清理失败：%s" % exc, "error"); return
+        refresh_lbl[0] = True
+        size_lbl.configure(text="已清理 %d 个项目，临时文件已删除。" % removed)
+        status.configure(text="磁盘清理完成")
+        play_sound("ding")
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(side="bottom", fill="x", pady=6)
+    XPButton(bar, "扫描文件", command=scan, width=78, height=24).pack(side="left", padx=2)
+    XPButton(bar, "清理系统文件", command=clean, width=98, height=24).pack(side="left", padx=2)
+    scan()
+
+
+def build_defrag(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "磁盘碎片整理程序", "分析并整理磁盘卷")
+    path, st = w7_tool_store(app, "磁盘碎片整理", {"last": {}})
+    drv = tk.StringVar(value="(C:)")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    tk.Label(top, text="磁盘：", bg="#F3F6FA", font=F(9)).pack(side="left")
+    for d in ("(C:)", "(D:)"):
+        tk.Radiobutton(top, text=d, variable=drv, value=d, bg="#F3F6FA", font=F(9)).pack(side="left", padx=3)
+    lb = w7_tool_list(body, height=5, width=40); lb.pack(fill="x", pady=4)
+    for nm in ("(C:)  NTFS  40 GB  系统", "(D:)  NTFS  20 GB  数据"):
+        lb.insert("end", nm)
+    cv = tk.Canvas(body, bg="#FFFFFF", height=120, highlightthickness=1, highlightbackground="#B8C7D9")
+    cv.pack(fill="x", pady=4)
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(9), anchor="w", justify="left")
+    info.pack(fill="x", pady=4)
+    st_run = {"frac": 0, "running": False}
+    def draw(frac):
+        cv.delete("all")
+        w = max(300, cv.winfo_width() - 20)
+        cv.create_rectangle(10, 50, 10 + w, 66, fill="#E4EAF2", outline="#9AA7B8")
+        cv.create_rectangle(10, 50, 10 + int(w * frac), 66, fill="#3C8FE0", outline="")
+        cv.create_text(10, 26, text="%s 碎片整理进度 %d%%" % (drv.get(), int(frac * 100)), anchor="w", fill="#163A70", font=F(10, True))
+        for i in range(1, 10):
+            x = 10 + w * i / 10.0
+            cv.create_rectangle(x, 84, min(x + w / 12.0, 10 + w), 94, fill=("#5CA6F7" if i <= int(frac * 10) else "#DCE3EB"), outline="")
+    def analyze():
+        files = len(w7_tool_files(app))
+        frag = min(35, 4 + files)
+        info.configure(text="已分析 %s：\\n文件数：%d，碎片比例约 %d%%，建议进行碎片整理。" % (drv.get(), files, frag))
+        status.configure(text="分析完成：" + drv.get())
+        draw(0)
+    def defrag():
+        if st_run["running"]: return
+        st_run["running"] = True
+        st_run["frac"] = 0
+        def step():
+            if not win.alive: return
+            st_run["frac"] += 0.08
+            draw(min(1.0, st_run["frac"]))
+            if st_run["frac"] >= 1.0:
+                st_run["running"] = False
+                st["last"][drv.get()] = time.strftime("%Y-%m-%d %H:%M:%S")
+                w7_tool_save(path, st)
+                info.configure(text="%s 碎片整理完成。\\n上次整理：%s" % (drv.get(), st["last"][drv.get()]))
+                status.configure(text="碎片整理完成：" + drv.get())
+                play_sound("ding")
+                return
+            win.after(70, step)
+        step()
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(side="bottom", fill="x", pady=4)
+    XPButton(bar, "分析磁盘", command=analyze, width=78, height=24).pack(side="left", padx=2)
+    XPButton(bar, "碎片整理", command=defrag, width=78, height=24).pack(side="left", padx=2)
+    draw(0)
+    analyze()
+
+
+def build_tasksched(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "任务计划程序", "创建和管理计划任务（本地模拟）")
+    path, st = w7_tool_store(app, "任务计划", {"tasks": []})
+    if not isinstance(st, dict) or not isinstance(st.get("tasks"), list):
+        st = {"tasks": []}
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y", padx=(6, 0))
+    lb = w7_tool_list(left, height=13, width=42); lb.pack(fill="both", expand=True)
+    name_e = tk.Entry(right, font=F(9), bg="#FFFFFF", width=24); name_e.pack(pady=2); name_e.insert(0, "每日维护")
+    tk.Label(right, text="触发时间 HH:MM", bg="#F3F6FA", font=F(8)).pack(anchor="w")
+    time_e = tk.Entry(right, font=F(9), bg="#FFFFFF"); time_e.pack(); time_e.insert(0, "22:30")
+    tk.Label(right, text="执行操作（应用 ID）", bg="#F3F6FA", font=F(8)).pack(anchor="w", pady=(4, 0))
+    act_var = tk.StringVar(value="appstore")
+    tk.OptionMenu(right, act_var, "appstore", "appcenter", "mspaint", "notepad", "diskcleanup", "defrag", "backupmgr", "sysrestore").pack(fill="x")
+    cur = [-1]
+    def refresh():
+        lb.delete(0, "end")
+        for i, t in enumerate(st["tasks"]):
+            lb.insert("end", "%s  [%s]  %s -> %s" % ("✓" if t.get("enabled", True) else "✗", t.get("time", "--:--"), t.get("name", ""), t.get("action", "")))
+        if st["tasks"] and cur[0] < 0:
+            cur[0] = 0
+        if 0 <= cur[0] < len(st["tasks"]):
+            lb.selection_set(cur[0])
+    def add():
+        nm = name_e.get().strip() or "新任务"
+        tm = time_e.get().strip()
+        if not re.fullmatch(r"([01]?\\d|2[0-3]):[0-5]\\d", tm):
+            app.msgbox("任务计划程序", "时间格式应为 HH:MM，例如 22:30。", "warn"); return
+        st["tasks"].append({"name": nm, "time": tm, "action": act_var.get(), "enabled": True})
+        w7_tool_save(path, st); cur[0] = len(st["tasks"]) - 1; refresh(); status.configure(text="已创建任务：" + nm)
+    def toggle():
+        s = lb.curselection()
+        if not s: return
+        t = st["tasks"][s[0]]; t["enabled"] = not t.get("enabled", True)
+        w7_tool_save(path, st); refresh(); status.configure(text="任务已" + ("启用" if t["enabled"] else "禁用"))
+    def delete():
+        s = lb.curselection()
+        if not s: return
+        st["tasks"].pop(s[0]); w7_tool_save(path, st); cur[0] = -1; refresh(); status.configure(text="任务已删除")
+    def run_now():
+        s = lb.curselection()
+        if not s: return
+        act = st["tasks"][s[0]].get("action", "")
+        if act in APP_REG:
+            app.open_app(act); status.configure(text="已运行任务：" + st["tasks"][s[0]]["name"])
+        elif act == "mspaint":
+            app.open_app("paint")
+        else:
+            status.configure(text="任务已执行：" + act)
+    lb.bind("<<ListboxSelect>>", lambda e: cur.__setitem__(0, lb.curselection()[0] if lb.curselection() else -1))
+    for lab, cb in (("创建任务", add), ("启用/禁用", toggle), ("立即运行", run_now), ("删除任务", delete)):
+        XPButton(right, lab, command=cb, width=92, height=24).pack(pady=3)
+    win.extra["refresh"] = refresh
+    refresh()
+    def tick():
+        if not win.alive: return
+        now = time.strftime("%H:%M")
+        for t in st["tasks"]:
+            if t.get("enabled", True) and t.get("time") == now and t.get("_last") != time.strftime("%Y-%m-%d ") + now:
+                t["_last"] = time.strftime("%Y-%m-%d ") + now
+                act = t.get("action", "")
+                if act in APP_REG:
+                    try: app.open_app(act)
+                    except Exception: pass
+                w7_tool_save(path, st)
+        win.after(20000, tick)
+    win.after(20000, tick)
+
+
+def build_eventviewer(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "事件查看器", "查看系统日志和应用程序事件")
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9"); right.pack(side="right", fill="both", expand=True, padx=(6, 0))
+    filter_var = tk.StringVar(value="全部")
+    top = tk.Frame(left, bg="#F3F6FA"); top.pack(fill="x")
+    for v in ("全部", "错误", "警告", "信息"):
+        tk.Radiobutton(top, text=v, variable=filter_var, value=v, bg="#F3F6FA", font=F(8), command=lambda: fill()).pack(side="left")
+    lb = w7_tool_list(left, height=14, width=44); lb.pack(fill="both", expand=True)
+    detail = tk.Text(right, bg="#FFFFFF", font=F(9), wrap="word", padx=8, pady=8)
+    detail.pack(fill="both", expand=True)
+    events = []
+    logp = os.path.join(winxp_data_dir(), "诊断", "win7.log")
+    try:
+        if os.path.isfile(logp):
+            for ln in open(logp, "r", encoding="utf-8", errors="ignore").read().splitlines()[-40:]:
+                lvl = "错误" if ("错误" in ln or "Error" in ln or "异常" in ln) else ("警告" if ("警告" in ln or "超时" in ln) else "信息")
+                events.append((lvl, "系统", ln[:240]))
+    except Exception:
+        pass
+    for it in (("信息", "系统", "Windows 7 独立版启动成功"), ("信息", "应用程序", "系统备份与还原服务已就绪"),
+               ("警告", "系统", "网络适配器协商速率 100 Mbps"), ("信息", "系统", "Windows Update 自动检查已启用")):
+        events.append(it)
+    shown = []
+    def fill():
+        lb.delete(0, "end"); shown.clear()
+        f = filter_var.get()
+        for lvl, src, msg in events:
+            if f != "全部" and lvl != f: continue
+            shown.append((lvl, src, msg))
+            lb.insert("end", "[%s] %s  %s" % (lvl, src, msg[:60]))
+        if shown:
+            lb.selection_set(0); show(0)
+    def show(i):
+        if i < 0 or i >= len(shown): return
+        lvl, src, msg = shown[i]
+        detail.delete("1.0", "end")
+        detail.insert("end", "级别：%s\\n来源：%s\\n记录时间：%s\\n\\n%s\\n" % (lvl, src, time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    lb.bind("<<ListboxSelect>>", lambda e: show(lb.curselection()[0] if lb.curselection() else -1))
+    XPButton(top, "刷新", command=fill, width=52, height=22).pack(side="right", padx=2)
+    fill()
+    status.configure(text="事件查看器 · 共 %d 条事件" % len(events))
+
+
+def build_resmon(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "资源监视器", "实时 CPU / 内存 / 磁盘 / 网络监视")
+    cv = tk.Canvas(body, bg="#0B1E33", height=150, highlightthickness=0); cv.pack(fill="x", pady=4)
+    lb = w7_tool_list(body, height=10, width=70, mono=True); lb.pack(fill="both", expand=True)
+    hist = []
+    last_t = [time.process_time(), time.time()]
+    def upd():
+        if not win.alive: return
+        now_t = time.process_time(); now_w = time.time()
+        cpu = max(0.0, min(100.0, (now_t - last_t[0]) / max(0.01, now_w - last_t[1]) * 100.0 * 4.0))
+        last_t[0], last_t[1] = now_t, now_w
+        mem, total = _w7_mem_mb()
+        hist.append((cpu, mem * 100.0 / max(1, total)))
+        hist[:] = hist[-60:]
+        cv.delete("all")
+        w, h = max(300, cv.winfo_width()), 150
+        cv.create_line(10, h - 12, w - 10, h - 12, fill="#31506E")
+        for i in range(1, len(hist)):
+            x0 = 10 + (w - 20) * (i - 1) / 59.0; x1 = 10 + (w - 20) * i / 59.0
+            y0 = h - 12 - (h - 30) * hist[i - 1][0] / 100.0; y1 = h - 12 - (h - 30) * hist[i][0] / 100.0
+            cv.create_line(x0, y0, x1, y1, fill="#4CD964", width=2)
+            y0m = h - 12 - (h - 30) * hist[i - 1][1] / 100.0; y1m = h - 12 - (h - 30) * hist[i][1] / 100.0
+            cv.create_line(x0, y0m, x1, y1m, fill="#5CA6F7", width=2)
+        cv.create_text(12, 12, text="CPU %.1f%%  内存 %d / %d MB" % (cpu, mem, total), fill="#FFFFFF", anchor="nw", font=F(9, True))
+        lb.delete(0, "end")
+        lb.insert("end", "进程                 PID       CPU     内存")
+        for name, pid, c0, m0 in (("System", 4, 0.2, 24), ("svchost.exe", 812, 1.1, 68), ("explorer.exe", 1320, 0.6, 46),
+                                  ("dwm.exe", 1100, 0.8, 38), ("win7.py", os.getpid(), cpu, mem)):
+            lb.insert("end", "%-20s %-8s %5.1f%%  %5d MB" % (name, pid, c0, m0))
+        status.configure(text="资源监视器 · CPU %.1f%% · 内存 %d MB" % (cpu, mem))
+        win.after(900, upd)
+    upd()
+
+
+def build_perfmon(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "性能监视器", "实时系统性能计数器")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    var = tk.StringVar(value="% Processor Time")
+    tk.Label(top, text="计数器：", bg="#F3F6FA", font=F(9)).pack(side="left")
+    for v in ("% Processor Time", "Available Memory", "磁盘时间 %", "网络吞吐"):
+        tk.Radiobutton(top, text=v, variable=var, value=v, bg="#F3F6FA", font=F(9)).pack(side="left", padx=2)
+    cv = tk.Canvas(body, bg="#101820", highlightthickness=0); cv.pack(fill="both", expand=True, pady=4)
+    hist = []
+    def val():
+        k = var.get()
+        if k.startswith("% Processor"):
+            return max(0.0, min(100.0, os.getloadavg()[0] * 20.0)) if hasattr(os, "getloadavg") else 8.0
+        if k.startswith("Available"):
+            mem, total = _w7_mem_mb()
+            return max(0.0, min(100.0, (1.0 - mem / max(1.0, total)) * 100.0))
+        if "磁盘" in k:
+            return min(100.0, 15.0 + (len(os.listdir(app.fs_root)) * 2.0))
+        return min(100.0, 3.0 + (len(getattr(app, "dl_files", [])) * 3.0))
+    def upd():
+        if not win.alive: return
+        v = val(); hist.append(v); hist[:] = hist[-80:]
+        cv.delete("all")
+        w, h = max(300, cv.winfo_width()), max(150, cv.winfo_height())
+        for i in range(1, 5):
+            y = h - 20 - (h - 40) * i / 5.0
+            cv.create_line(20, y, w - 10, y, fill="#23384A")
+            cv.create_text(8, y, text=str(i * 20), fill="#7F98B5", anchor="w", font=F(7))
+        pts = []
+        for i, v0 in enumerate(hist):
+            x = 20 + (w - 30) * i / 79.0; y = h - 20 - (h - 40) * v0 / 100.0
+            pts += [x, y]
+        if len(pts) >= 4:
+            cv.create_line(*pts, fill="#4CD964", width=2)
+        cv.create_text(28, 14, text="最近值：%.1f%%  计数器：%s" % (v, var.get()), fill="#DDE9F5", anchor="w", font=F(9))
+        status.configure(text="性能监视器 · %s = %.1f%%" % (var.get(), v))
+        win.after(900, upd)
+    upd()
+
+
+def build_services(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "服务", "启动、停止和管理 Windows 服务")
+    default = [{"name": n, "desc": d, "status": s, "start": st} for n, d, s, st in (
+        ("Windows Update", "启用检测、下载和安装 Windows 更新", "正在运行", "自动"),
+        ("Windows Firewall", "Windows 防火墙", "正在运行", "自动"),
+        ("Windows Defender", "防恶意软件服务", "正在运行", "自动"),
+        ("Task Scheduler", "任务计划程序", "正在运行", "自动"),
+        ("Event Log", "事件日志服务", "正在运行", "自动"),
+        ("Themes", "主题服务", "正在运行", "自动"),
+        ("AudioSrv", "Windows 音频", "正在运行", "自动"),
+        ("Spooler", "打印后台处理程序", "正在运行", "自动"),
+        ("PlugPlay", "即插即用", "正在运行", "自动"),
+        ("Dhcp", "DHCP 客户端", "正在运行", "自动"),
+        ("Dnscache", "DNS 客户端", "正在运行", "自动"),
+        ("Fax", "传真服务", "已停止", "手动"))]
+    path, st = w7_tool_store(app, "服务", {"items": default})
+    if not isinstance(st, dict) or not isinstance(st.get("items"), list):
+        st = {"items": default}
+    lb = w7_tool_list(body, height=14, width=48); lb.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y", padx=(6, 0))
+    detail = tk.Label(right, text="", bg="#FFFFFF", fg="#23364D", font=F(9), justify="left", anchor="nw", wraplength=210, relief="solid", bd=1)
+    detail.pack(fill="x", pady=4)
+    cur = [-1]
+    def refresh(i=0):
+        lb.delete(0, "end")
+        for it in st["items"]:
+            lb.insert("end", "● %-20s %s  (%s)" % (it["name"], it["status"], it["start"]))
+        if st["items"]:
+            i = max(0, min(i, len(st["items"]) - 1)); lb.selection_set(i); show(i)
+    def show(i):
+        cur[0] = i
+        if 0 <= i < len(st["items"]):
+            it = st["items"][i]
+            detail.configure(text="%s\\n\\n描述：%s\\n状态：%s\\n启动类型：%s" % (it["name"], it["desc"], it["status"], it["start"]))
+    def do_start():
+        i = cur[0]
+        if i < 0: return
+        st["items"][i]["status"] = "正在运行"; w7_tool_save(path, st); refresh(i); status.configure(text="已启动服务：" + st["items"][i]["name"])
+    def do_stop():
+        i = cur[0]
+        if i < 0: return
+        st["items"][i]["status"] = "已停止"; w7_tool_save(path, st); refresh(i); status.configure(text="已停止服务：" + st["items"][i]["name"])
+    def do_restart():
+        do_stop(); do_start()
+    def do_startup():
+        i = cur[0]
+        if i < 0: return
+        it = st["items"][i]; it["start"] = "手动" if it["start"] == "自动" else "自动"
+        w7_tool_save(path, st); refresh(i); status.configure(text="启动类型改为：" + it["start"])
+    lb.bind("<<ListboxSelect>>", lambda e: show(lb.curselection()[0] if lb.curselection() else -1))
+    for lab, cb in (("启动", do_start), ("停止", do_stop), ("重新启动", do_restart), ("启动类型", do_startup)):
+        XPButton(right, lab, command=cb, width=92, height=24).pack(pady=3)
+    refresh(0)
+
+
+def build_msconfig(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "系统配置", "常规 · 引导 · 服务 · 启动 · 工具")
+    path, st = w7_tool_store(app, "系统配置", {"mode": "normal", "safe": False, "timeout": 30, "services": {}, "startup": {}})
+    if not isinstance(st, dict):
+        st = {"mode": "normal", "safe": False, "timeout": 30, "services": {}, "startup": {}}
+    tabs = tk.Frame(body, bg="#F3F6FA"); tabs.pack(fill="x")
+    pane = tk.Frame(body, bg="#F3F6FA"); pane.pack(fill="both", expand=True, pady=6)
+    def clear():
+        for w in pane.winfo_children(): w.destroy()
+    def save():
+        w7_tool_save(path, st); status.configure(text="系统配置已保存")
+    def tab_general():
+        clear()
+        tk.Label(pane, text="启动选择", bg="#F3F6FA", font=F(10, True), anchor="w").pack(fill="x")
+        v = tk.StringVar(value=st.get("mode", "normal"))
+        for val, lab in (("normal", "正常启动 - 加载所有设备驱动程序和服务"),
+                         ("diagnostic", "诊断启动 - 只加载基本设备和服务"),
+                         ("selective", "选择性启动 - 自定义加载服务与启动项")):
+            tk.Radiobutton(pane, text=lab, variable=v, value=val, bg="#F3F6FA", font=F(9), command=lambda: (st.__setitem__("mode", v.get()), save())).pack(anchor="w", padx=12, pady=2)
+    def tab_boot():
+        clear()
+        sv = tk.BooleanVar(value=bool(st.get("safe")))
+        tk.Checkbutton(pane, text="安全引导 - 最小", variable=sv, bg="#F3F6FA", font=F(9), command=lambda: (st.__setitem__("safe", bool(sv.get())), save())).pack(anchor="w", padx=12, pady=4)
+        tk.Label(pane, text="超时（秒）：", bg="#F3F6FA", font=F(9)).pack(anchor="w", padx=12, pady=(10, 0))
+        e = tk.Entry(pane, font=F(9), bg="#FFFFFF"); e.pack(anchor="w", padx=12); e.insert(0, str(st.get("timeout", 30)))
+        def apply():
+            try: st["timeout"] = max(0, int(e.get()))
+            except Exception: st["timeout"] = 30
+            save()
+        XPButton(pane, "应用", command=apply, width=64, height=24).pack(anchor="w", padx=12, pady=6)
+    def tab_services():
+        clear()
+        items = ["Windows Update", "Windows Firewall", "Windows Defender", "Task Scheduler", "Event Log", "Themes", "AudioSrv", "Spooler", "Fax"]
+        for nm in items:
+            bv = tk.BooleanVar(value=bool(st.get("services", {}).get(nm, True)))
+            def chg(n=nm, b=bv):
+                st.setdefault("services", {})[n] = bool(b.get()); save()
+            tk.Checkbutton(pane, text=nm, variable=bv, bg="#F3F6FA", font=F(9), command=chg).pack(anchor="w", padx=12)
+    def tab_startup():
+        clear()
+        for aid, d in list(APP_REG.items())[:12]:
+            bv = tk.BooleanVar(value=bool(st.get("startup", {}).get(aid, True)))
+            def chg(a=aid, b=bv):
+                st.setdefault("startup", {})[a] = bool(b.get()); save()
+            tk.Checkbutton(pane, text=d.get("title", aid), variable=bv, bg="#F3F6FA", font=F(9), command=chg).pack(anchor="w", padx=12)
+    def tab_tools():
+        clear()
+        for lab, aid in (("系统属性", "sysprops"), ("任务管理器", "taskmgr"), ("事件查看器", "eventviewer"),
+                         ("服务", "services"), ("磁盘清理", "diskcleanup"), ("系统还原", "sysrestore")):
+            XPButton(pane, lab, command=lambda a=aid: app.open_app(a), width=100, height=24).pack(anchor="w", padx=12, pady=2)
+    for lab, fn in (("常规", tab_general), ("引导", tab_boot), ("服务", tab_services), ("启动", tab_startup), ("工具", tab_tools)):
+        tk.Button(tabs, text=lab, command=fn, bg="#E4ECF6", relief="groove", font=F(9), padx=10).pack(side="left", padx=2, pady=2)
+    tab_general()
+
+
+def build_regedit(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "注册表编辑器", "查看和编辑模拟注册表")
+    keys = ["HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+            "HKEY_CURRENT_USER\\Software\\Windows7Sim",
+            "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+            "HKEY_LOCAL_MACHINE\\SOFTWARE\\Windows7Sim\\System"]
+    default = {
+        keys[0]: {"ShellState": "1", "LastWallpaper": "win7", "HideDesktopIcons": "0"},
+        keys[1]: {"User": "Administrator", "Edition": "Ultimate", "AutoUpdate": "1"},
+        keys[2]: {"ProductName": "Windows 7", "CurrentBuild": "7601", "CSDVersion": "Service Pack 1"},
+        keys[3]: {"SafeMode": "0", "BootTimeout": "30", "Volume": str(app.volume)},
+    }
+    path, data = w7_tool_store(app, "注册表", {"values": default})
+    if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
+        data = {"values": default}
+    for k in keys:
+        data["values"].setdefault(k, {})
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="both", expand=True, padx=(6, 0))
+    lb = w7_tool_list(left, height=14, width=44); lb.pack(fill="both", expand=True)
+    for k in keys: lb.insert("end", k)
+    cur = [0, -1]
+    vlb = w7_tool_list(right, height=9, width=36); vlb.pack(fill="both", expand=True)
+    row = tk.Frame(right, bg="#F3F6FA"); row.pack(fill="x", pady=2)
+    tk.Label(row, text="名称", bg="#F3F6FA", font=F(8)).pack(side="left")
+    ne = tk.Entry(row, font=F(9), width=12); ne.pack(side="left", padx=2)
+    tk.Label(row, text="数据", bg="#F3F6FA", font=F(8)).pack(side="left")
+    ve = tk.Entry(row, font=F(9), width=14); ve.pack(side="left", padx=2)
+    def refresh_vals(sel=0):
+        k = keys[cur[0]]
+        vlb.delete(0, "end")
+        vnames[:] = list(data["values"][k].keys())
+        for n in vnames:
+            vlb.insert("end", "%s    REG_SZ    %s" % (n, data["values"][k][n]))
+        if vnames:
+            vlb.selection_set(max(0, min(sel, len(vnames) - 1)))
+    vnames = []
+    def show_key(e=None):
+        s = lb.curselection()
+        if s: cur[0] = s[0]; refresh_vals(0)
+    def show_val(e=None):
+        s = vlb.curselection()
+        if not s: return
+        cur[1] = s[0]; n = vnames[s[0]]
+        ne.delete(0, "end"); ne.insert(0, n)
+        ve.delete(0, "end"); ve.insert(0, str(data["values"][keys[cur[0]]].get(n, "")))
+    def apply_val():
+        k = keys[cur[0]]; n = ne.get().strip(); v = ve.get()
+        if not n: return
+        data["values"][k][n] = v; w7_tool_save(path, data); refresh_vals(cur[1]); status.configure(text="已修改：" + n)
+    def add_val():
+        k = keys[cur[0]]
+        nm = "NewValue%d" % (len(data["values"][k]) + 1)
+        data["values"][k][nm] = ""; w7_tool_save(path, data); refresh_vals(len(data["values"][k]) - 1)
+        ne.delete(0, "end"); ne.insert(0, nm); ve.delete(0, "end")
+    def del_val():
+        s = vlb.curselection()
+        if not s: return
+        n = vnames[s[0]]; data["values"][keys[cur[0]]].pop(n, None)
+        w7_tool_save(path, data); refresh_vals(0); status.configure(text="已删除值：" + n)
+    lb.bind("<<ListboxSelect>>", show_key); vlb.bind("<<ListboxSelect>>", show_val)
+    for lab, cb in (("新建值", add_val), ("修改", apply_val), ("删除值", del_val)):
+        XPButton(row, lab, command=cb, width=58, height=23).pack(side="left", padx=1)
+    lb.selection_set(0); refresh_vals(0)
+
+
+def build_sysrestore(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "系统还原", "创建还原点并恢复到以前的状态")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    lb = w7_tool_list(body, height=12, width=60); lb.pack(fill="both", expand=True, pady=4)
+    points = []
+    def refresh():
+        lb.delete(0, "end"); points.clear()
+        for b in backup_list():
+            points.append(b)
+            lb.insert("end", "%s    %s    剩余 %d 天" % (b.get("created", ""), b.get("note", "系统备份"), int(b.get("days_left") or 0)))
+        status.configure(text="系统还原 · 共有 %d 个还原点" % len(points))
+    def create():
+        res = backup_create(app, note="系统还原点")
+        if res.get("ok") if isinstance(res, dict) else res:
+            refresh(); status.configure(text="已创建系统还原点")
+            app.msgbox("系统还原", "已创建新的系统还原点。\\n备份保留 10 天后自动删除。", "info")
+        else:
+            app.msgbox("系统还原", "创建还原点失败：%s" % ((res or {}).get("error") if isinstance(res, dict) else res), "error")
+    def restore():
+        s = lb.curselection()
+        if not s:
+            app.msgbox("系统还原", "请先选中一个还原点。", "info"); return
+        b = points[s[0]]
+        def done(v):
+            if not v: return
+            ok = backup_restore(app, b["path"])
+            refresh(); status.configure(text="系统还原完成" if ok else "系统还原失败")
+            app.msgbox("系统还原", "已还原到选中的还原点。" if ok else "还原失败，请检查备份文件。", "info" if ok else "error")
+        app.msgbox("系统还原", "确定要还原到 %s 的系统还原点吗？\\n当前文件和设置会被备份内容替换。" % b.get("created", ""), "warn",
+                   [("还原", True, True), ("取消", False, False)], on_result=done)
+    XPButton(top, "创建还原点", command=create, width=90, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "系统还原...", command=restore, width=90, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "刷新", command=refresh, width=56, height=24).pack(side="left", padx=2, pady=4)
+    refresh()
+
+
+def build_defender(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Defender", "保护计算机免受恶意软件侵害")
+    path, st = w7_tool_store(app, "Windows Defender", {"defs": "1.341.210", "quarantine": [], "history": []})
+    if not isinstance(st, dict):
+        st = {"defs": "1.341.210", "quarantine": [], "history": []}
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(10, True), anchor="w")
+    info.pack(fill="x", pady=6)
+    lb = w7_tool_list(body, height=12, width=64); lb.pack(fill="both", expand=True)
+    cv = tk.Canvas(body, bg="#FFFFFF", height=16, highlightthickness=0)
+    cv.pack(fill="x", pady=4)
+    def refresh():
+        lb.delete(0, "end")
+        for q in st.get("quarantine", []):
+            lb.insert("end", "隔离：" + str(q))
+        for h in st.get("history", [])[-10:]:
+            lb.insert("end", "记录：" + str(h))
+        info.configure(text="病毒和间谍软件定义：%s    状态：实时保护已启用    隔离项目：%d" % (st.get("defs", "1.0"), len(st.get("quarantine", []))))
+    def run_scan(full=False):
+        files = w7_tool_files(app)
+        if full:
+            files = [(n, p) for r, ds, fs in os.walk(app.fs_root) for n in fs for p in [os.path.join(r, n)]]
+        cv.delete("all"); cv.create_rectangle(0, 5, 0, 15, fill="#2E8B57", outline="")
+        def step(i=0):
+            if not win.alive: return
+            if i >= len(files):
+                cv.delete("all"); cv.create_rectangle(0, 5, max(10, cv.winfo_width()), 15, fill="#2E8B57", outline="")
+                status.configure(text="扫描完成，共扫描 %d 个文件，未发现问题。" % len(files))
+                play_sound("ding"); return
+            n, p = files[i]
+            try:
+                bad = False
+                if os.path.splitext(n)[1].lower() in (".exe", ".bat", ".cmd", ".scr") or "virus" in n.lower() or "trojan" in n.lower():
+                    bad = True
+                if os.path.getsize(p) < 200000:
+                    try:
+                        if "EICAR-STANDARD-ANTIVIRUS-TEST-FILE" in open(p, "rb").read().decode("utf-8", "ignore"):
+                            bad = True
+                    except Exception:
+                        pass
+                if bad:
+                    qd = os.path.join(app.doc_dir(), "系统工具", "隔离区"); os.makedirs(qd, exist_ok=True)
+                    dst = os.path.join(qd, os.path.basename(p))
+                    try: shutil.move(p, dst)
+                    except Exception: pass
+                    st.setdefault("quarantine", []).append("%s -> %s" % (n, dst)); st.setdefault("history", []).append("%s 发现威胁并隔离" % time.strftime("%H:%M:%S"))
+                    w7_tool_save(path, st); refresh()
+            except Exception:
+                pass
+            frac = (i + 1) / float(max(1, len(files)))
+            cv.delete("all"); cv.create_rectangle(0, 5, max(10, int(cv.winfo_width() * frac)), 15, fill="#2E8B57", outline="")
+            status.configure(text="正在扫描 %d/%d：%s" % (i + 1, len(files), n))
+            win.after(15, lambda: step(i + 1))
+        step(0)
+    def update_defs():
+        st["defs"] = time.strftime("%y.%m.%d.01")
+        w7_tool_save(path, st); refresh(); status.configure(text="病毒和间谍软件定义已更新到 " + st["defs"])
+    def remove_q():
+        s = lb.curselection()
+        if not s: return
+        st.setdefault("quarantine", []).pop(0)
+        w7_tool_save(path, st); refresh(); status.configure(text="已删除隔离项目")
+    for lab, cb in (("快速扫描", lambda: run_scan(False)), ("完全扫描", lambda: run_scan(True)),
+                    ("更新定义", update_defs), ("删除隔离项", remove_q)):
+        XPButton(top, lab, command=cb, width=84, height=24).pack(side="left", padx=2, pady=4)
+    refresh()
+
+
+def build_firewall(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 防火墙", "管理入站和出站连接规则")
+    path, st = w7_tool_store(app, "防火墙", {"enabled": True, "rules": [{"name": "Internet Explorer", "port": "80/443", "action": "允许"}, {"name": "Windows Media Player", "port": "554", "action": "允许"}]})
+    if not isinstance(st, dict):
+        st = {"enabled": True, "rules": []}
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    state_lbl = tk.Label(top, text="", bg="#F3F6FA", fg="#163A70", font=F(11, True))
+    state_lbl.pack(side="left", padx=6)
+    lb = w7_tool_list(body, height=11, width=62); lb.pack(fill="both", expand=True, pady=4)
+    row = tk.Frame(body, bg="#F3F6FA"); row.pack(fill="x", pady=4)
+    name_e = tk.Entry(row, font=F(9), width=16); name_e.pack(side="left", padx=2); name_e.insert(0, "新规则")
+    port_e = tk.Entry(row, font=F(9), width=8); port_e.pack(side="left", padx=2); port_e.insert(0, "8080")
+    act_var = tk.StringVar(value="允许")
+    tk.OptionMenu(row, act_var, "允许", "阻止").pack(side="left", padx=2)
+    def refresh():
+        lb.delete(0, "end")
+        for r in st.get("rules", []):
+            lb.insert("end", "%-22s 端口 %-10s %s" % (r.get("name", ""), r.get("port", ""), r.get("action", "")))
+        state_lbl.configure(text="Windows 防火墙：%s" % ("已启用" if st.get("enabled", True) else "已关闭"))
+        status.configure(text="共 %d 条规则" % len(st.get("rules", [])))
+    def toggle():
+        st["enabled"] = not st.get("enabled", True); w7_tool_save(path, st); refresh(); status.configure(text="防火墙已" + ("启用" if st["enabled"] else "关闭"))
+    def add_rule():
+        st.setdefault("rules", []).append({"name": name_e.get().strip() or "新规则", "port": port_e.get().strip() or "80", "action": act_var.get()})
+        w7_tool_save(path, st); refresh(); status.configure(text="已添加防火墙规则")
+    def del_rule():
+        s = lb.curselection()
+        if not s: return
+        st["rules"].pop(s[0]); w7_tool_save(path, st); refresh(); status.configure(text="已删除规则")
+    XPButton(row, "启用/关闭", command=toggle, width=80, height=24).pack(side="left", padx=2)
+    XPButton(row, "添加规则", command=add_rule, width=74, height=24).pack(side="left", padx=2)
+    XPButton(row, "删除规则", command=del_rule, width=74, height=24).pack(side="left", padx=2)
+    refresh()
+
+
+def build_bitlocker(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "BitLocker 驱动器加密", "加密磁盘驱动器并生成恢复密钥")
+    path, st = w7_tool_store(app, "BitLocker", {"drives": {}})
+    if not isinstance(st, dict):
+        st = {"drives": {}}
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    drv = tk.StringVar(value="C:")
+    tk.Label(top, text="驱动器：", bg="#F3F6FA", font=F(9)).pack(side="left")
+    for d in ("C:", "D:"):
+        tk.Radiobutton(top, text=d, variable=drv, value=d, bg="#F3F6FA", font=F(9)).pack(side="left", padx=3)
+    tk.Label(top, text="密码：", bg="#F3F6FA", font=F(9)).pack(side="left", padx=(10, 2))
+    pw = tk.Entry(top, show="*", font=F(9), width=18); pw.pack(side="left"); pw.insert(0, "Win7@2026")
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(10), justify="left", anchor="w")
+    info.pack(fill="x", pady=8)
+    cv = tk.Canvas(body, bg="#FFFFFF", height=20, highlightthickness=0); cv.pack(fill="x", pady=4)
+    key_txt = tk.Text(body, height=4, font=Fm(9), bg="#FFFFFF")
+    key_txt.pack(fill="x", pady=4)
+    def refresh():
+        k = drv.get(); d = st["drives"].get(k, {})
+        info.configure(text="驱动器 %s：%s\\n加密状态：%s\\n恢复密钥：%s\\n创建时间：%s" % (
+            k, "本地磁盘", "已加密（BitLocker 已开启）" if d.get("encrypted") else "未加密",
+            d.get("key", "尚未生成"), d.get("time", "-")))
+        key_txt.delete("1.0", "end"); key_txt.insert("1.0", d.get("key", ""))
+    def encrypt():
+        k = drv.get()
+        if not pw.get().strip():
+            app.msgbox("BitLocker", "请输入驱动器密码。", "warn"); return
+        frac = [0.0]
+        def step():
+            if not win.alive: return
+            frac[0] += 0.1
+            cv.delete("all"); cv.create_rectangle(0, 8, max(8, int(cv.winfo_width() * min(1.0, frac[0]))), 18, fill="#2E74B5", outline="")
+            if frac[0] >= 1.0:
+                key = "-".join("%06d" % (int(time.time() * 1000) % 1000000) for _ in range(8))
+                st["drives"][k] = {"encrypted": True, "key": key, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+                w7_tool_save(path, st); refresh(); status.configure(text="驱动器 %s 加密完成" % k); return
+            win.after(90, step)
+        step()
+    def decrypt():
+        k = drv.get()
+        if k in st["drives"]:
+            st["drives"].pop(k, None); w7_tool_save(path, st); refresh(); status.configure(text="驱动器 %s 已解密" % k)
+    def copy_key():
+        try:
+            app.root.clipboard_clear(); app.root.clipboard_append(st["drives"].get(drv.get(), {}).get("key", ""))
+            status.configure(text="恢复密钥已复制")
+        except Exception:
+            pass
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x", pady=6)
+    XPButton(bar, "启用 BitLocker", command=encrypt, width=100, height=24).pack(side="left", padx=2)
+    XPButton(bar, "关闭 BitLocker", command=decrypt, width=100, height=24).pack(side="left", padx=2)
+    XPButton(bar, "复制恢复密钥", command=copy_key, width=96, height=24).pack(side="left", padx=2)
+    for w in (win.content,):
+        pass
+    refresh()
+    win.extra["refresh"] = refresh
+
+
+def build_credmgr(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "凭据管理器", "管理 Windows 保存的凭据")
+    path, st = w7_tool_store(app, "凭据管理器", {"items": [{"target": "home.microsoft.com", "user": "Administrator", "pass": "password", "kind": "网页凭据"}]})
+    if not isinstance(st, dict) or not isinstance(st.get("items"), list):
+        st = {"items": []}
+    lb = w7_tool_list(body, height=8, width=56); lb.pack(fill="x", pady=2)
+    form = tk.Frame(body, bg="#F3F6FA"); form.pack(fill="x", pady=4)
+    tk.Label(form, text="目标", bg="#F3F6FA", font=F(8)).grid(row=0, column=0, sticky="w")
+    tk.Label(form, text="用户名", bg="#F3F6FA", font=F(8)).grid(row=0, column=1, sticky="w")
+    tk.Label(form, text="密码", bg="#F3F6FA", font=F(8)).grid(row=0, column=2, sticky="w")
+    te = tk.Entry(form, font=F(9), width=22); te.grid(row=1, column=0, padx=2)
+    ue = tk.Entry(form, font=F(9), width=16); ue.grid(row=1, column=1, padx=2)
+    pe = tk.Entry(form, font=F(9), width=16, show="*"); pe.grid(row=1, column=2, padx=2)
+    cur = [-1]
+    def refresh(sel=0):
+        lb.delete(0, "end")
+        for it in st["items"]:
+            lb.insert("end", "%s   %s   %s" % (it.get("kind", "凭据"), it.get("target", ""), it.get("user", "")))
+        if st["items"]:
+            lb.selection_set(max(0, min(sel, len(st["items"]) - 1))); show()
+    def show(e=None):
+        s = lb.curselection()
+        if not s: return
+        cur[0] = s[0]; it = st["items"][s[0]]
+        te.delete(0, "end"); te.insert(0, it.get("target", ""))
+        ue.delete(0, "end"); ue.insert(0, it.get("user", ""))
+        pe.delete(0, "end"); pe.insert(0, it.get("pass", ""))
+    def add():
+        cur[0] = -1; te.delete(0, "end"); ue.delete(0, "end"); pe.delete(0, "end"); status.configure(text="输入新凭据后点击保存")
+    def save():
+        it = {"target": te.get().strip(), "user": ue.get().strip(), "pass": pe.get(), "kind": "网页凭据"}
+        if not it["target"]: return
+        if 0 <= cur[0] < len(st["items"]): st["items"][cur[0]] = it
+        else: st["items"].append(it); cur[0] = len(st["items"]) - 1
+        w7_tool_save(path, st); refresh(cur[0]); status.configure(text="凭据已保存")
+    def delete():
+        s = lb.curselection()
+        if not s: return
+        st["items"].pop(s[0]); w7_tool_save(path, st); refresh(); status.configure(text="凭据已删除")
+    lb.bind("<<ListboxSelect>>", show)
+    bar = tk.Frame(form, bg="#F3F6FA"); bar.grid(row=2, column=0, columnspan=3, pady=6)
+    XPButton(bar, "新建", command=add, width=62, height=24).pack(side="left", padx=2)
+    XPButton(bar, "保存", command=save, width=62, height=24).pack(side="left", padx=2)
+    XPButton(bar, "删除", command=delete, width=62, height=24).pack(side="left", padx=2)
+    refresh()
+
+
+def build_easytransfer(win, opts):
+    import zipfile
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 轻松传送", "导出或导入模拟器用户数据")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    dest = os.path.join(app.doc_dir(), "Windows Easy Transfer")
+    os.makedirs(dest, exist_ok=True)
+    lb = w7_tool_list(body, height=10, width=64); lb.pack(fill="both", expand=True, pady=4)
+    def refresh():
+        lb.delete(0, "end")
+        try:
+            for n in sorted(os.listdir(dest)):
+                if n.endswith(".easytransfer"):
+                    lb.insert("end", n)
+        except Exception:
+            pass
+        if not lb.curselection() and lb.size():
+            lb.selection_set(lb.curselection() or (0,))
+        status.configure(text="传输文件目录：" + dest)
+    def export():
+        fn = "Win7_数据_%s.easytransfer" % time.strftime("%Y%m%d_%H%M%S")
+        p = os.path.join(dest, fn)
+        cnt = 0
+        with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+            for sub in ("我的文档", "桌面", "图片", "音乐", "视频"):
+                base = os.path.join(app.fs_root, sub)
+                for r, ds, fs in os.walk(base):
+                    for f in fs:
+                        fp = os.path.join(r, f)
+                        try:
+                            z.write(fp, os.path.relpath(fp, app.fs_root)); cnt += 1
+                        except Exception:
+                            pass
+        refresh(); status.configure(text="已导出 %d 个文件到 %s" % (cnt, fn))
+    def import_file():
+        s = lb.curselection()
+        if not s: return
+        path = os.path.join(dest, lb.get(s[0]))
+        try:
+            with zipfile.ZipFile(path) as z:
+                z.extractall(app.fs_root)
+            refresh(); status.configure(text="已导入：" + os.path.basename(path))
+            app.msgbox("Windows 轻松传送", "文件和设置已导入 Windows 7 模拟器。", "info")
+        except Exception as exc:
+            app.msgbox("Windows 轻松传送", "导入失败：%s" % exc, "error")
+    for lab, cb in (("导出我的数据", export), ("导入所选文件", import_file), ("刷新", refresh)):
+        XPButton(top, lab, command=cb, width=94, height=24).pack(side="left", padx=2, pady=4)
+    refresh()
+
+
+def build_anytimeupgrade(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Anytime Upgrade", "输入产品密钥升级 Windows 7 版本")
+    path, st = w7_tool_store(app, "Anytime Upgrade", {"edition": str(app.save.get("win7_edition") or "Ultimate")})
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x", pady=6)
+    tk.Label(top, text="当前版本：Windows 7 %s" % st.get("edition", "Ultimate"), bg="#F3F6FA", font=F(10, True)).pack(anchor="w", padx=8)
+    tk.Label(top, text="选择要升级到的版本：", bg="#F3F6FA", font=F(9)).pack(anchor="w", padx=8, pady=(8, 0))
+    ed_var = tk.StringVar(value=st.get("edition", "Ultimate"))
+    for v in ("Home Premium", "Professional", "Ultimate"):
+        tk.Radiobutton(top, text="Windows 7 " + v, variable=ed_var, value=v, bg="#F3F6FA", font=F(9)).pack(anchor="w", padx=18)
+    key_e = tk.Entry(top, font=F(10), width=32); key_e.pack(anchor="w", padx=8, pady=6); key_e.insert(0, "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX")
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(10), anchor="w", justify="left")
+    info.pack(fill="x", pady=8)
+    cv = tk.Canvas(body, bg="#FFFFFF", height=20, highlightthickness=0); cv.pack(fill="x", pady=4)
+    def do_upgrade():
+        target = ed_var.get()
+        frac = [0.0]
+        def step():
+            if not win.alive: return
+            frac[0] += 0.1
+            cv.delete("all"); cv.create_rectangle(0, 8, max(8, int(cv.winfo_width() * min(1.0, frac[0]))), 18, fill="#2E74B5", outline="")
+            if frac[0] >= 1.0:
+                st["edition"] = target; w7_tool_save(path, st)
+                app.save["win7_edition"] = target
+                try: app.persist(force=True)
+                except Exception: pass
+                info.configure(text="升级完成：Windows 7 %s\\n请重新启动计算机使更改生效。" % target)
+                status.configure(text="已升级到 Windows 7 " + target)
+                app.msgbox("Windows Anytime Upgrade", "Windows 7 %s 升级完成。\\n请重新启动计算机使更改生效。" % target, "info")
+                return
+            win.after(110, step)
+        step()
+    XPButton(top, "下一步并升级", command=do_upgrade, width=110, height=26).pack(anchor="w", padx=8, pady=4)
+
+
+def build_wsearch(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 搜索", "搜索程序、文档和模拟器文件")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x", pady=4)
+    ent = tk.Entry(top, font=F(11), bg="#FFFFFF")
+    ent.pack(side="left", fill="x", expand=True, padx=(0, 4))
+    ent.insert(0, "")
+    lb = w7_tool_list(body, height=14, width=72); lb.pack(fill="both", expand=True, pady=4)
+    results = []
+    def search(*_):
+        q = ent.get().strip().lower()
+        lb.delete(0, "end"); results.clear()
+        if not q:
+            status.configure(text="输入关键词开始搜索"); return
+        for aid, d in APP_REG.items():
+            t = str(d.get("title") or "")
+            if q in t.lower() or q in aid.lower():
+                results.append(("app", aid, t)); lb.insert("end", "[程序] " + t)
+        for n, p in w7_tool_files(app):
+            if q in n.lower():
+                results.append(("file", p, n)); lb.insert("end", "[文件] " + n)
+        status.configure(text="搜索“%s”：找到 %d 个结果" % (ent.get(), len(results)))
+    def open_sel(_=None):
+        s = lb.curselection()
+        if not s: return
+        kind, target, _n = results[s[0]]
+        if kind == "app": app.open_app(target)
+        else:
+            ext = os.path.splitext(target)[1].lower()
+            if ext in W7_IMAGE_EXT:
+                app.open_app("imageviewer", path=target)
+            elif ext in (".mp3", ".wav", ".mp4", ".avi"):
+                app.open_app("wmp")
+            else:
+                app.open_app("notepad", path=target)
+    ent.bind("<Return>", search)
+    lb.bind("<Double-Button-1>", open_sel)
+    XPButton(top, "搜索", command=search, width=64, height=25).pack(side="left", padx=2)
+    enter_help = tk.Label(body, text="可搜索：记事本、画图、控制面板、磁盘清理，以及模拟器中的文档、图片、音乐和视频", bg="#F3F6FA", fg="#6B7C90", font=F(8), anchor="w")
+    enter_help.pack(fill="x", pady=(4, 0))
+    status.configure(text="Windows 搜索 · 输入关键词后按 Enter")
+
+
+
+def build_rdp(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "远程桌面连接", "连接到另一台计算机的远程桌面")
+    form = tk.Frame(body, bg="#F3F6FA"); form.pack(fill="x", pady=8)
+    tk.Label(form, text="计算机：", bg="#F3F6FA", font=F(9)).grid(row=0, column=0, sticky="e", pady=4)
+    ce = tk.Entry(form, font=F(10), width=30); ce.grid(row=0, column=1, sticky="w"); ce.insert(0, "192.168.1.100")
+    tk.Label(form, text="用户名：", bg="#F3F6FA", font=F(9)).grid(row=1, column=0, sticky="e", pady=4)
+    ue = tk.Entry(form, font=F(10), width=30); ue.grid(row=1, column=1, sticky="w"); ue.insert(0, "Administrator")
+    tk.Label(form, text="密码：", bg="#F3F6FA", font=F(9)).grid(row=2, column=0, sticky="e", pady=4)
+    pe = tk.Entry(form, font=F(10), width=30, show="*"); pe.grid(row=2, column=1, sticky="w")
+    cv = tk.Canvas(body, bg="#0B1E33", highlightthickness=0, height=200)
+    cv.pack(fill="both", expand=True, pady=6)
+    def connect():
+        host = ce.get().strip()
+        if not host:
+            app.msgbox("远程桌面连接", "请输入计算机名或 IP 地址。", "warn"); return
+        cv.delete("all")
+        w, h = max(400, cv.winfo_width()), 180
+        cv.create_rectangle(0, 0, w, h, fill="#0B1E33", outline="")
+        cv.create_text(w // 2, h // 2 - 22, text="正在连接 %s ..." % host, fill="#FFFFFF", font=F(13, True))
+        bar = cv.create_rectangle(w // 2 - 130, h // 2 + 12, w // 2 - 130, h // 2 + 24, fill="#4CD964", outline="")
+        frac = [0.0]
+        def step():
+            if not win.alive: return
+            frac[0] += 0.12
+            cv.coords(bar, w // 2 - 130, h // 2 + 12, w // 2 - 130 + int(260 * min(1.0, frac[0])), h // 2 + 24)
+            if frac[0] >= 1.0:
+                cv.delete("all")
+                cv.create_rectangle(0, 0, w, h, fill="#1D6F42", outline="")
+                cv.create_text(w // 2, h // 2 - 20, text="已连接到 %s" % host, fill="#FFFFFF", font=F(14, True))
+                cv.create_text(w // 2, h // 2 + 18, text="远程会话：%s  ·  分辨率 1400×900  ·  本地模拟远程桌面" % ue.get(), fill="#E6F4EA", font=F(9))
+                status.configure(text="远程桌面会话已连接：" + host)
+                play_sound("ding"); return
+            win.after(85, step)
+        step()
+    bf = tk.Frame(body, bg="#F3F6FA"); bf.pack(fill="x", pady=4)
+    XPButton(bf, "连接", command=connect, width=82, height=26).pack(side="left", padx=8)
+    XPButton(bf, "断开", command=lambda: (cv.delete("all"), status.configure(text="已断开远程桌面连接")), width=82, height=26).pack(side="left", padx=2)
+
+
+def build_powershell(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows PowerShell", "Windows PowerShell 2.0", bg="#012456")
+    out = tk.Text(body, bg="#012456", fg="#EEEEEE", insertbackground="#FFFFFF", font=Fm(10), wrap="word", relief="flat")
+    out.pack(fill="both", expand=True)
+    out.insert("end", "Windows PowerShell\\n版权所有 (C) 2009 Microsoft Corporation。保留所有权利。\\n\\n输入 help 查看可用命令。\\n\\n")
+    row = tk.Frame(body, bg="#012456"); row.pack(fill="x", pady=(4, 0))
+    ps = tk.Label(row, text="PS C:\\Users\\Administrator>", bg="#012456", fg="#FFFF00", font=Fm(10))
+    ps.pack(side="left")
+    ent = tk.Entry(row, bg="#012456", fg="#FFFFFF", insertbackground="#FFFFFF", font=Fm(10), relief="flat")
+    ent.pack(side="left", fill="x", expand=True)
+    ent.focus_set()
+    hist = []
+    def run(*_):
+        cmd = ent.get().strip(); ent.delete(0, "end")
+        if not cmd: return
+        hist.append(cmd)
+        out.insert("end", "PS C:\\Users\\Administrator> " + cmd + "\\n")
+        c = cmd.lower()
+        try:
+            if c in ("cls", "clear", "clear-host"):
+                out.delete("1.0", "end")
+            elif c in ("help", "get-help"):
+                out.insert("end", "可用命令：\\n  Get-Date       显示当前日期时间\\n  Get-Location   显示当前路径\\n  Get-Process    显示模拟进程\\n  Get-Service    显示服务状态\\n  Get-ChildItem  列出模拟器文件 (dir/ls)\\n  Get-ComputerInfo / systeminfo  系统信息\\n  ipconfig       网络配置\\n  whoami         当前用户\\n  echo 文本      输出文本\\n  calc 表达式    计算数学表达式\\n  start 应用ID   启动应用（notepad/paint/calc）\\n  ver            系统版本\\n")
+            elif c in ("get-date", "date"):
+                out.insert("end", time.strftime("%Y-%m-%d %H:%M:%S") + "\\n")
+            elif c in ("get-location", "pwd"):
+                out.insert("end", os.path.join(app.fs_root, "Users", "Administrator") + "\\n")
+            elif c in ("get-process", "ps", "tasklist"):
+                out.insert("end", "Handles  NPM(K)  PM(K)  WS(K)  CPU(s)  Id  ProcessName\\n-------  ------  -----  -----  ------  --  -----------\\n    128       9   5420  12880    0.42  1320  explorer\\n     96       7   4210   9650    0.18  1100  dwm\\n     88       6   3020   6120    0.07 %d  python\\n" % os.getpid())
+            elif c in ("get-service", "services"):
+                out.insert("end", "Status   Name               DisplayName\\n------   ----               -----------\\nRunning  AudioSrv           Windows Audio\\nRunning  Dhcp               DHCP Client\\nRunning  EventLog           Windows Event Log\\nRunning  Themes             Themes\\nStopped  Fax                Fax\\n")
+            elif c in ("dir", "ls", "get-childitem", "gci"):
+                out.insert("end", "    目录: C:\\\\Users\\\\Administrator\\n\\nMode   LastWriteTime      Length Name\\n----   -------------      ------ ----\\n")
+                for n, p in w7_tool_files(app)[:30]:
+                    try: sz = os.path.getsize(p)
+                    except Exception: sz = 0
+                    out.insert("end", "-----  %s  %8d %s\\n" % (time.strftime("%Y/%m/%d %H:%M", time.localtime(os.path.getmtime(p))), sz, n))
+            elif c in ("systeminfo", "get-computerinfo"):
+                mem, total = _w7_mem_mb()
+                out.insert("end", "主机名:                 WIN7-PC\\nOS 名称:                Windows 7 Ultimate\\nOS 版本:                6.1.7601 Service Pack 1\\n系统类型:               x64-based PC\\n物理内存总量:           %d MB\\n可用物理内存:           %d MB\\n" % (total, total - mem))
+            elif c == "ipconfig":
+                out.insert("end", "Windows IP 配置\\n\\n以太网适配器 本地连接:\\n   连接特定 DNS 后缀 . : localdomain\\n   IPv4 地址 . . . . . . . : 192.168.1.88\\n   子网掩码 . . . . . . . : 255.255.255.0\\n   默认网关 . . . . . . . : 192.168.1.1\\n")
+            elif c == "whoami":
+                out.insert("end", "win7-pc\\\\administrator\\n")
+            elif c == "ver":
+                out.insert("end", "Microsoft Windows [版本 6.1.7601]\\n")
+            elif c.startswith("echo "):
+                out.insert("end", cmd[5:] + "\\n")
+            elif c.startswith("calc "):
+                ex = cmd[5:].strip()
+                if re.fullmatch(r"[0-9eE+\\-*/().% ]+", ex):
+                    out.insert("end", str(eval(ex, {"__builtins__": {}}, {})) + "\\n")
+                else:
+                    out.insert("end", "表达式无效。\\n")
+            elif c.startswith("start "):
+                aid = cmd.split(None, 1)[1].strip()
+                amap = {"notepad": "notepad", "paint": "mspaint", "calc": "calc", "explorer": "explorer"}
+                real = amap.get(aid.lower(), aid)
+                if real in APP_REG:
+                    app.open_app(real); out.insert("end", "已启动 " + aid + "\\n")
+                else:
+                    out.insert("end", "找不到应用：" + aid + "\\n")
+            else:
+                out.insert("end", "%s : 无法将“%s”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。\\n" % (cmd.split()[0], cmd.split()[0]))
+        except Exception as exc:
+            out.insert("end", "错误：" + str(exc) + "\\n")
+        out.see("end"); status.configure(text="PowerShell 就绪")
+    ent.bind("<Return>", run)
+    ent.bind("<Up>", lambda e: (ent.delete(0, "end"), ent.insert(0, hist[-1])) if hist else None)
+    def key(e):
+        if e.keysym in ("Return",):
+            run()
+        return "break"
+    ent.bind("<Return>", lambda e: run() or "break")
+    status.configure(text="Windows PowerShell 2.0")
+
+
+def build_magnifier(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "放大镜", "放大屏幕区域（跟随鼠标）")
+    zoom = [2]
+    cv = tk.Canvas(body, bg="#000000", highlightthickness=0, height=250); cv.pack(fill="both", expand=True, pady=4)
+    info = tk.Label(body, text="放大镜已启动：将鼠标移到要查看的区域，窗口会显示放大画面。", bg="#F3F6FA", fg="#163A70", font=F(9), anchor="w")
+    info.pack(fill="x", pady=2)
+    top = tk.Toplevel(app.root)
+    top.title("放大镜视图")
+    top.attributes("-topmost", True)
+    try: top.geometry("360x300+40+40")
+    except Exception: pass
+    top.configure(bg="#000000")
+    tcv = tk.Canvas(top, bg="#000000", highlightthickness=0); tcv.pack(fill="both", expand=True)
+    lab = tk.Label(top, text="放大镜视图（跟随鼠标）", bg="#0B1E33", fg="#FFFFFF", font=F(8)); lab.pack(fill="x")
+    st = {"on": True, "photo": None}
+    def stop():
+        st["on"] = False
+        try: top.destroy()
+        except Exception: pass
+        win.extra["stop"] = lambda: None
+    def close_win():
+        stop()
+        try: win.close()
+        except Exception: pass
+    win.extra["stop"] = stop
+    win.before_close = stop
+    try: top.protocol("WM_DELETE_WINDOW", lambda: setattr(st, "on", False))
+    except Exception: pass
+    def upd():
+        if not win.alive or not st["on"]:
+            return
+        try:
+            if not top.winfo_exists():
+                st["on"] = False; return
+            x = app.root.winfo_pointerx(); y = app.root.winfo_pointery()
+            sw, sh = app.root.winfo_screenwidth(), app.root.winfo_screenheight()
+            z = zoom[0]; ww, hh = 150 // z * 2, 130 // z * 2
+            x0 = max(0, min(sw - ww, x - ww // 2)); y0 = max(0, min(sh - hh, y - hh // 2))
+            try:
+                from PIL import ImageGrab, ImageTk
+                im = ImageGrab.grab(bbox=(x0, y0, x0 + ww, y0 + hh))
+                im = im.resize((ww * z, hh * z))
+                ph = ImageTk.PhotoImage(im)
+                st["photo"] = ph
+                tcv.delete("all")
+                tcv.create_image(0, 0, image=ph, anchor="nw")
+                cv.delete("all")
+                cv.create_image(0, 0, image=ph, anchor="nw")
+            except Exception:
+                tcv.delete("all")
+                tcv.create_text(180, 140, text="放大区域 %d,%d  ×%d\\n（当前环境无法抓屏，显示放大坐标）" % (x, y, z), fill="#FFFFFF", justify="center")
+            status.configure(text="放大镜 ×%d · 鼠标 (%d, %d)" % (z, x, y))
+        except Exception:
+            pass
+        win.after(220, upd)
+    def zoom_in():
+        zoom[0] = min(8, zoom[0] + 1); status.configure(text="放大镜 ×%d" % zoom[0])
+    def zoom_out():
+        zoom[0] = max(1, zoom[0] - 1); status.configure(text="放大镜 ×%d" % zoom[0])
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x", pady=2)
+    XPButton(bar, "放大", command=zoom_in, width=60, height=24).pack(side="left", padx=2)
+    XPButton(bar, "缩小", command=zoom_out, width=60, height=24).pack(side="left", padx=2)
+    XPButton(bar, "关闭放大镜", command=close_win, width=94, height=24).pack(side="left", padx=2)
+    upd()
+
+
+def build_osk(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "屏幕键盘", "使用鼠标点击屏幕键盘输入文字")
+    ta = tk.Text(body, height=5, font=F(12), bg="#FFFFFF")
+    ta.pack(fill="x", pady=(0, 6))
+    ta.insert("1.0", "在此输入，或点击其他窗口的输入框...")
+    kb = tk.Frame(body, bg="#E3ECF7"); kb.pack(fill="both", expand=True)
+    shift = [False]
+    rows = ["1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"]
+    cur = [ta]
+    def on_focus(e):
+        cur[0] = e.widget
+    def set_target(w):
+        cur[0] = w
+    ta.bind("<FocusIn>", on_focus)
+    def press(ch):
+        w = cur[0]
+        try:
+            if w and w.winfo_exists():
+                w.focus_set()
+                if ch == "BACK":
+                    if isinstance(w, tk.Text):
+                        idx = w.index("insert"); w.delete("%s-1c" % idx, idx)
+                    else:
+                        p = w.index("insert")
+                        if p > 0: w.delete(p - 1, p)
+                elif ch == "ENTER":
+                    if isinstance(w, tk.Text): w.insert("insert", "\\n")
+                    else:
+                        try: w.event_generate("<Return>")
+                        except Exception: pass
+                elif ch == "SPACE":
+                    w.insert("insert", " ")
+                elif ch == "TAB":
+                    if isinstance(w, tk.Text): w.insert("insert", "    ")
+                elif ch == "SHIFT":
+                    shift[0] = not shift[0]
+                    for b in letter_keys: b.configure(text=b.cget("text").swapcase())
+                    status.configure(text="Shift " + ("开启" if shift[0] else "关闭"))
+                else:
+                    w.insert("insert", ch)
+            status.configure(text="已输入：" + ch)
+        except Exception:
+            pass
+    letter_keys = []
+    for r, row in enumerate(rows):
+        f = tk.Frame(kb, bg="#E3ECF7"); f.pack(pady=3)
+        if r == 3:
+            for t, ch in (("Tab", "TAB"), ("Caps", "CAPS"), ("Shift", "SHIFT")):
+                b = tk.Button(f, text=t, command=lambda c=ch: press(c), width=6, height=2, font=F(8), bg="#F7FAFF")
+                b.pack(side="left", padx=2)
+                if t == "Shift": letter_keys.append(b)
+        for ch in row:
+            b = tk.Button(f, text=ch, command=lambda c=ch: press(c), width=3, height=2, font=F(9), bg="#FFFFFF")
+            b.pack(side="left", padx=1)
+            if r in (1, 2, 3) and ch.isalpha(): letter_keys.append(b)
+        if r == 3:
+            b = tk.Button(f, text="Shift", command=lambda: press("SHIFT"), width=6, height=2, font=F(8), bg="#F7FAFF")
+            b.pack(side="left", padx=2); letter_keys.append(b)
+    f = tk.Frame(kb, bg="#E3ECF7"); f.pack(pady=3)
+    for t, ch, wd in (("Win", "WIN", 4), ("Alt", "ALT", 4), ("空格", "SPACE", 18), ("Alt", "ALT", 4), ("Enter", "ENTER", 6), ("退格", "BACK", 6)):
+        tk.Button(f, text=t, command=lambda c=ch: press(c), width=wd, height=2, font=F(8), bg="#F7FAFF").pack(side="left", padx=2)
+    status.configure(text="屏幕键盘就绪 · 点击按键输入到当前焦点输入框")
+
+
+def build_narrator(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "讲述人", "朗读屏幕文本（本地提示音模拟）")
+    path, st = w7_tool_store(app, "讲述人", {"on": False, "speed": 50, "volume": 80, "voice": "Microsoft Anna - English (United States)"})
+    if not isinstance(st, dict):
+        st = {"on": False, "speed": 50, "volume": 80, "voice": "Microsoft Anna"}
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x", pady=6)
+    tk.Label(top, text="语音：", bg="#F3F6FA", font=F(9)).pack(side="left")
+    vv = tk.StringVar(value=st.get("voice", "Microsoft Anna"))
+    tk.OptionMenu(top, vv, "Microsoft Anna - English (United States)", "Microsoft Lili - Chinese (Simplified)").pack(side="left", padx=2)
+    tk.Label(top, text="速度", bg="#F3F6FA", font=F(9)).pack(side="left", padx=(10, 0))
+    sv = tk.Scale(top, from_=0, to=100, orient="horizontal", length=140, bg="#F3F6FA", highlightthickness=0)
+    sv.set(st.get("speed", 50)); sv.pack(side="left")
+    tk.Label(top, text="音量", bg="#F3F6FA", font=F(9)).pack(side="left")
+    vol = tk.Scale(top, from_=0, to=100, orient="horizontal", length=140, bg="#F3F6FA", highlightthickness=0)
+    vol.set(st.get("volume", 80)); vol.pack(side="left")
+    box = tk.Text(body, height=10, font=F(10), bg="#FFFFFF", wrap="word")
+    box.pack(fill="both", expand=True, pady=4)
+    box.insert("1.0", "讲述人会朗读当前页面和输入框中的内容。\\n点击下方“朗读当前内容”可测试。\\n")
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(9), anchor="w")
+    info.pack(fill="x", pady=4)
+    on = [bool(st.get("on"))]
+    def update_btn():
+        btn.text = "停止讲述" if on[0] else "开始讲述"
+        try: btn._redraw()
+        except Exception: pass
+    def speak(txt=None):
+        msg = txt if txt is not None else (box.get("1.0", "end-1c") or "讲述人已就绪")
+        info.configure(text="正在朗读：" + msg[:120].replace("\\n", " "))
+        try:
+            if on[0] or txt is not None:
+                app.root.bell()
+        except Exception:
+            pass
+        status.configure(text="讲述人：" + ("开启" if on[0] else "关闭"))
+    def toggle():
+        on[0] = not on[0]
+        st["on"] = on[0]; w7_tool_save(path, st)
+        update_btn()
+        if on[0]:
+            speak("讲述人已开启")
+        else:
+            info.configure(text="讲述人已关闭"); status.configure(text="讲述人已关闭")
+    def save_cfg():
+        st["speed"] = sv.get(); st["volume"] = vol.get(); st["voice"] = vv.get(); w7_tool_save(path, st)
+        status.configure(text="讲述人设置已保存")
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x", pady=2)
+    btn = XPButton(bar, "开始讲述", command=toggle, width=84, height=24); btn.pack(side="left", padx=2)
+    XPButton(bar, "朗读当前内容", command=lambda: speak(), width=100, height=24).pack(side="left", padx=2)
+    XPButton(bar, "保存设置", command=save_cfg, width=76, height=24).pack(side="left", padx=2)
+    update_btn()
+
+
+def build_speechrec(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 语音识别", "用语音命令控制计算机（本地模拟）")
+    path, st = w7_tool_store(app, "语音识别", {"commands": ["打开记事本", "打开画图", "打开计算器", "打开资源管理器", "显示桌面"]})
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x", pady=4)
+    state = tk.Label(body, text="语音识别已停止", bg="#F3F6FA", fg="#163A70", font=F(11, True), anchor="w")
+    state.pack(fill="x", pady=4)
+    out = tk.Text(body, height=9, font=F(9), bg="#FFFFFF", wrap="word"); out.pack(fill="both", expand=True, pady=4)
+    row = tk.Frame(body, bg="#F3F6FA"); row.pack(fill="x", pady=4)
+    ent = tk.Entry(row, font=F(10), width=28); ent.pack(side="left", padx=2); ent.insert(0, "打开记事本")
+    on = [False]
+    def execute(cmd):
+        cmd = cmd.strip()
+        mp = (("记事本", "notepad"), ("画图", "mspaint"), ("计算器", "calc"), ("资源管理器", "explorer"),
+              ("控制面板", "control"), ("任务管理器", "taskmgr"), ("便笺", "stickynotes"), ("截图", "snipping"))
+        out.insert("end", "你说：" + cmd + "\\n")
+        for k, aid in mp:
+            if k in cmd and ("打开" in cmd or "启动" in cmd or k == cmd):
+                out.insert("end", "系统：正在打开 " + k + " ...\\n")
+                try: app.open_app(aid)
+                except Exception: pass
+                break
+        else:
+            if "显示桌面" in cmd:
+                out.insert("end", "系统：显示桌面\\n")
+            elif "关闭" in cmd:
+                out.insert("end", "系统：已执行关闭命令\\n")
+            else:
+                out.insert("end", "系统：无法识别该命令，请尝试“打开记事本”。\\n")
+        out.see("end"); status.configure(text="语音识别：" + cmd)
+    def toggle():
+        on[0] = not on[0]
+        btn.configure(text="停止听写" if on[0] else "开始听写")
+        state.configure(text="正在聆听（本地模拟）..." if on[0] else "语音识别已停止")
+        status.configure(text="语音识别已" + ("启动" if on[0] else "停止"))
+    def say():
+        if not on[0]:
+            out.insert("end", "系统：请先点击“开始听写”。\\n"); out.see("end"); return
+        c = ent.get().strip()
+        if c: execute(c)
+    btn = XPButton(top, "开始听写", command=toggle, width=86, height=26); btn.pack(side="left", padx=2)
+    XPButton(top, "模拟说这句话", command=say, width=104, height=26).pack(side="left", padx=2)
+    XPButton(row, "发送", command=say, width=62, height=24).pack(side="left", padx=2)
+    ent.bind("<Return>", lambda e: say())
+    out.insert("end", "语音识别命令示例：" + "、".join(st.get("commands", [])) + "\\n")
+
+
+def build_synccenter(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "同步中心", "管理同步项目与离线文件")
+    path, st = w7_tool_store(app, "同步中心", {"items": [{"name": "脱机文件", "status": "已同步", "time": "-"}, {"name": "我的文档同步", "status": "需要同步", "time": "-"}]})
+    if not isinstance(st, dict) or not isinstance(st.get("items"), list):
+        st = {"items": []}
+    lb = w7_tool_list(body, height=11, width=64); lb.pack(fill="both", expand=True, pady=4)
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cur = [-1]
+    def refresh():
+        lb.delete(0, "end")
+        for it in st["items"]:
+            lb.insert("end", "%-18s  %-10s  %s" % (it.get("name", ""), it.get("status", ""), it.get("time", "")))
+        status.configure(text="同步中心 · %d 个同步项目" % len(st["items"]))
+    def add_pair():
+        d = tk.Toplevel(win); d.title("添加同步项目"); d.geometry("300x160")
+        tk.Label(d, text="同步项目名称：").pack(anchor="w", padx=10, pady=(10, 0))
+        e = tk.Entry(d); e.pack(fill="x", padx=10); e.insert(0, "文件夹同步_%d" % (len(st["items"]) + 1))
+        def ok():
+            nm = e.get().strip() or "新同步项目"
+            st["items"].append({"name": nm, "status": "需要同步", "time": "-"})
+            w7_tool_save(path, st); d.destroy(); refresh(); status.configure(text="已添加同步项目：" + nm)
+        XPButton(d, "确定", command=ok, width=70, height=24).pack(pady=10)
+    def sync_now():
+        s = lb.curselection()
+        targets = [s[0]] if s else list(range(len(st["items"])))
+        if not targets: return
+        frac = [0]
+        def step():
+            if not win.alive: return
+            if frac[0] < len(targets):
+                it = st["items"][targets[frac[0]]]
+                it["status"] = "正在同步"; it["time"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                refresh(); frac[0] += 1; win.after(160, step)
+            else:
+                for i in targets: st["items"][i]["status"] = "已同步"
+                w7_tool_save(path, st); refresh(); status.configure(text="同步完成 · %d 个项目已是最新" % len(targets)); play_sound("ding")
+        step()
+    def remove():
+        s = lb.curselection()
+        if not s: return
+        st["items"].pop(s[0]); w7_tool_save(path, st); refresh()
+    lb.bind("<<ListboxSelect>>", lambda e: cur.__setitem__(0, lb.curselection()[0] if lb.curselection() else -1))
+    for lab, cb in (("添加项目", add_pair), ("立即同步", sync_now), ("删除项目", remove)):
+        XPButton(top, lab, command=cb, width=84, height=24).pack(side="left", padx=2, pady=4)
+    refresh()
+
+
+def build_mobility(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows 移动中心", "亮度 · 音量 · 无线网络 · 电池 · 电源")
+    path, st = w7_tool_store(app, "移动中心", {"brightness": 80, "volume": int(getattr(app, "volume", 80)), "wifi": True, "airplane": False, "power": "平衡"})
+    if not isinstance(st, dict):
+        st = {"brightness": 80, "volume": 80, "wifi": True, "airplane": False, "power": "平衡"}
+    pane = tk.Frame(body, bg="#F3F6FA"); pane.pack(fill="both", expand=True, padx=10, pady=8)
+    tk.Label(pane, text="显示亮度", bg="#F3F6FA", font=F(9, True), anchor="w").pack(fill="x")
+    br = tk.Scale(pane, from_=10, to=100, orient="horizontal", bg="#F3F6FA", highlightthickness=0)
+    br.set(st.get("brightness", 80)); br.pack(fill="x", pady=(0, 8))
+    tk.Label(pane, text="音量", bg="#F3F6FA", font=F(9, True), anchor="w").pack(fill="x")
+    vo = tk.Scale(pane, from_=0, to=100, orient="horizontal", bg="#F3F6FA", highlightthickness=0)
+    vo.set(st.get("volume", 80)); vo.pack(fill="x", pady=(0, 8))
+    row = tk.Frame(pane, bg="#F3F6FA"); row.pack(fill="x", pady=4)
+    wifi_b = tk.Label(row, text="无线网络：开", bg="#D6E9FF", font=F(9, True), width=18, relief="groove", cursor="hand2")
+    wifi_b.pack(side="left", padx=(0, 6))
+    air_b = tk.Label(row, text="飞行模式：关", bg="#E4ECF6", font=F(9, True), width=18, relief="groove", cursor="hand2")
+    air_b.pack(side="left", padx=6)
+    tk.Label(row, text="电源计划：", bg="#F3F6FA", font=F(9)).pack(side="left", padx=(12, 2))
+    pv = tk.StringVar(value=st.get("power", "平衡"))
+    tk.OptionMenu(row, pv, "节能", "平衡", "高性能").pack(side="left")
+    info = tk.Label(pane, text="", bg="#F3F6FA", fg="#163A70", font=F(9), anchor="w", justify="left")
+    info.pack(fill="x", pady=8)
+    def save():
+        st["brightness"] = br.get(); st["volume"] = vo.get(); st["wifi"] = st.get("wifi", True); st["airplane"] = st.get("airplane", False); st["power"] = pv.get()
+        w7_tool_save(path, st)
+        try:
+            app.volume = int(vo.get()); app.save["volume"] = app.volume; app.persist(force=True)
+        except Exception:
+            pass
+    def upd():
+        wifi_b.configure(text="无线网络：" + ("开" if st.get("wifi", True) else "关"), bg="#D6E9FF" if st.get("wifi", True) else "#E4ECF6")
+        air_b.configure(text="飞行模式：" + ("开" if st.get("airplane", False) else "关"), bg="#FFE0B2" if st.get("airplane", False) else "#E4ECF6")
+        nets = "已连接：HomeWiFi-5G" if st.get("wifi", True) and not st.get("airplane", False) else "无线网络已关闭"
+        info.configure(text="%s\\n电池：86%%（已接通电源）\\n当前电源计划：%s\\n亮度：%d%%  音量：%d%%" % (nets, st.get("power", "平衡"), br.get(), vo.get()))
+        status.configure(text="移动中心设置已应用")
+    def toggle_wifi(e=None):
+        st["wifi"] = not st.get("wifi", True); save(); upd()
+    def toggle_air(e=None):
+        st["airplane"] = not st.get("airplane", False); save(); upd()
+    def changed(v=None):
+        save(); upd()
+    wifi_b.bind("<Button-1>", toggle_wifi); air_b.bind("<Button-1>", toggle_air)
+    br.configure(command=changed); vo.configure(command=changed)
+    tk.Button(pane, text="应用设置", command=changed, font=F(9), bg="#E4ECF6").pack(anchor="w", pady=4)
+    win.extra["refresh"] = upd
+    upd()
+
+
+def build_projection(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "连接到投影仪", "选择投影显示模式")
+    path, st = w7_tool_store(app, "投影", {"mode": "仅计算机"})
+    if not isinstance(st, dict):
+        st = {"mode": "仅计算机"}
+    cv = tk.Canvas(body, bg="#F3F6FA", height=150, highlightthickness=0); cv.pack(fill="x", pady=6)
+    modes = ["仅计算机", "复制", "扩展", "仅投影仪"]
+    mv = tk.StringVar(value=st.get("mode", "仅计算机"))
+    def draw():
+        cv.delete("all")
+        w = max(420, cv.winfo_width())
+        m = mv.get(); cx = w // 2
+        cv.create_rectangle(cx - 120, 30, cx - 10, 105, outline="#2C5F9E", width=2, fill="#FFFFFF")
+        cv.create_text(cx - 65, 118, text="计算机", fill="#23364D", font=F(9))
+        cv.create_rectangle(cx + 10, 30, cx + 120, 105, outline="#2C5F9E", width=2, fill="#FFFFFF")
+        cv.create_text(cx + 65, 118, text="投影仪", fill="#23364D", font=F(9))
+        if m in ("复制", "仅投影仪"):
+            cv.create_rectangle(cx + 18, 38, cx + 112, 97, fill="#BBD9FA", outline="")
+            cv.create_text(cx + 65, 68, text="桌面镜像", fill="#123A6B", font=F(8))
+        if m == "仅计算机":
+            cv.create_rectangle(cx - 112, 38, cx - 18, 97, fill="#BBD9FA", outline="")
+            cv.create_text(cx - 65, 68, text="桌面", fill="#123A6B", font=F(8))
+        if m == "扩展":
+            cv.create_rectangle(cx - 112, 38, cx - 18, 97, fill="#BBD9FA", outline="")
+            cv.create_rectangle(cx + 18, 38, cx + 112, 97, fill="#D7EBCB", outline="")
+            cv.create_text(cx - 65, 68, text="桌面 1", fill="#123A6B", font=F(8))
+            cv.create_text(cx + 65, 68, text="桌面 2", fill="#2F5D2A", font=F(8))
+    def apply():
+        st["mode"] = mv.get(); w7_tool_save(path, st)
+        app.save["projection"] = st["mode"]
+        try: app.persist(force=True)
+        except Exception: pass
+        draw(); status.configure(text="投影模式：" + st["mode"])
+    for m in modes:
+        tk.Radiobutton(body, text=m, variable=mv, value=m, bg="#F3F6FA", font=F(10), command=apply).pack(anchor="w", padx=18)
+    XPButton(body, "应用投影模式", command=apply, width=110, height=26).pack(anchor="w", padx=18, pady=8)
+    win.after(40, draw)
+    draw()
+
+
+def build_useraccounts(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "用户账户", "管理计算机上的用户账户")
+    path, st = w7_tool_store(app, "用户账户", {"users": [{"name": "Administrator", "type": "管理员", "pw": "", "pic": "pic1", "guest": False}]})
+    if not isinstance(st, dict) or not isinstance(st.get("users"), list):
+        st = {"users": [{"name": "Administrator", "type": "管理员", "pw": "", "pic": "pic1", "guest": False}]}
+    lb = w7_tool_list(body, height=10, width=58); lb.pack(fill="both", expand=True, pady=4)
+    form = tk.Frame(body, bg="#F3F6FA"); form.pack(fill="x", pady=4)
+    tk.Label(form, text="用户名", bg="#F3F6FA", font=F(8)).grid(row=0, column=0, sticky="w")
+    tk.Label(form, text="密码", bg="#F3F6FA", font=F(8)).grid(row=0, column=1, sticky="w")
+    tk.Label(form, text="账户类型", bg="#F3F6FA", font=F(8)).grid(row=0, column=2, sticky="w")
+    ne = tk.Entry(form, font=F(9), width=16); ne.grid(row=1, column=0, padx=2)
+    pe = tk.Entry(form, font=F(9), width=14, show="*"); pe.grid(row=1, column=1, padx=2)
+    tv = tk.StringVar(value="标准用户")
+    tk.OptionMenu(form, tv, "管理员", "标准用户").grid(row=1, column=2, padx=2)
+    cur = [-1]
+    def refresh(sel=0):
+        lb.delete(0, "end")
+        for u in st["users"]:
+            lb.insert("end", "%-16s %-8s %s" % (u.get("name", ""), u.get("type", ""), "（来宾账户）" if u.get("guest") else ""))
+        if st["users"]:
+            lb.selection_set(max(0, min(sel, len(st["users"]) - 1))); show()
+    def show(e=None):
+        s = lb.curselection()
+        if not s: return
+        cur[0] = s[0]; u = st["users"][s[0]]
+        ne.delete(0, "end"); ne.insert(0, u.get("name", ""))
+        pe.delete(0, "end"); pe.insert(0, u.get("pw", ""))
+        tv.set(u.get("type", "标准用户"))
+    def add():
+        cur[0] = -1; ne.delete(0, "end"); pe.delete(0, "end"); ne.focus_set(); status.configure(text="输入新账户信息后点击保存")
+    def save():
+        nm = ne.get().strip()
+        if not nm or nm in [u["name"] for i, u in enumerate(st["users"]) if i != cur[0]]:
+            app.msgbox("用户账户", "用户名不能为空或重复。", "warn"); return
+        rec = {"name": nm, "type": tv.get(), "pw": pe.get(), "pic": "pic1", "guest": False}
+        if 0 <= cur[0] < len(st["users"]):
+            rec["pic"] = st["users"][cur[0]].get("pic", "pic1"); st["users"][cur[0]] = rec
+        else:
+            st["users"].append(rec); cur[0] = len(st["users"]) - 1
+        w7_tool_save(path, st); refresh(cur[0]); status.configure(text="账户已保存：" + nm)
+    def delete():
+        s = lb.curselection()
+        if not s: return
+        if len(st["users"]) <= 1:
+            app.msgbox("用户账户", "至少需要保留一个管理员账户。", "warn"); return
+        st["users"].pop(s[0]); w7_tool_save(path, st); refresh(); status.configure(text="账户已删除")
+    def toggle_guest():
+        for u in st["users"]:
+            if u.get("name") == "Guest":
+                st["users"].remove(u); w7_tool_save(path, st); refresh(); status.configure(text="已关闭来宾账户"); return
+        st["users"].append({"name": "Guest", "type": "来宾", "pw": "", "pic": "pic2", "guest": True})
+        w7_tool_save(path, st); refresh(); status.configure(text="已开启来宾账户")
+    lb.bind("<<ListboxSelect>>", show)
+    bar = tk.Frame(form, bg="#F3F6FA"); bar.grid(row=2, column=0, columnspan=3, pady=6)
+    for lab, cb in (("新建", add), ("保存", save), ("删除", delete), ("来宾账户开关", toggle_guest)):
+        XPButton(bar, lab, command=cb, width=84, height=24).pack(side="left", padx=2)
+    refresh()
+
+
+def build_networkcenter(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "网络和共享中心", "查看网络状态和管理网络连接")
+    path, st = w7_tool_store(app, "网络中心", {"connected": True, "network": "HomeWiFi-5G", "profile": "家庭网络"})
+    if not isinstance(st, dict):
+        st = {"connected": True, "network": "HomeWiFi-5G", "profile": "家庭网络"}
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cv = tk.Canvas(body, bg="#FFFFFF", height=150, highlightthickness=1, highlightbackground="#B8C7D9")
+    cv.pack(fill="x", pady=6)
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(9), justify="left", anchor="w")
+    info.pack(fill="x", pady=4)
+    def draw():
+        cv.delete("all")
+        w = max(420, cv.winfo_width()); cx = w // 2
+        ok = st.get("connected", True)
+        cv.create_rectangle(cx - 60, 22, cx + 60, 72, outline="#2C5F9E", width=2, fill="#EAF3FC")
+        cv.create_text(cx, 47, text="此计算机", fill="#163A70", font=F(9, True))
+        cv.create_line(cx, 72, cx, 100, fill="#2C5F9E", width=2)
+        cv.create_oval(cx - 18, 86, cx + 18, 122, outline="#2C5F9E", width=2, fill="#DCEBFA" if ok else "#F2D7D7")
+        cv.create_text(cx, 104, text="网络", fill="#163A70", font=F(8))
+        cv.create_line(cx, 122, cx, 142, fill="#2C5F9E", width=2)
+        cv.create_text(cx, 145, text="Internet", fill="#163A70", font=F(8))
+        info.configure(text="当前网络：%s\\n状态：%s\\n网络位置：%s\\n适配器：Realtek PCIe GBE Family Controller（已启用）" % (
+            st.get("network", "未连接"), "已连接到 Internet" if ok else "未连接", st.get("profile", "家庭网络")))
+        status.configure(text="网络和共享中心 · " + ("已连接" if ok else "已断开"))
+    def toggle():
+        st["connected"] = not st.get("connected", True)
+        w7_tool_save(path, st); draw()
+    def repair():
+        status.configure(text="正在诊断网络...")
+        win.after(250, lambda: (status.configure(text="诊断完成：网络连接正常" if st.get("connected", True) else "诊断完成：请重新连接网络"), play_sound("ding")))
+    def choose_net():
+        d = tk.Toplevel(win); d.title("连接到网络"); d.geometry("320x220"); d.configure(bg="#F3F6FA")
+        lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=8, pady=8)
+        nets = ["HomeWiFi-5G", "Office-Net", "ChinaNet-2.4G", "Guest-WiFi"]
+        for n in nets: lb.insert("end", n)
+        def conn():
+            s = lb.curselection()
+            if not s: return
+            st["network"] = nets[s[0]]; st["connected"] = True; w7_tool_save(path, st)
+            d.destroy(); draw(); status.configure(text="已连接到 " + st["network"])
+        XPButton(d, "连接", command=conn, width=70, height=24).pack(pady=4)
+    for lab, cb in (("更改网络设置", choose_net), ("断开/连接", toggle), ("疑难解答", repair), ("刷新", draw)):
+        XPButton(top, lab, command=cb, width=94, height=24).pack(side="left", padx=2, pady=4)
+    win.after(40, draw)
+    draw()
+
+
+def build_devicesprinters(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "设备和打印机", "管理打印机和外部设备")
+    path, st = w7_tool_store(app, "设备和打印机", {"printers": [{"name": "Microsoft Print to PDF", "default": True, "status": "就绪"}, {"name": "Microsoft XPS Document Writer", "default": False, "status": "就绪"}]})
+    if not isinstance(st, dict):
+        st = {"printers": []}
+    devices = [("计算机", "WIN7-PC"), ("鼠标", "HID-compliant mouse"), ("键盘", "Standard PS/2 Keyboard"), ("显示器", "Generic PnP Monitor")]
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y", padx=(6, 0))
+    lb = w7_tool_list(left, height=12, width=34); lb.pack(fill="both", expand=True, pady=2)
+    detail = tk.Label(right, text="", bg="#FFFFFF", fg="#23364D", font=F(9), justify="left", anchor="nw", wraplength=220, relief="solid", bd=1)
+    detail.pack(fill="x", pady=4)
+    cur = [0]
+    def refresh(sel=0):
+        lb.delete(0, "end")
+        entries.clear()
+        for d in devices:
+            entries.append(("device", d)); lb.insert("end", "💻 " + d[0] + "：" + d[1])
+        for p in st.get("printers", []):
+            entries.append(("printer", p)); lb.insert("end", ("[默认] " if p.get("default") else "") + "🖨 " + p.get("name", ""))
+        if entries:
+            cur[0] = max(0, min(sel, len(entries) - 1)); lb.selection_set(cur[0]); show()
+    entries = []
+    def show(e=None):
+        s = lb.curselection()
+        if not s: return
+        cur[0] = s[0]; kind, obj = entries[s[0]]
+        if kind == "device":
+            detail.configure(text="设备：%s\\n名称：%s\\n状态：正常工作\\n驱动程序：Microsoft 标准驱动" % (obj[0], obj[1]))
+        else:
+            detail.configure(text="打印机：%s\\n状态：%s\\n默认打印机：%s\\n端口：PORTPROMPT:\\n驱动程序：Microsoft 通用打印机驱动" % (
+                obj.get("name", ""), obj.get("status", "就绪"), "是" if obj.get("default") else "否"))
+    def add_printer():
+        n = "新打印机 %d" % (len(st["printers"]) + 1)
+        st["printers"].append({"name": n, "default": not any(p.get("default") for p in st["printers"]), "status": "就绪"})
+        w7_tool_save(path, st); refresh(len(st["printers"]) + len(devices) - 1); status.configure(text="已添加打印机：" + n)
+    def set_default():
+        s = lb.curselection()
+        if not s: return
+        kind, obj = entries[s[0]]
+        if kind != "printer": return
+        for p in st["printers"]: p["default"] = (p is obj)
+        w7_tool_save(path, st); refresh(cur[0]); status.configure(text="默认打印机：" + obj.get("name", ""))
+    def remove_printer():
+        s = lb.curselection()
+        if not s: return
+        kind, obj = entries[s[0]]
+        if kind != "printer": return
+        st["printers"].remove(obj); w7_tool_save(path, st); refresh(); status.configure(text="已移除打印机")
+    def test_page():
+        s = lb.curselection()
+        if not s: return
+        kind, obj = entries[s[0]]
+        if kind == "printer":
+            app.msgbox("设备和打印机", "已向“%s”发送测试页。" % obj.get("name", ""), "info")
+            status.configure(text="测试页已发送：" + obj.get("name", ""))
+    lb.bind("<<ListboxSelect>>", show)
+    for lab, cb in (("添加打印机", add_printer), ("设为默认", set_default), ("打印测试页", test_page), ("移除设备", remove_printer)):
+        XPButton(right, lab, command=cb, width=96, height=24).pack(pady=3)
+    refresh()
+
+
+def build_fonts(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "字体", "查看和预览系统字体")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    ent = tk.Entry(top, font=F(10), bg="#FFFFFF", width=30); ent.pack(side="left", padx=2, pady=4); ent.insert(0, "Windows 7")
+    size = tk.Scale(top, from_=10, to=48, orient="horizontal", bg="#F3F6FA", highlightthickness=0, length=130); size.set(20); size.pack(side="left", padx=4)
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9"); right.pack(side="right", fill="both", expand=True, padx=(6, 0))
+    lb = w7_tool_list(left, height=14, width=34); lb.pack(fill="both", expand=True)
+    try:
+        import tkinter.font as tkfont
+        fams = sorted(set(tkfont.families(app.root)))
+    except Exception:
+        fams = ["Arial", "Times New Roman", "Courier New", "Microsoft YaHei", "SimSun"]
+    for f in fams:
+        lb.insert("end", f)
+    prev = tk.Label(right, text="选择左侧字体预览", bg="#FFFFFF", fg="#1F2D3D", justify="center", wraplength=420)
+    prev.pack(fill="both", expand=True, padx=12, pady=12)
+    detail = tk.Label(right, text="", bg="#FFFFFF", fg="#6B7C90", font=F(8), anchor="w")
+    detail.pack(fill="x", padx=8, pady=4)
+    def show(e=None):
+        s = lb.curselection()
+        if not s: return
+        fam = fams[s[0]]
+        try:
+            prev.configure(text=ent.get() or "Windows 7", font=(fam, int(size.get())))
+        except Exception:
+            prev.configure(text=ent.get() or "Windows 7")
+        detail.configure(text="字体名称：%s\\n类型：TrueType / OpenType\\n文件大小：约 %d KB" % (fam, 120 + len(fam) * 17))
+        status.configure(text="字体：" + fam)
+    lb.bind("<<ListboxSelect>>", show)
+    ent.bind("<KeyRelease>", lambda e: show())
+    size.configure(command=lambda v: show())
+    if fams:
+        lb.selection_set(0); show()
+
+
+def build_photogallery(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Live 照片库", "浏览、旋转和管理照片")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both")
+    right = tk.Frame(body, bg="#101820"); right.pack(side="right", fill="both", expand=True, padx=(6, 0))
+    lb = w7_tool_list(left, height=12, width=30); lb.pack(fill="both", expand=True)
+    prev = tk.Label(right, text="选择照片预览", bg="#101820", fg="#C8D6E6", justify="center")
+    prev.pack(fill="both", expand=True, padx=8, pady=8)
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#4F6480", font=F(8), anchor="w")
+    info.pack(side="bottom", fill="x", pady=2)
+    files = w7_tool_files(app, W7_IMAGE_EXT)
+    cur = [-1]
+    def show(i):
+        if not files: return
+        cur[0] = max(0, min(i, len(files) - 1)); n, p = files[cur[0]]
+        try:
+            ph = tk.PhotoImage(master=win, file=p)
+            if ph.width() > 360: ph = ph.subsample(max(1, ph.width() // 360))
+            prev.configure(image=ph, text=""); prev.image = ph
+        except Exception:
+            prev.configure(image="", text="无法预览：" + n)
+        lb.selection_clear(0, "end"); lb.selection_set(cur[0])
+        info.configure(text="%s  (%d/%d)  路径：%s" % (n, cur[0] + 1, len(files), p))
+        status.configure(text="照片库：" + n)
+    def sel(e=None):
+        s = lb.curselection()
+        if s: show(s[0])
+    def step(d):
+        if files: show((cur[0] + d) % len(files))
+    def rotate():
+        if cur[0] < 0: return
+        n, p = files[cur[0]]
+        try:
+            from PIL import Image
+            Image.open(p).rotate(-90, expand=True).save(p)
+            show(cur[0]); status.configure(text="已旋转：" + n)
+        except Exception:
+            app.msgbox("照片库", "当前环境无法旋转此照片格式。", "warn")
+    lb.bind("<<ListboxSelect>>", sel)
+    for lab, cb in (("上一张", lambda: step(-1)), ("下一张", lambda: step(1)), ("旋转", rotate), ("刷新", lambda: (lb.delete(0, "end"), [lb.insert("end", x[0]) for x in files], show(0) if files else None))):
+        XPButton(top, lab, command=cb, width=68, height=24).pack(side="left", padx=2, pady=4)
+    for n, p in files: lb.insert("end", n)
+    if files:
+        show(0)
+    else:
+        info.configure(text="我的图片中暂无照片")
+
+
+def build_moviemaker(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Live 影音制作", "把照片和视频制作成影片项目")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both")
+    mid = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9"); mid.pack(side="left", fill="both", expand=True, padx=4)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y")
+    src = w7_tool_list(left, height=12, width=28); src.pack(fill="both", expand=True)
+    clips = w7_tool_list(mid, height=12, width=32); clips.pack(fill="both", expand=True)
+    items = w7_tool_files(app, tuple(W7_IMAGE_EXT) + (".mp4", ".avi", ".wmv", ".mov"))
+    for n, p in items: src.insert("end", n)
+    picked = []
+    title_e = tk.Entry(right, font=F(9), width=22); title_e.pack(pady=2); title_e.insert(0, "我的影片")
+    trans_var = tk.StringVar(value="淡入淡出")
+    tk.OptionMenu(right, trans_var, "淡入淡出", "擦除", "无").pack(pady=2)
+    def add_clip():
+        s = src.curselection()
+        if not s: return
+        i = s[0]
+        if i in [x[0] for x in picked]: return
+        picked.append((i, items[i][0], items[i][1])); clips.insert("end", items[i][0])
+        status.configure(text="已添加片段：%s（共 %d 段）" % (items[i][0], len(picked)))
+    def del_clip():
+        s = clips.curselection()
+        if not s: return
+        picked.pop(s[0]); clips.delete(s[0]); status.configure(text="已移除片段")
+    def move(d):
+        s = clips.curselection()
+        if not s: return
+        i = s[0]; j = i + d
+        if j < 0 or j >= len(picked): return
+        picked[i], picked[j] = picked[j], picked[i]
+        clips.delete(0, "end")
+        for x in picked: clips.insert("end", x[1])
+        clips.selection_set(j); status.configure(text="已调整片段顺序")
+    def save_movie():
+        if not picked:
+            app.msgbox("影音制作", "请先添加至少一个照片或视频片段。", "info"); return
+        nm = "".join(ch for ch in title_e.get() if ch not in '\\\\/:*?"<>|').strip() or "我的影片"
+        out = os.path.join(app.video_dir(), nm + ".wmvproj.json")
+        try:
+            with open(out, "w", encoding="utf-8") as fh:
+                json.dump({"title": title_e.get(), "transition": trans_var.get(), "clips": [{"name": n, "path": p} for _, n, p in picked]}, fh, ensure_ascii=False, indent=1)
+            status.configure(text="影片项目已保存：" + out)
+            app.msgbox("影音制作", "影片已导出到：\\n" + out, "info")
+        except Exception as exc:
+            app.msgbox("影音制作", "保存失败：%s" % exc, "error")
+    src.bind("<Double-Button-1>", lambda e: add_clip())
+    for lab, cb in (("添加片段", add_clip), ("上移", lambda: move(-1)), ("下移", lambda: move(1)), ("移除片段", del_clip), ("保存影片", save_movie)):
+        XPButton(right, lab, command=cb, width=92, height=24).pack(pady=2)
+    XPButton(top, "影音制作 - 将照片和视频制成影片", command=lambda: None, width=260, height=24).pack(side="left", padx=4, pady=4)
+
+
+def build_messenger(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Windows Live Messenger", "即时消息（本地模拟）")
+    left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="y", padx=(0, 6))
+    right = tk.Frame(body, bg="#FFFFFF"); right.pack(side="right", fill="both", expand=True)
+    path, st = w7_tool_store(app, "Messenger", {"me": "Administrator", "status": "在线", "contacts": ["小明 (在线)", "小红 (忙碌)", "技术支持 (在线)"]})
+    if not isinstance(st, dict):
+        st = {"me": "Administrator", "status": "在线", "contacts": []}
+    tk.Label(left, text="我的状态：", bg="#F3F6FA", font=F(8)).pack(anchor="w")
+    sv = tk.StringVar(value=st.get("status", "在线"))
+    tk.OptionMenu(left, sv, "在线", "忙碌", "离开", "隐身").pack(fill="x", pady=2)
+    lb = w7_tool_list(left, height=10, width=26); lb.pack(fill="both", expand=True)
+    for c in st.get("contacts", []): lb.insert("end", c)
+    out = tk.Text(right, height=12, font=F(9), wrap="word", bg="#FFFFFF", state="disabled")
+    out.pack(fill="both", expand=True, padx=6, pady=6)
+    row = tk.Frame(right, bg="#FFFFFF"); row.pack(fill="x", padx=6, pady=4)
+    ent = tk.Entry(row, font=F(10)); ent.pack(side="left", fill="x", expand=True)
+    chat = [("系统", "欢迎使用 Windows Live Messenger（本地模拟，不会连接真实网络）。选择一个联系人开始聊天。")]
+    def draw_chat():
+        out.configure(state="normal"); out.delete("1.0", "end")
+        for who, msg in chat[-50:]:
+            out.insert("end", "%s：%s\\n" % (who, msg))
+        out.see("end"); out.configure(state="disabled")
+    def send(e=None):
+        s = lb.curselection()
+        to = st["contacts"][s[0]] if s else "小明 (在线)"
+        t = ent.get().strip()
+        if not t: return
+        ent.delete(0, "end")
+        chat.append((st.get("me", "Administrator"), ("[-> %s] " % to) + t))
+        if "你好" in t or "hi" in t.lower() or "hello" in t.lower():
+            reply = "你好！今天也要开心哦~"
+        elif "?" in t or "？" in t or "吗" in t:
+            reply = "这个我也不太确定，不过可以一起去试试看。"
+        elif "再见" in t or "bye" in t.lower():
+            reply = "拜拜，下次再聊！"
+        else:
+            reply = "收到：" + t[:20] + ("..." if len(t) > 20 else "")
+        chat.append((to, reply))
+        draw_chat(); status.configure(text="已发送消息到 " + to)
+    def add_contact():
+        chat.append(("系统", "添加联系人为本地模拟操作：请在联系人列表中使用已有联系人。"))
+        draw_chat()
+    def sign_out():
+        chat.append(("系统", "你已更改状态为：" + sv.get() + "（本地模拟）"))
+        st["status"] = sv.get(); w7_tool_save(path, st); draw_chat()
+    ent.bind("<Return>", send)
+    XPButton(row, "发送", command=send, width=64, height=24).pack(side="left", padx=(4, 0))
+    b1 = XPButton(left, "更改状态", command=sign_out, width=100, height=24); b1.pack(pady=2)
+    XPButton(left, "添加联系人", command=add_contact, width=100, height=24).pack(pady=2)
+    draw_chat()
+    status.configure(text="Windows Live Messenger · %s · %s" % (st.get("me", "Administrator"), st.get("status", "在线")))
+
+
+
+W7_SUITS = ("♠", "♥", "♦", "♣")
+W7_RANKS = ("", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K")
+
+
+def _w7_card_str(c):
+    return W7_RANKS[c[0]] + W7_SUITS[c[1]]
+
+
+def _w7_card_col(c):
+    return "#C62828" if c[1] in (1, 2) else "#1A1A1A"
+
+
+def _w7_deck():
+    return [(r, s) for s in range(4) for r in range(1, 14)]
+
+
+def build_freecell(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "空当接龙", "使用 4 个可用单元整理所有牌")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cv = tk.Canvas(body, bg="#1E6B3A", highlightthickness=0)
+    cv.pack(fill="both", expand=True, pady=4)
+    st = {"free": [None] * 4, "found": [[] for _ in range(4)], "cols": [[] for _ in range(8)], "sel": None, "undo": []}
+    def new_game():
+        import random
+        d = _w7_deck(); random.shuffle(d)
+        st["free"] = [None] * 4; st["found"] = [[] for _ in range(4)]; st["cols"] = [[] for _ in range(8)]; st["sel"] = None; st["undo"] = []
+        for i, c in enumerate(d):
+            st["cols"][i % 8].append(c)
+        draw()
+    def snapshot():
+        return {"free": list(st["free"]), "found": [list(x) for x in st["found"]], "cols": [list(x) for x in st["cols"]], "sel": None}
+    def push_undo():
+        st["undo"].append(snapshot())
+        st["undo"][:] = st["undo"][-50:]
+    def can_found(c, fi):
+        f = st["found"][fi]
+        if not f:
+            return c[0] == 1 and c[1] == fi
+        t = f[-1]
+        return c[1] == fi and c[0] == t[0] + 1
+    def seq_ok(col, idx):
+        for i in range(idx, len(col) - 1):
+            a, b = col[i], col[i + 1]
+            if a[0] != b[0] + 1 or (a[1] in (1, 2)) == (b[1] in (1, 2)):
+                return False
+        return True
+    def draw():
+        cv.delete("all")
+        w = max(760, cv.winfo_width()); h = max(480, cv.winfo_height())
+        cw, ch = 76, 92
+        st["hits"] = []
+        for i in range(4):
+            x = 12 + i * 82
+            cv.create_rectangle(x, 10, x + cw, 10 + ch, outline="#9FD3B0", dash=(3, 2))
+            c = st["free"][i]
+            if c:
+                cv.create_rectangle(x, 10, x + cw, 10 + ch, fill="#FFFFFF", outline="#334455", width=2)
+                cv.create_text(x + 8, 22, text=_w7_card_str(c), fill=_w7_card_col(c), anchor="w", font=F(13, True))
+                st["hits"].append((x, 10, x + cw, 10 + ch, "fc", i, 0))
+            if st["sel"] == ("fc", i):
+                cv.create_rectangle(x - 2, 8, x + cw + 2, 12 + ch, outline="#FFD700", width=3)
+        for i in range(4):
+            x = 344 + i * 82
+            cv.create_rectangle(x, 10, x + cw, 10 + ch, outline="#9FD3B0", dash=(3, 2))
+            cv.create_text(x + cw // 2, 10 + ch // 2, text=W7_SUITS[i], fill="#CDE8D5", font=F(22, True))
+            f = st["found"][i]
+            if f:
+                c = f[-1]
+                cv.create_rectangle(x, 10, x + cw, 10 + ch, fill="#FFFFFF", outline="#334455", width=2)
+                cv.create_text(x + 8, 22, text=_w7_card_str(c), fill=_w7_card_col(c), anchor="w", font=F(13, True))
+                st["hits"].append((x, 10, x + cw, 10 + ch, "found", i, 0))
+        for cidx, col in enumerate(st["cols"]):
+            x = 12 + cidx * 94
+            cv.create_rectangle(x, 122, x + cw, 122 + ch, outline="#9FD3B0", dash=(3, 2))
+            for j, c in enumerate(col):
+                y = 122 + j * 27
+                cv.create_rectangle(x, y, x + cw, y + ch, fill="#FFFFFF", outline="#334455", width=1)
+                cv.create_text(x + 7, y + 16, text=_w7_card_str(c), fill=_w7_card_col(c), anchor="w", font=F(12, True))
+                st["hits"].append((x, y, x + cw, y + ch, "tab", cidx, j))
+                if st["sel"] == ("tab", cidx, j):
+                    cv.create_rectangle(x - 2, y - 2, x + cw + 2, y + ch + 2, outline="#FFD700", width=3)
+        cv.create_text(12, 112, text="", anchor="w")
+    def won():
+        return all(len(f) == 13 for f in st["found"])
+    def try_move_found(kind, *args):
+        if kind == "fc":
+            i = args[0]; c = st["free"][i]
+            if not c: return False
+            for fi in range(4):
+                if can_found(c, fi):
+                    push_undo(); st["free"][i] = None; st["found"][fi].append(c); st["sel"] = None; draw()
+                    if won():
+                        status.configure(text="恭喜！你赢了空当接龙！"); play_sound("ding")
+                        app.msgbox("空当接龙", "恭喜，你赢了！", "info")
+                    return True
+        return False
+    def click(e):
+        for (x0, y0, x1, y1, kind, col, idx) in reversed(st.get("hits", [])):
+            if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                if kind == "fc":
+                    if st["sel"] is None:
+                        if st["free"][col] is None: return
+                        if try_move_found("fc", col): return
+                        st["sel"] = ("fc", col)
+                    elif st["sel"] == ("fc", col):
+                        st["sel"] = None
+                    else:
+                        try_dest("fc", col)
+                    draw(); return
+                if kind == "found":
+                    if st["sel"] and st["sel"][0] == "fc" and st["free"][st["sel"][1]]:
+                        c = st["free"][st["sel"][1]]
+                        if can_found(c, col):
+                            push_undo(); st["free"][st["sel"][1]] = None; st["found"][col].append(c); st["sel"] = None; draw()
+                            if won():
+                                status.configure(text="恭喜！你赢了空当接龙！"); play_sound("ding"); app.msgbox("空当接龙", "恭喜，你赢了！", "info")
+                            return
+                    if st["sel"] and st["sel"][0] == "tab":
+                        _k, sc, si = st["sel"]
+                        colcards = st["cols"][sc]
+                        if si == len(colcards) - 1:
+                            c = colcards[-1]
+                            if can_found(c, col):
+                                push_undo(); colcards.pop(); st["found"][col].append(c); st["sel"] = None; draw()
+                                if won():
+                                    status.configure(text="恭喜！你赢了空当接龙！"); play_sound("ding"); app.msgbox("空当接龙", "恭喜，你赢了！", "info")
+                                return
+                    st["sel"] = None; draw(); return
+                if kind == "tab":
+                    # clicked on card at index in column col
+                    if st["sel"] is None:
+                        if idx == len(st["cols"][col]) - 1 and try_move_found("tab", col, idx):
+                            return
+                        if seq_ok(st["cols"][col], idx):
+                            st["sel"] = ("tab", col, idx)
+                        else:
+                            status.configure(text="只能移动连续递减且红黑交替的牌叠")
+                    elif st["sel"][0] == "tab" and st["sel"][1] == col and st["sel"][2] == idx:
+                        st["sel"] = None
+                    else:
+                        try_dest("tab", col, idx)
+                    draw(); return
+        # empty tableau column click
+        cidx = int((e.x - 12 + 47) // 94)
+        if 0 <= cidx < 8 and st["sel"]:
+            try_dest("tab", cidx, 0)
+            draw()
+    def try_dest(kind, col, idx=0):
+        sel = st["sel"]
+        if not sel: return
+        dest = st["cols"][col]
+        if sel[0] == "fc":
+            c = st["free"][sel[1]]
+            if not c: st["sel"] = None; return
+            if dest and not (dest[-1][0] == c[0] + 1 and (dest[-1][1] in (1, 2)) != (c[1] in (1, 2))):
+                st["sel"] = None; status.configure(text="无法放到该列"); return
+            push_undo(); st["free"][sel[1]] = None; dest.append(c)
+        else:
+            sc, si = sel[1], sel[2]
+            src = st["cols"][sc]
+            if sc == col: st["sel"] = None; return
+            moving = src[si:]
+            if dest and not (dest[-1][0] == moving[0][0] + 1 and (dest[-1][1] in (1, 2)) != (moving[0][1] in (1, 2))):
+                st["sel"] = None; status.configure(text="无法放到该列"); return
+            push_undo(); del src[si:]; dest.extend(moving)
+        st["sel"] = None
+        status.configure(text="已移动，剩余步数：%d" % len(st["undo"]))
+    def undo():
+        if not st["undo"]:
+            status.configure(text="没有可撤销的操作"); return
+        s = st["undo"].pop()
+        st["free"] = s["free"]; st["found"] = s["found"]; st["cols"] = s["cols"]; st["sel"] = None
+        draw(); status.configure(text="已撤销")
+    cv.bind("<Button-1>", click)
+    XPButton(top, "新游戏", command=new_game, width=72, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "撤销", command=undo, width=60, height=24).pack(side="left", padx=2, pady=4)
+    tk.Label(top, text="单击选中牌，再单击目标列/可用单元；单击可用单元/基础牌堆顶牌可自动收牌", bg="#F3F6FA", font=F(8), fg="#4F6480").pack(side="left", padx=8)
+    new_game()
+
+
+def build_spider(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "蜘蛛纸牌", "单花色 · 将所有牌按 K 到 A 排成同花顺")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cv = tk.Canvas(body, bg="#1E6B3A", highlightthickness=0)
+    cv.pack(fill="both", expand=True, pady=4)
+    st = {"cols": [[] for _ in range(10)], "stock": [], "done": 0, "score": 500, "sel": None, "moves": 0}
+    def new_game():
+        import random
+        d = _w7_deck() * 2
+        random.shuffle(d)
+        st["cols"] = [[] for _ in range(10)]; st["stock"] = []; st["done"] = 0; st["score"] = 500; st["sel"] = None; st["moves"] = 0
+        for i in range(54):
+            st["cols"][i % 10].append(d.pop())
+        st["stock"] = d
+        draw()
+    def draw():
+        cv.delete("all"); st["hits"] = []
+        cw, ch = 72, 88
+        for i in range(10):
+            x = 10 + i * 76
+            cv.create_rectangle(x, 8, x + cw, 8 + 36, outline="#9FD3B0", dash=(3, 2))
+            if i == 9 and st["stock"]:
+                cv.create_rectangle(x + 2, 6, x + cw - 2, 8 + 36, fill="#1B4E8A", outline="#FFFFFF")
+                cv.create_text(x + cw // 2, 26, text="发牌 %d" % (len(st["stock"]) // 10), fill="#FFFFFF", font=F(8, True))
+                st["hits"].append((x, 8, x + cw, 44, "stock", i, 0))
+            col = st["cols"][i]
+            for j, c in enumerate(col):
+                y = 58 + j * 24
+                cv.create_rectangle(x, y, x + cw, y + ch, fill="#FFFFFF", outline="#334455")
+                cv.create_text(x + 6, y + 14, text=_w7_card_str(c), fill=_w7_card_col(c), anchor="w", font=F(11, True))
+                st["hits"].append((x, y, x + cw, y + ch, "tab", i, j))
+                if st["sel"] == (i, j):
+                    cv.create_rectangle(x - 2, y - 2, x + cw + 2, y + ch + 2, outline="#FFD700", width=3)
+        cv.create_text(12, cv.winfo_height() - 10, anchor="w", text="已完成 %d / 8 组    得分 %d" % (st["done"], st["score"]), fill="#FFFFFF", font=F(9, True))
+    def seq_ok(col, idx):
+        for k in range(idx, len(col) - 1):
+            if col[k][0] != col[k + 1][0] + 1 or col[k][1] != col[k + 1][1]:
+                return False
+        return True
+    def check_done(col, ci):
+        if len(col) >= 13:
+            tail = col[-13:]
+            if tail[0][0] == 13 and tail[0][1] == tail[-1][1] and all(tail[k][0] == 13 - k for k in range(13)):
+                del col[-13:]
+                st["done"] += 1; st["score"] += 100
+                status.configure(text="完成一组同花顺！已完成 %d / 8" % st["done"])
+                if st["done"] >= 8:
+                    play_sound("ding"); app.msgbox("蜘蛛纸牌", "恭喜，你赢了！得分 %d" % st["score"], "info")
+                return True
+        return False
+    def click(e):
+        for (x0, y0, x1, y1, kind, ci, idx) in reversed(st.get("hits", [])):
+            if not (x0 <= e.x <= x1 and y0 <= e.y <= y1): continue
+            if kind == "stock":
+                if not st["stock"]:
+                    return
+                if any(not c for c in st["cols"]):
+                    status.configure(text="有空列时不能发牌"); return
+                for i in range(10):
+                    if st["stock"]:
+                        st["cols"][i].append(st["stock"].pop())
+                        check_done(st["cols"][i], i)
+                st["score"] = max(0, st["score"] - 1); st["moves"] += 1; st["sel"] = None
+                draw(); return
+            if st["sel"] is None:
+                if seq_ok(st["cols"][ci], idx):
+                    st["sel"] = (ci, idx)
+                else:
+                    status.configure(text="只能移动同一花色且连续递减的牌")
+                draw(); return
+            if st["sel"] == (ci, idx):
+                st["sel"] = None; draw(); return
+            sc, si = st["sel"]
+            if sc == ci:
+                st["sel"] = None; draw(); return
+            src = st["cols"][sc]; dst = st["cols"][ci]
+            moving = src[si:]
+            if dst and dst[-1][0] != moving[0][0] + 1:
+                st["sel"] = None; status.configure(text="只能放到点数大 1 的牌上"); draw(); return
+            del src[si:]; dst.extend(moving)
+            st["moves"] += 1; st["score"] = max(0, st["score"] - 1)
+            st["sel"] = None
+            check_done(dst, ci)
+            draw(); return
+        cidx = int((e.x - 10 + 38) // 76)
+        if 0 <= cidx < 10 and st["sel"]:
+            sc, si = st["sel"]
+            if sc != cidx and not st["cols"][cidx]:
+                src = st["cols"][sc]; dst = st["cols"][cidx]
+                dst.extend(src[si:]); del src[si:]; st["sel"] = None; st["moves"] += 1; draw()
+    cv.bind("<Button-1>", click)
+    XPButton(top, "新游戏", command=new_game, width=72, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "撤销选择", command=lambda: (st.__setitem__("sel", None), draw()), width=82, height=24).pack(side="left", padx=2, pady=4)
+    tk.Label(top, text="单击选中顺子，再单击目标列", bg="#F3F6FA", font=F(8), fg="#4F6480").pack(side="left", padx=8)
+    new_game()
+
+
+def build_hearts(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "红心大战", "4 人纸牌游戏 · 红心每张 1 分 · 黑桃 Q 13 分")
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(10, True), anchor="w")
+    info.pack(fill="x", pady=4)
+    table = tk.Canvas(body, bg="#1E6B3A", height=220, highlightthickness=0)
+    table.pack(fill="x", pady=4)
+    hand = tk.Frame(body, bg="#1E6B3A", height=110)
+    hand.pack(fill="x", pady=4)
+    st = {}
+    def new_game():
+        import random
+        d = _w7_deck(); random.shuffle(d)
+        st.clear()
+        st.update({"hands": [sorted([d.pop() for _ in range(13)], key=lambda x: (x[1], x[0])) for _ in range(4)],
+                   "scores": [0, 0, 0, 0], "trick": [], "trick_no": 0, "turn": 0, "lead": None, "round_over": False,
+                   "taken": [[], [], [], []], "names": ["你", "北家", "东家", "西家"]})
+        # find player with 2♣
+        for i in range(4):
+            if (2, 3) in st["hands"][i]:
+                st["turn"] = i; st["starter"] = i
+        st["lead"] = 0
+        render()
+    def sort_hand(p):
+        st["hands"][p].sort(key=lambda x: (x[1], x[0]))
+    def legal(p, c):
+        h = st["hands"][p]
+        if not st["trick"]:
+            if st["trick_no"] == 0:
+                return c == (2, 3) if (2, 3) in h else True
+            return c[1] != 1 or all(x[1] == 1 for x in h)
+        lead = st["trick"][0][1][1]
+        if any(x[1] == lead for x in h):
+            return c[1] == lead
+        return True
+    def play(p, c):
+        st["hands"][p].remove(c)
+        st["trick"].append((p, c))
+        render()
+        if len(st["trick"]) == 4:
+            lead = st["trick"][0][1][1]
+            same = [(i, x) for i, (pl, x) in enumerate(st["trick"]) if x[1] == lead]
+            winner = max(same, key=lambda t: t[1][0])[0]
+            wpl = st["trick"][winner][0]
+            pts = sum(1 if x[1] == 1 else (13 if x == (12, 0) else 0) for _pl, x in st["trick"])
+            st["scores"][wpl] += pts; st["taken"][wpl].extend(st["trick"])
+            st["trick_no"] += 1
+            st["trick"] = []
+            st["turn"] = wpl
+            st["lead"] = wpl
+            render()
+            if st["trick_no"] >= 13:
+                st["round_over"] = True
+                # shooting moon
+                low = [i for i in range(4) if st["scores"][i] == 26]
+                total_txt = "  本局得分： " + "  ".join("%s %d" % (st["names"][i], st["scores"][i]) for i in range(4))
+                info.configure(text=total_txt + "  （点击“新游戏”再来一局）")
+                play_sound("ding")
+                if st["scores"][0] == min(st["scores"]):
+                    app.msgbox("红心大战", "本局结束！\n" + total_txt, "info")
+                return
+            info.configure(text="第 %d 墩由 %s 赢走，得 %d 分。下一墩由 %s 先出。" % (st["trick_no"], st["names"][wpl], pts, st["names"][wpl]))
+            win.after(320, ai_turn)
+        else:
+            st["turn"] = (p + 1) % 4
+            render()
+            win.after(260, ai_turn)
+    def ai_turn():
+        if not win.alive or st.get("round_over"): return
+        p = st["turn"]
+        if p == 0: return
+        h = st["hands"][p]
+        legal_cards = [c for c in h if legal(p, c)]
+        if not legal_cards:
+            return
+        if st["trick"]:
+            lead = st["trick"][0][1][1]
+            same = [c for c in legal_cards if c[1] == lead]
+            if same:
+                # try to win only if trick has few points; else lowest
+                pts = sum(1 if x[1] == 1 else (13 if x == (12, 0) else 0) for _pl, x in st["trick"])
+                c = max(same, key=lambda z: z[0]) if pts == 0 else min(same, key=lambda z: z[0])
+            else:
+                c = min(legal_cards, key=lambda z: (1 if z[1] == 1 else 0, 1 if z == (12, 0) else 0, z[0]))
+        else:
+            c = min(legal_cards, key=lambda z: (1 if z[1] == 1 else 0, 1 if z == (12, 0) else 0, z[0]))
+        play(p, c)
+    def human_play(c):
+        if st.get("round_over"): return
+        if st["turn"] != 0:
+            status.configure(text="请等待其他玩家出牌..."); return
+        if not legal(0, c):
+            status.configure(text="必须跟出首攻花色（首墩有梅花 2 必须先出梅花 2）"); return
+        play(0, c)
+    def render():
+        for w in hand.winfo_children(): w.destroy()
+        table.delete("all")
+        w = max(520, table.winfo_width()); cx = w // 2
+        table.create_text(cx, 18, text="东家（%d 张）" % len(st["hands"][2]), fill="#FFFFFF", font=F(9))
+        table.create_text(cx, 60, text="北家（%d 张）" % len(st["hands"][1]), fill="#FFFFFF", font=F(9))
+        table.create_text(60, 105, text="西家\n%d 张" % len(st["hands"][3]), fill="#FFFFFF", font=F(9), justify="center")
+        table.create_text(w - 60, 105, text="东家\n%d 张" % len(st["hands"][2]), fill="#FFFFFF", font=F(9), justify="center")
+        # center trick
+        for i, (pl, c) in enumerate(st["trick"]):
+            x = cx + (i - 1.5) * 62
+            table.create_rectangle(x - 26, 88, x + 26, 134, fill="#FFFFFF", outline="#334455")
+            table.create_text(x, 111, text=_w7_card_str(c), fill=_w7_card_col(c), font=F(11, True))
+        table.create_text(cx, 160, text="墩数 %d / 13    你的分数 %d" % (st["trick_no"], st["scores"][0]), fill="#E6F4EA", font=F(9, True))
+        table.create_text(cx, 186, text="你：%d 张" % len(st["hands"][0]), fill="#FFFFFF", font=F(9))
+        active = (st["turn"] == 0 and not st.get("round_over"))
+        for c in list(st["hands"][0]):
+            b = tk.Button(hand, text=_w7_card_str(c), fg=_w7_card_col(c), bg="#FFFFFF", font=F(12, True), width=4, height=2,
+                          state=("normal" if active else "disabled"), command=lambda cc=c: human_play(cc), relief="raised")
+            b.pack(side="left", padx=2, pady=4)
+        status.configure(text=("轮到你出牌" if active else "等待其他玩家...") if not st.get("round_over") else "本局结束")
+        if active and not st.get("round_over"):
+            pass
+    def kick():
+        if st["turn"] != 0 and not st.get("round_over"):
+            ai_turn()
+    XPButton(body, "新游戏", command=new_game, width=72, height=24).pack(side="left", anchor="w", padx=2, pady=2)
+    win.after(400, kick)
+    new_game()
+
+
+def build_chess(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Chess Titans", "国际象棋 · 你执白棋")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cv = tk.Canvas(body, width=480, height=480, bg="#F0D9B5", highlightthickness=0)
+    cv.pack(pady=4)
+    info = tk.Label(body, text="", bg="#F3F6FA", fg="#163A70", font=F(9), anchor="w")
+    info.pack(fill="x", pady=2)
+    sym = {"wK": "♔", "wQ": "♕", "wR": "♖", "wB": "♗", "wN": "♘", "wP": "♙",
+           "bK": "♚", "bQ": "♛", "bR": "♜", "bB": "♝", "bN": "♞", "bP": "♟"}
+    def init_board():
+        b = [[None] * 8 for _ in range(8)]
+        order = ["R", "N", "B", "Q", "K", "B", "N", "R"]
+        for c in range(8):
+            b[0][c] = "b" + order[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w" + order[c]
+        return b
+    st = {"b": init_board(), "sel": None, "turn": "w", "moves": 0}
+    def inside(r, c):
+        return 0 <= r < 8 and 0 <= c < 8
+    def moves(r, c, board=None, ignore_turn=False):
+        board = board if board is not None else st["b"]
+        p = board[r][c]
+        if not p: return []
+        side, kind = p[0], p[1]
+        if not ignore_turn and side != st["turn"]: return []
+        out = []
+        def add(rr, cc):
+            if not inside(rr, cc): return False
+            q = board[rr][cc]
+            if q and q[0] == side: return False
+            out.append((rr, cc)); return q is None
+        if kind == "P":
+            d = -1 if side == "w" else 1; start = 6 if side == "w" else 1
+            if inside(r + d, c) and not board[r + d][c]: add(r + d, c)
+            if r == start and not board[r + d][c] and not board[r + 2 * d][c]: out.append((r + 2 * d, c))
+            for dc in (-1, 1):
+                if inside(r + d, c + dc) and board[r + d][c + dc] and board[r + d][c + dc][0] != side:
+                    out.append((r + d, c + dc))
+        elif kind == "N":
+            for dr, dc in ((-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)):
+                add(r + dr, c + dc)
+        elif kind == "K":
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    if dr or dc: add(r + dr, c + dc)
+        else:
+            dirs = []
+            if kind == "R": dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+            elif kind == "B": dirs = ((1, 1), (1, -1), (-1, 1), (-1, -1))
+            elif kind == "Q": dirs = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
+            for dr, dc in dirs:
+                rr, cc = r + dr, c + dc
+                while inside(rr, cc):
+                    q = board[rr][cc]
+                    if q and q[0] == side: break
+                    out.append((rr, cc))
+                    if q: break
+                    rr += dr; cc += dc
+        return out
+    def draw():
+        cv.delete("all")
+        for r in range(8):
+            for c in range(8):
+                x0, y0 = c * 60, r * 60
+                fill = "#F0D9B5" if (r + c) % 2 == 0 else "#B58863"
+                cv.create_rectangle(x0, y0, x0 + 60, y0 + 60, fill=fill, outline="")
+                p = st["b"][r][c]
+                if p:
+                    cv.create_text(x0 + 30, y0 + 31, text=sym.get(p, p), fill=("#FFFFFF" if p[0] == "w" else "#111111"), font=("DejaVu Sans", 30), tags=("piece",))
+        if st["sel"]:
+            r, c = st["sel"]
+            cv.create_rectangle(c * 60 + 2, r * 60 + 2, c * 60 + 58, r * 60 + 58, outline="#FFD700", width=3)
+            for rr, cc in moves(r, c):
+                cv.create_oval(cc * 60 + 24, rr * 60 + 24, cc * 60 + 36, rr * 60 + 36, fill="#3C8FE0", outline="")
+        cv.create_text(6, 6, anchor="nw", text=("白方走棋" if st["turn"] == "w" else "黑方思考中..."), fill="#1B5E20", font=F(8, True))
+    def game_over():
+        for side in ("w", "b"):
+            if not any(p and p == side + "K" for row in st["b"] for p in row):
+                return side
+        return None
+    def ai_move():
+        if not win.alive or st["turn"] != "b": return
+        allm = []
+        for r in range(8):
+            for c in range(8):
+                p = st["b"][r][c]
+                if p and p[0] == "b":
+                    for rr, cc in moves(r, c):
+                        allm.append((r, c, rr, cc))
+        if not allm:
+            st["turn"] = "w"; info.configure(text="黑方无棋可走，白方获胜！"); draw(); return
+        import random
+        # prefer captures, especially king
+        caps = [m for m in allm if st["b"][m[2]][m[3]]]
+        m = random.choice(caps) if caps else random.choice(allm)
+        st["b"][m[2]][m[3]] = st["b"][m[0]][m[1]]; st["b"][m[0]][m[1]] = None
+        st["moves"] += 1; st["turn"] = "w"; st["sel"] = None
+        lost = game_over()
+        if lost:
+            draw(); info.configure(text="黑方吃掉了你的王，黑方获胜！点击“新游戏”重来。"); app.msgbox("Chess Titans", "黑方获胜！", "info"); return
+        info.configure(text="黑方已走棋，轮到你（白方）。"); draw()
+    def click(e):
+        c, r = e.x // 60, e.y // 60
+        if not inside(r, c) or st["turn"] != "w": return
+        p = st["b"][r][c]
+        if st["sel"]:
+            sr, sc = st["sel"]
+            if (r, c) in moves(sr, sc):
+                captured = st["b"][r][c]
+                st["b"][r][c] = st["b"][sr][sc]; st["b"][sr][sc] = None
+                st["sel"] = None; st["moves"] += 1; st["turn"] = "b"
+                draw(); info.configure(text="你走了一步" + ("并吃掉了 %s" % sym.get(captured, captured) if captured else "") + "。")
+                lost = game_over()
+                if lost:
+                    info.configure(text="你将死了黑方，白方获胜！"); app.msgbox("Chess Titans", "恭喜，白方获胜！", "info"); return
+                win.after(280, ai_move); return
+            st["sel"] = None
+        if p and p[0] == "w":
+            st["sel"] = (r, c)
+        draw()
+    cv.bind("<Button-1>", click)
+    def new_game():
+        st["b"] = init_board(); st["sel"] = None; st["turn"] = "w"; st["moves"] = 0
+        info.configure(text="新对局开始：你执白棋，点击白棋再点击目标格走棋。"); draw()
+    XPButton(top, "新游戏", command=new_game, width=72, height=24).pack(side="left", padx=2, pady=4)
+    tk.Label(top, text="白方：你    黑方：电脑（随机走法，可吃子）", bg="#F3F6FA", font=F(8), fg="#4F6480").pack(side="left", padx=8)
+    new_game()
+
+
+def build_mahjong(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Mahjong Titans", "麻将连连看 · 点击两张相同的敞牌配对消除")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    cv = tk.Canvas(body, bg="#1E6B3A", highlightthickness=0)
+    cv.pack(fill="both", expand=True, pady=4)
+    SYMS = "春夏秋冬梅兰竹菊东南西北中发白"
+    st = {"grid": {}, "sel": None, "left": 0, "start": time.time()}
+    COLS, ROWS, TW, TH = 12, 6, 56, 68
+    def new_game():
+        import random
+        tiles = []
+        for ch in SYMS:
+            tiles += [ch] * 4
+        random.shuffle(tiles)
+        st["grid"] = {}
+        for i, ch in enumerate(tiles):
+            r, c = i // COLS, i % COLS
+            st["grid"][(r, c)] = ch
+        st["sel"] = None; st["left"] = len(tiles); st["start"] = time.time()
+        draw(); status.configure(text="Mahjong Titans · 新游戏开始，剩余 %d 张牌" % st["left"])
+    def is_open(r, c):
+        if (r, c) not in st["grid"]: return False
+        return ((r, c - 1) not in st["grid"]) or ((r, c + 1) not in st["grid"])
+    def draw():
+        cv.delete("all")
+        w = max(720, cv.winfo_width()); ox = (w - COLS * TW) // 2
+        oy = 12
+        st["hits"] = []
+        for r in range(ROWS):
+            for c in range(COLS):
+                ch = st["grid"].get((r, c))
+                if not ch: continue
+                x0, y0 = ox + c * TW, oy + r * TH
+                op = is_open(r, c)
+                cv.create_rectangle(x0 + 3, y0 + 3, x0 + TW - 1, y0 + TH - 1, fill="#B9B0A0", outline="")
+                cv.create_rectangle(x0, y0, x0 + TW - 4, y0 + TH - 4, fill=("#FFFDF4" if op else "#D7D2C6"), outline="#6D7C6A", width=2)
+                cv.create_text(x0 + (TW - 4) // 2, y0 + (TH - 4) // 2, text=ch, fill=("#1B5E20" if op else "#8A8A8A"), font=F(16, True))
+                if st["sel"] == (r, c):
+                    cv.create_rectangle(x0 - 2, y0 - 2, x0 + TW - 2, y0 + TH - 2, outline="#FFD700", width=3)
+                if op:
+                    st["hits"].append((x0, y0, x0 + TW, y0 + TH, r, c))
+    def click(e):
+        for (x0, y0, x1, y1, r, c) in reversed(st.get("hits", [])):
+            if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                if st["sel"] is None:
+                    st["sel"] = (r, c); draw(); return
+                if st["sel"] == (r, c):
+                    st["sel"] = None; draw(); return
+                r0, c0 = st["sel"]
+                if st["grid"].get((r0, c0)) == st["grid"].get((r, c)):
+                    st["grid"].pop((r0, c0), None); st["grid"].pop((r, c), None)
+                    st["left"] -= 2; st["sel"] = None; draw()
+                    status.configure(text="配对成功！剩余 %d 张牌" % st["left"])
+                    if st["left"] == 0:
+                        dt = int(time.time() - st["start"])
+                        status.configure(text="恭喜通关！用时 %d 秒" % dt); play_sound("ding")
+                        app.msgbox("Mahjong Titans", "恭喜，你清空了所有麻将牌！用时 %d 秒。" % dt, "info")
+                else:
+                    st["sel"] = None; draw(); status.configure(text="图案不同，请重新选择")
+                return
+    cv.bind("<Button-1>", click)
+    def shuffle_remain():
+        import random
+        vals = list(st["grid"].values())
+        if not vals: return
+        keys = list(st["grid"].keys())
+        random.shuffle(vals)
+        st["grid"] = {k: v for k, v in zip(keys, vals)}
+        st["sel"] = None; draw(); status.configure(text="已重新排列剩余麻将牌")
+    def hint():
+        open_tiles = [(r, c) for (r, c) in list(st["grid"].keys()) if is_open(r, c)]
+        for i in range(len(open_tiles)):
+            for j in range(i + 1, len(open_tiles)):
+                a, b = open_tiles[i], open_tiles[j]
+                if st["grid"][a] == st["grid"][b]:
+                    st["sel"] = None
+                    status.configure(text="提示：可配对 %s  (%d,%d) 与 (%d,%d)" % (st["grid"][a], a[0], a[1], b[0], b[1]))
+                    draw()
+                    cv.create_rectangle(0, 0, 0, 0)
+                    return
+        status.configure(text="当前没有可配对的敞牌，请点击“重排剩余牌”")
+    XPButton(top, "新游戏", command=new_game, width=72, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "重排剩余牌", command=shuffle_remain, width=94, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(top, "提示", command=hint, width=56, height=24).pack(side="left", padx=2, pady=4)
+    tk.Label(top, text="只有左右至少一侧空出的牌才能点击配对", bg="#F3F6FA", font=F(8), fg="#4F6480").pack(side="left", padx=8)
+    win.after(60, draw)
+    new_game()
+
+
+def build_purble(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "Purble Place", "Purble Shop · 猜出隐藏的 4 个颜色组合")
+    top = tk.Frame(body, bg="#F3F6FA"); top.pack(fill="x")
+    colors = [("#E53935", "红"), ("#1E88E5", "蓝"), ("#43A047", "绿"), ("#FDD835", "黄"), ("#8E24AA", "紫"), ("#FB8C00", "橙")]
+    st = {"secret": [], "guess": [], "rows": [], "tries": 0, "over": False}
+    left = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9"); left.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y", padx=(6, 0))
+    cv = tk.Canvas(left, bg="#FFFFFF", highlightthickness=0); cv.pack(fill="both", expand=True)
+    hist = tk.Listbox(right, height=10, width=28, font=Fm(9)); hist.pack(fill="both", expand=True, pady=2)
+    def new_game():
+        import random
+        st["secret"] = [random.randrange(len(colors)) for _ in range(4)]
+        st["guess"] = []; st["rows"] = []; st["tries"] = 0; st["over"] = False
+        hist.delete(0, "end"); status.configure(text="Purble Place：新游戏开始，你有 8 次机会")
+        draw()
+    def pick(i):
+        if st["over"]: return
+        if len(st["guess"]) < 4:
+            st["guess"].append(i); draw()
+            if len(st["guess"]) == 4:
+                submit()
+    def submit():
+        if st["over"] or len(st["guess"]) != 4: return
+        g = list(st["guess"]); s = list(st["secret"])
+        black = 0; white = 0
+        for i in range(4):
+            if g[i] == s[i]:
+                black += 1; g[i] = -1; s[i] = -2
+        for i in range(4):
+            if g[i] >= 0 and g[i] in s:
+                white += 1; s[s.index(g[i])] = -3
+        st["rows"].append((list(st["guess"]), black, white)); st["tries"] += 1
+        hist.insert("end", "第 %d 次：%s  ●%d ○%d" % (st["tries"], " ".join(colors[x][1] for x in st["guess"]), black, white))
+        hist.see("end")
+        if black == 4:
+            st["over"] = True
+            status.configure(text="恭喜！你在第 %d 次猜中了！" % st["tries"]); play_sound("ding")
+            app.msgbox("Purble Shop", "太棒了！你在第 %d 次猜中了颜色组合！" % st["tries"], "info")
+        elif st["tries"] >= 8:
+            st["over"] = True
+            ans = " ".join(colors[x][1] for x in st["secret"])
+            status.configure(text="机会用完了，答案是：" + ans)
+            app.msgbox("Purble Shop", "8 次机会用完了。\n正确答案是：" + ans, "info")
+        st["guess"] = []
+        draw()
+    def back():
+        if st["guess"]: st["guess"].pop(); draw()
+    def draw():
+        cv.delete("all")
+        w = max(420, cv.winfo_width())
+        cv.create_text(w // 2, 24, text="猜猜看：4 个颜色是什么？", fill="#37474F", font=F(13, True))
+        cv.create_text(w // 2, 48, text="当前组合（4 格）： ● 黑钉=颜色和位置都对  ○ 白钉=颜色对位置错", fill="#78909C", font=F(8))
+        for i in range(4):
+            x = w // 2 - 115 + i * 60
+            cv.create_rectangle(x, 68, x + 46, 114, fill="#ECEFF1", outline="#90A4AE")
+            if i < len(st["guess"]):
+                cv.create_oval(x + 6, 74, x + 40, 108, fill=colors[st["guess"][i]][0], outline="#37474F")
+        for r, (row, b, wt) in enumerate(st["rows"][-8:]):
+            y = 130 + r * 26
+            cv.create_text(24, y + 10, text=str(r + 1), fill="#546E7A", font=F(8))
+            for i, ci in enumerate(row):
+                x = 46 + i * 30
+                cv.create_oval(x, y, x + 22, y + 22, fill=colors[ci][0], outline="#455A64")
+            cv.create_text(190, y + 11, text="● %d   ○ %d" % (b, wt), anchor="w", fill="#37474F", font=F(9, True))
+    for i, (col, nm) in enumerate(colors):
+        b = tk.Button(right, text=nm, bg=col, fg="#FFFFFF", width=8, height=2, font=F(9, True), command=lambda ii=i: pick(ii))
+        b.pack(pady=2)
+    row = tk.Frame(right, bg="#F3F6FA"); row.pack(pady=2)
+    XPButton(row, "退格", command=back, width=58, height=24).pack(side="left", padx=1)
+    XPButton(row, "新游戏", command=new_game, width=64, height=24).pack(side="left", padx=1)
+    new_game()
+
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -13707,7 +17213,7 @@ APP_REG = {
     "spreadsheet": dict(title="工作簿1 - 表格", icon="docs", w=900, h=560, build=build_spreadsheet, single=False),
     "slides": dict(title="演示文稿1 - 演示", icon="media", w=900, h=600, build=build_slides, single=False),
     "taskmgr": dict(title="Windows 任务管理器", icon="taskmgr", w=640, h=470, build=build_taskmgr, single=True),
-    "imageviewer": dict(title="图片查看器", icon="pics", w=780, h=560, build=build_imageviewer, single=True),
+    "imageviewer": dict(title="Windows 照片查看器", icon="photoviewer", w=900, h=640, build=build_imageviewer, single=True),
     "localfolder": dict(title="文件夹", icon="folder", w=720, h=500, build=build_localfolder),
     "zipmgr": dict(title="压缩管理器", icon="folder", w=680, h=470, build=build_zipmgr, single=True),
     "calendar": dict(title="日历", icon="desktop", w=680, h=540, build=build_calendar, single=True),
@@ -13719,6 +17225,56 @@ APP_REG = {
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),
     "backupmgr": dict(title="系统备份与还原", icon="folder", w=760, h=520, build=build_backupmgr, single=True),
     "soundlib": dict(title="Win7 音效库", icon="volume", w=940, h=610, build=build_soundlib, single=True),
+    "mediacenter": dict(title="Windows Media Center", icon="mediacenter", w=900, h=620, build=build_mediacenter, single=True),
+    "dvdmaker": dict(title="Windows DVD Maker", icon="dvdmaker", w=760, h=520, build=build_dvdmaker, single=True),
+    "faxscan": dict(title="Windows 传真和扫描", icon="fax", w=760, h=520, build=build_faxscan, single=True),
+    "xpsviewer": dict(title="XPS 查看器", icon="xps", w=720, h=540, build=build_xpsviewer, single=True),
+    "snipping": dict(title="截图工具", icon="snipping", w=720, h=480, build=build_snipping, single=True),
+    "stickynotes": dict(title="便笺", icon="sticky", w=760, h=500, build=build_stickynotes, single=True),
+    "mathinput": dict(title="数学输入面板", icon="mathinput", w=620, h=430, build=build_mathinput, single=True),
+    "charmap": dict(title="字符映射表", icon="charmap", w=580, h=460, build=build_charmap, single=True),
+    "journal": dict(title="Windows Journal", icon="journal", w=760, h=560, build=build_journal, single=True),
+    "contacts": dict(title="Windows 联系人", icon="contacts", w=720, h=480, build=build_contacts, single=True),
+    "devmgmt": dict(title="设备管理器", icon="devmgmt", w=760, h=520, build=build_devmgmt, single=True),
+    "diskcleanup": dict(title="磁盘清理", icon="diskcleanup", w=540, h=420, build=build_diskcleanup, single=True),
+    "defrag": dict(title="磁盘碎片整理程序", icon="defrag", w=600, h=440, build=build_defrag, single=True),
+    "tasksched": dict(title="任务计划程序", icon="tasksched", w=760, h=500, build=build_tasksched, single=True),
+    "eventviewer": dict(title="事件查看器", icon="eventviewer", w=800, h=520, build=build_eventviewer, single=True),
+    "resmon": dict(title="资源监视器", icon="resmon", w=760, h=540, build=build_resmon, single=True),
+    "perfmon": dict(title="性能监视器", icon="perfmon", w=740, h=520, build=build_perfmon, single=True),
+    "services": dict(title="服务", icon="services", w=760, h=500, build=build_services, single=True),
+    "msconfig": dict(title="系统配置", icon="msconfig", w=620, h=480, build=build_msconfig, single=True),
+    "regedit": dict(title="注册表编辑器", icon="regedit", w=780, h=520, build=build_regedit, single=True),
+    "sysrestore": dict(title="系统还原", icon="sysrestore", w=680, h=460, build=build_sysrestore, single=True),
+    "defender": dict(title="Windows Defender", icon="defender", w=720, h=480, build=build_defender, single=True),
+    "firewall": dict(title="Windows 防火墙", icon="firewall", w=700, h=450, build=build_firewall, single=True),
+    "bitlocker": dict(title="BitLocker 驱动器加密", icon="bitlocker", w=680, h=460, build=build_bitlocker, single=True),
+    "credmgr": dict(title="凭据管理器", icon="credmgr", w=700, h=440, build=build_credmgr, single=True),
+    "easytransfer": dict(title="Windows 轻松传送", icon="easytransfer", w=700, h=440, build=build_easytransfer, single=True),
+    "anytimeupgrade": dict(title="Windows Anytime Upgrade", icon="anytimeupgrade", w=600, h=400, build=build_anytimeupgrade, single=True),
+    "wsearch": dict(title="Windows 搜索", icon="wsearch", w=720, h=500, build=build_wsearch, single=True),
+    "rdp": dict(title="远程桌面连接", icon="rdp", w=640, h=460, build=build_rdp, single=True),
+    "powershell": dict(title="Windows PowerShell", icon="powershell", w=760, h=500, build=build_powershell, single=True),
+    "magnifier": dict(title="放大镜", icon="magnifier", w=520, h=460, build=build_magnifier, single=True),
+    "osk": dict(title="屏幕键盘", icon="osk", w=760, h=430, build=build_osk, single=True),
+    "narrator": dict(title="讲述人", icon="narrator", w=660, h=470, build=build_narrator, single=True),
+    "speechrec": dict(title="Windows 语音识别", icon="speechrec", w=700, h=480, build=build_speechrec, single=True),
+    "synccenter": dict(title="同步中心", icon="synccenter", w=640, h=440, build=build_synccenter, single=True),
+    "mobility": dict(title="Windows 移动中心", icon="mobility", w=520, h=470, build=build_mobility, single=True),
+    "projection": dict(title="连接到投影仪", icon="projection", w=560, h=460, build=build_projection, single=True),
+    "useraccounts": dict(title="用户账户", icon="useraccounts", w=680, h=460, build=build_useraccounts, single=True),
+    "networkcenter": dict(title="网络和共享中心", icon="networkcenter", w=720, h=480, build=build_networkcenter, single=True),
+    "devicesprinters": dict(title="设备和打印机", icon="devicesprinters", w=740, h=480, build=build_devicesprinters, single=True),
+    "fonts": dict(title="字体", icon="fonts", w=760, h=500, build=build_fonts, single=True),
+    "freecell": dict(title="空当接龙", icon="freecell", w=800, h=600, build=build_freecell, single=True),
+    "spider": dict(title="蜘蛛纸牌", icon="spider", w=800, h=600, build=build_spider, single=True),
+    "hearts": dict(title="红心大战", icon="hearts", w=760, h=600, build=build_hearts, single=True),
+    "chess": dict(title="Chess Titans", icon="chess", w=640, h=620, build=build_chess, single=True),
+    "mahjong": dict(title="Mahjong Titans", icon="mahjong", w=760, h=540, build=build_mahjong, single=True),
+    "purble": dict(title="Purble Place", icon="purble", w=700, h=560, build=build_purble, single=True),
+    "photogallery": dict(title="Windows Live 照片库", icon="photogallery", w=760, h=540, build=build_photogallery, single=True),
+    "moviemaker": dict(title="Windows Live 影音制作", icon="moviemaker", w=780, h=520, build=build_moviemaker, single=True),
+    "messenger": dict(title="Windows Live Messenger", icon="messenger", w=720, h=500, build=build_messenger, single=True),
 }
 
 
@@ -16148,15 +19704,26 @@ class XPApp:
                    "mspaint.exe": "paint", "cmd": "cmd", "cmd.exe": "cmd", "command": "cmd",
                    "explorer": "mycomputer", "explorer.exe": "mycomputer", "iexplore": "ie",
                    "iexplore.exe": "ie", "wmplayer": "wmp", "wmplayer.exe": "wmp", "sol": "solitaire",
-                   "sol.exe": "solitaire", "control": "display", "sysdm.cpl": "sysprops", "desk.cpl": "display"}
+                   "sol.exe": "solitaire", "control": "control", "sysdm.cpl": "sysprops", "desk.cpl": "display",
+                   "regedit": "regedit", "regedit.exe": "regedit", "msconfig": "msconfig", "msconfig.exe": "msconfig",
+                   "taskmgr": "taskmgr", "taskmgr.exe": "taskmgr", "devmgmt.msc": "devmgmt", "services.msc": "services",
+                   "eventvwr.msc": "eventviewer", "taskschd.msc": "tasksched", "perfmon.msc": "perfmon", "resmon.exe": "resmon",
+                   "cleanmgr": "diskcleanup", "dfrgui": "defrag", "rstrui": "sysrestore", "wuapp": "backupmgr",
+                   "powershell": "powershell", "powershell.exe": "powershell", "mstsc": "rdp", "mstsc.exe": "rdp",
+                   "osk": "osk", "osk.exe": "osk", "magnify": "magnifier", "magnify.exe": "magnifier",
+                   "narrator": "narrator", "narrator.exe": "narrator", "snippingtool": "snipping", "snippingtool.exe": "snipping",
+                   "stikynot": "stickynotes", "stikynot.exe": "stickynotes", "charmap": "charmap", "charmap.exe": "charmap",
+                   "journal": "journal", "journal.exe": "journal", "wfs": "faxscan", "xpsrchvw": "xpsviewer",
+                   "dvdmaker": "dvdmaker", "ehshell": "mediacenter", "ehshell.exe": "mediacenter", "wmplayer": "wmp",
+                   "mspaint": "paint", "sidebar": "control", "rdp": "rdp", "wsearch": "wsearch", "msra": "easytransfer",
+                   "firewall.cpl": "firewall", "timedate.cpl": "calendar", "wscui.cpl": "defender", "credwiz": "credmgr",
+                   "freecell": "freecell", "freecell.exe": "freecell", "spider": "spider", "spider.exe": "spider",
+                   "hearts": "hearts", "hearts.exe": "hearts", "chess": "chess", "mahjong": "mahjong", "purble": "purble"}
         if low in aliases:
             self.open_app(aliases[low])
             return
         if low in ("shutdown", "shutdown -s"):
             self.show_shutdown_dialog()
-            return
-        if low == "regedit":
-            self.msgbox("注册表编辑器", "注册表编辑器已被管理员禁用。", "error")
             return
         if low.startswith("http://") or low.startswith("https://") or low.startswith("www."):
             w = self.open_app("ie")

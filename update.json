@@ -1,15 +1,15 @@
 {
- "version": "2.51",
+ "version": "2.52",
  "date": "2026-12-30",
- "notes": "真实感第二批：新增 11 个控制面板/系统设置应用——日期和时间设置（时区、24小时制、秒数、同步）、区域和语言、自动播放、默认程序（文件关联）、任务栏和开始菜单属性、屏幕保护程序、文件夹选项、网络连接（适配器启停）、Internet 选项（主页/代理/安全级别）、磁盘管理（分卷容量与占用条）、本地组策略；任务栏时钟支持 24 小时制与秒数设置并立即生效。",
- "size": 293891,
- "sha256": "a448d82083e235332d100a60eb3ee3f9003f86cadc4d38763b2550b49fb7feed",
- "asset": "updates/Win7-2.50-to-2.51-patch.zip",
+ "notes": "真实感增强：屏幕保护程序接入真实空闲计时与锁屏（按设置的等待分钟数自动锁定，鼠标键盘活动重置）；开始菜单支持键盘输入直接打开搜索、Esc 关闭；任务管理器新增服务/启动/性能/用户快捷入口。",
+ "size": 294625,
+ "sha256": "ead3f6794eaa6198e5deede9c49d4989b32fb74c660f164c2bdbc07074357c8e",
+ "asset": "updates/Win7-2.51-to-2.52-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.51/updates/Win7-2.50-to-2.51-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.50-to-2.51-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.50-to-2.51-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.50-to-2.51-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.52/updates/Win7-2.51-to-2.52-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.51-to-2.52-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.51-to-2.52-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.51-to-2.52-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.51",
+   "date": "2026-12-30",
+   "notes": "真实感第二批：新增 11 个控制面板/系统设置应用——日期和时间设置（时区、24小时制、秒数、同步）、区域和语言、自动播放、默认程序（文件关联）、任务栏和开始菜单属性、屏幕保护程序、文件夹选项、网络连接（适配器启停）、Internet 选项（主页/代理/安全级别）、磁盘管理（分卷容量与占用条）、本地组策略；任务栏时钟支持 24 小时制与秒数设置并立即生效。"
+  },
   {
    "version": "2.50",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.51"
+VERSION = "2.52"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1796,6 +1796,12 @@ class Taskbar:
         self.c.bind("<Button-3>", self._right)
         self.c.bind("<Motion>", self._motion)
         self.c.bind("<Leave>", self._leave)
+        self.c.bind("<Escape>", lambda e: self.hide())
+        self.c.bind("<KeyPress>", lambda e: (win7_start_search(self.app) if (e.char and e.char.isprintable() and e.char.strip()) else None))
+        try:
+            self.c.focus_set()
+        except Exception:
+            pass
         self.draw_static()
         self.sync()
         self._tick()
@@ -2270,6 +2276,12 @@ class StartMenu:
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
         self.c.bind("<Escape>", lambda e: self.hide())
+        self.c.bind("<KeyPress>", lambda e: (win7_start_search(self.app) if (e.char and e.char.isprintable() and e.char.strip()) else None))
+        try:
+            self.c.focus_set()
+        except Exception:
+            pass
+        self.c.bind("<Escape>", lambda e: self.hide())
         try:
             self.c.focus_set()
         except Exception:
@@ -2613,6 +2625,12 @@ class Win7StartMenu:
         self.c.bind("<Motion>", self._motion)
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
+        self.c.bind("<Escape>", lambda e: self.hide())
+        self.c.bind("<KeyPress>", lambda e: (win7_start_search(self.app) if (e.char and e.char.isprintable() and e.char.strip()) else None))
+        try:
+            self.c.focus_set()
+        except Exception:
+            pass
         self.c.bind("<Escape>", lambda e: self.hide())
         try:
             self.c.focus_set()
@@ -11471,6 +11489,10 @@ def build_taskmgr(win, opts):
     bf.pack(side="bottom", fill="x", padx=8, pady=5)
     XPButton(bf, "结束任务", command=end_task, width=84, height=23).pack(side="right", padx=2)
     XPButton(bf, "运行新任务", command=app.show_run_dialog, width=84, height=23).pack(side="right", padx=2)
+    XPButton(bf, "服务", command=lambda: app.open_app("services"), width=58, height=23).pack(side="left", padx=2)
+    XPButton(bf, "启动", command=lambda: app.open_app("msconfig"), width=58, height=23).pack(side="left", padx=2)
+    XPButton(bf, "性能", command=lambda: app.open_app("perfmon"), width=58, height=23).pack(side="left", padx=2)
+    XPButton(bf, "用户", command=lambda: app.open_app("useraccounts"), width=58, height=23).pack(side="left", padx=2)
     tk.Label(bf, text="Windows 任务管理器 · 进程数: %d" % len(app.mgr.wins), bg="#ECE9D8", font=F(8), fg="#555555").pack(side="left")
     tick()
     win.extra = {"refresh": refresh_procs, "samples": samples}
@@ -20489,6 +20511,8 @@ class XPApp:
     def __init__(self, root, opts=None):
         opts = opts or {}
         self.root = root
+        self._w7_idle = time.time()
+        self._w7_screen_lock_busy = False
         self.opts = opts
         init_fonts(root)
         try:
@@ -20601,6 +20625,11 @@ class XPApp:
             self.start = Win7StartMenu(self) if self.win7 else StartMenu(self)
         def load_ready():
             self.root.bind_all("<ButtonPress-1>", self._global_click, add="+")
+            for _ev in ("<Motion>", "<KeyPress>", "<ButtonPress>", "<MouseWheel>"):
+                try:
+                    self.root.bind_all(_ev, self._w7_activity, add="+")
+                except Exception:
+                    pass
             self.root.bind_all("<Escape>", self._on_escape, add="+")
             self.root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
             self.root.bind_all("<F10>", self._on_f10, add="+")
@@ -20750,10 +20779,24 @@ class XPApp:
         except Exception:
             pass
 
+    def _w7_activity(self, _e=None):
+        self._w7_idle = time.time()
+
     def _beat_tick(self):
         if not self.running:
             return
         self._last_beat = time.time()
+        try:
+            _now = time.time()
+            if _now - getattr(self, "_w7_idle", _now) > 1.0:
+                _sch = str((self.save or {}).get("screensaver") or "无")
+                _wait = max(1, int((self.save or {}).get("screensaver_wait", 10) or 10))
+                if _sch != "无" and not getattr(self, "locked", False) and _now - getattr(self, "_w7_idle", _now) >= _wait * 60:
+                    self._w7_screen_lock_busy = True
+                    self._w7_idle = _now
+                    self.lock_screen()
+        except Exception:
+            pass
         try:
             self.root.after(400, self._beat_tick)
         except Exception:

@@ -1,15 +1,15 @@
 {
- "version": "2.72",
+ "version": "2.73",
  "date": "2026-12-30",
- "notes": "自动播放设置真正作用于 U 盘插入：始终执行操作自动打开“计算机”，不执行操作只通知，每次询问我继续弹选择框。",
- "size": 304658,
- "sha256": "725c91a573d66d7c3b4c6b91e1f41c2d96966845a04579c0ef8655211a80bd65",
- "asset": "updates/Win7-2.71-to-2.72-patch.zip",
+ "notes": "系统信息页面同步显示当前电源计划（平衡/节能/高性能），随电源选项设置实时反映。",
+ "size": 304810,
+ "sha256": "ed6aab2e2e2939259c91d5810f1cb2a40828b040f3efa0d18d87a5cde9c7683d",
+ "asset": "updates/Win7-2.72-to-2.73-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.72/updates/Win7-2.71-to-2.72-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.71-to-2.72-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.71-to-2.72-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.71-to-2.72-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.73/updates/Win7-2.72-to-2.73-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.72-to-2.73-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.72-to-2.73-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.72-to-2.73-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.72",
+   "date": "2026-12-30",
+   "notes": "自动播放设置真正作用于 U 盘插入：始终执行操作自动打开“计算机”，不执行操作只通知，每次询问我继续弹选择框。"
+  },
   {
    "version": "2.71",
    "date": "2026-12-30",

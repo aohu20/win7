@@ -1,15 +1,15 @@
 {
- "version": "2.76",
+ "version": "2.77",
  "date": "2026-12-30",
- "notes": "桌面小工具新增透明度滑块（30%-100%），时钟与日历小工具即时按设置透明度显示并保存。",
- "size": 305420,
- "sha256": "d7e0c26b7bd9400aba35fb1b3c89a2c48fa4435370794f6696fd9ae020451936",
- "asset": "updates/Win7-2.75-to-2.76-patch.zip",
+ "notes": "Windows Update 页面新增“清空历史”按钮，清空后保存并即时刷新列表。",
+ "size": 305559,
+ "sha256": "57a4ac3990701d6dc9e4e2b06b7cd68ebceaff35a1c909a8b06f065d70e4bcc3",
+ "asset": "updates/Win7-2.76-to-2.77-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.76/updates/Win7-2.75-to-2.76-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.75-to-2.76-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.75-to-2.76-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.75-to-2.76-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.77/updates/Win7-2.76-to-2.77-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.76-to-2.77-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.76-to-2.77-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.76-to-2.77-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.76",
+   "date": "2026-12-30",
+   "notes": "桌面小工具新增透明度滑块（30%-100%），时钟与日历小工具即时按设置透明度显示并保存。"
+  },
   {
    "version": "2.75",
    "date": "2026-12-30",

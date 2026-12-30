@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.76"
+VERSION = "2.77"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19140,6 +19140,7 @@ def build_sysinfo(win, opts):
             pass
     XPButton(row, "复制", command=copy_info, width=80, height=28).pack(side="left", padx=3)
     XPButton(row, "检查更新", command=lambda: app.check_update(False), width=100, height=28).pack(side="left", padx=3)
+    XPButton(row, "清空历史", command=lambda: (app.save.__setitem__("update_history", []), app.persist(force=True), lb.delete(0, "end"), app.notify("Windows Update", "更新历史已清空")), width=90, height=28).pack(side="left", padx=3)
     XPButton(row, "关闭", command=win.close, width=80, height=28).pack(side="right", padx=3)
 
 

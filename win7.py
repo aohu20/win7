@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.46"
+VERSION = "2.47"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19380,6 +19380,22 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
                         z.write(_spf, "win7_system/" + _sf)
                     except Exception:
                         pass
+            _img_ext = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp")
+            _ad = os.path.join(winxp_app_dir(), "assets")
+            if os.path.isdir(_ad):
+                for _r2, _d2, _f2 in os.walk(_ad):
+                    _d2[:] = [x for x in _d2 if x not in ("__pycache__", "sounds_extra", "sounds")]
+                    for _fn2 in _f2:
+                        if not _fn2.lower().endswith(_img_ext):
+                            continue
+                        _fp2 = os.path.join(_r2, _fn2)
+                        _arc2 = "win7_images/assets/" + os.path.relpath(_fp2, _ad).replace(os.sep, "/")
+                        try:
+                            z.write(_fp2, _arc2)
+                            count += 1
+                            data_size += os.path.getsize(_fp2)
+                        except Exception:
+                            pass
             sp = save_path()
             if os.path.isfile(sp):
                 z.write(sp, "win7_save.json")
@@ -19390,9 +19406,26 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
             sim = os.path.join(winxp_data_dir(), "Win7_Sim")
             if os.path.isdir(sim):
                 heavy = ("\u6a21\u578b", "\u5e94\u7528\u5546\u5e97", "\u97f3\u6548\u5e93")
+                _imgext = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp")
                 for root, dirs, files in os.walk(sim):
                     dirs[:] = [x for x in dirs if x != "__pycache__"]
+                    _in_heavy = False
                     if skip_heavy and os.path.abspath(root) == os.path.abspath(sim):
+                        for _x in list(dirs):
+                            if _x in heavy:
+                                # 大目录仅单独收集图片文件，确保每次备份都包含图片
+                                for _r3, _d3, _f3 in os.walk(os.path.join(sim, _x)):
+                                    _d3[:] = [q for q in _d3 if q != "__pycache__"]
+                                    for _fn3 in _f3:
+                                        if _fn3.lower().endswith(_imgext):
+                                            _fp3 = os.path.join(_r3, _fn3)
+                                            _arc3 = "Win7_Sim/" + os.path.relpath(_fp3, sim).replace(os.sep, "/")
+                                            try:
+                                                z.write(_fp3, _arc3)
+                                                count += 1
+                                                data_size += os.path.getsize(_fp3)
+                                            except Exception:
+                                                pass
                         dirs[:] = [x for x in dirs if x not in heavy]
                     for fn in files:
                         fp = os.path.join(root, fn)
@@ -19438,7 +19471,7 @@ def backup_restore(app, path):
                 parts = [x for x in nm.split("/") if x not in ("", ".")]
                 if not parts or ".." in parts:
                     continue
-                if parts[0] not in ("win7_save.json", "Win7_Sim", "backup_meta.json", "win7_system"):
+                if parts[0] not in ("win7_save.json", "Win7_Sim", "backup_meta.json", "win7_system", "win7_images"):
                     continue
                 dest = os.path.join(tmp, *parts)
                 dd = os.path.dirname(dest)
@@ -19460,6 +19493,22 @@ def backup_restore(app, path):
                     shutil.copy2(os.path.join(new_sys, _sf), os.path.join(winxp_app_dir(), _sf))
                 except Exception:
                     pass
+        new_img = os.path.join(tmp, "win7_images")
+        if os.path.isdir(new_img):
+            _dstimg = os.path.join(winxp_app_dir(), "assets")
+            for _r4, _d4, _f4 in os.walk(new_img):
+                _rel4 = os.path.relpath(_r4, new_img)
+                _td4 = _dstimg if _rel4 == "." else os.path.join(_dstimg, _rel4)
+                try:
+                    os.makedirs(_td4, exist_ok=True)
+                except Exception:
+                    pass
+                for _fn4 in _f4:
+                    try:
+                        shutil.copy2(os.path.join(_r4, _fn4), os.path.join(_td4, _fn4))
+                    except Exception:
+                        pass
+        if os.path.isdir(new_sys) or os.path.isdir(new_img):
             try:
                 win7_integrity_write()
             except Exception:
@@ -22846,9 +22895,37 @@ def win7_integrity_compute():
     return out
 
 
+def win7_image_files():
+    out = []
+    base = os.path.join(winxp_app_dir(), "assets")
+    if not os.path.isdir(base):
+        return out
+    ext = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp")
+    for r, ds, fs in os.walk(base):
+        ds[:] = [x for x in ds if x not in ("__pycache__", "sounds_extra", "sounds")]
+        for fn in fs:
+            if fn.lower().endswith(ext):
+                out.append(os.path.join(r, fn))
+    out.sort()
+    return out
+
+
+def win7_integrity_compute_images():
+    out = {}
+    base = os.path.join(winxp_app_dir(), "assets")
+    for fp in win7_image_files():
+        try:
+            rel = os.path.relpath(fp, base).replace(os.sep, "/")
+            out[rel] = win7_file_sha256(fp)
+        except Exception:
+            pass
+    return out
+
+
 def win7_integrity_write():
     try:
-        rec = dict(version=VERSION, updated=time.strftime("%Y-%m-%d %H:%M:%S"), files=win7_integrity_compute())
+        rec = dict(version=VERSION, updated=time.strftime("%Y-%m-%d %H:%M:%S"), files=win7_integrity_compute(),
+                   images=win7_integrity_compute_images())
         tmp = win7_integrity_path() + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(rec, fh, ensure_ascii=False, indent=1)
@@ -22865,6 +22942,15 @@ def _win7_restore_system_from_backup(bpath, appdir):
         with zipfile.ZipFile(bpath, "r") as z:
             for info in z.infolist():
                 nm = info.filename.replace("\\", "/")
+                if nm.startswith("win7_images/assets/"):
+                    rel = nm[len("win7_images/assets/"):]
+                    if ".." in rel.split("/") or not rel.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp")):
+                        continue
+                    dst = os.path.join(appdir, "assets", *rel.split("/"))
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with open(dst, "wb") as fh:
+                        fh.write(z.read(info))
+                    continue
                 if not nm.startswith("win7_system/"):
                     continue
                 fn = nm.split("/", 1)[1]
@@ -23014,9 +23100,19 @@ def win7_tamper_check():
             return res
         changed = [fn for fn in old if fn in cur and old.get(fn) != cur.get(fn)]
         missing = [fn for fn in old if fn not in cur]
-        if not changed and not missing:
+        img_old = man.get("images") if isinstance(man.get("images"), dict) else None
+        img_cur = win7_integrity_compute_images()
+        img_changed = []
+        if img_old is not None:
+            for k in img_old:
+                if img_cur.get(k) != img_old.get(k):
+                    img_changed.append("assets/" + k)
+            for k in img_cur:
+                if k not in img_old:
+                    img_changed.append("assets/" + k)
+        if not changed and not missing and not img_changed:
             return res
-        res["tampered"] = changed + missing
+        res["tampered"] = changed + missing + img_changed
         res["ok"] = False
         appdir = winxp_app_dir()
         restored_from = ""

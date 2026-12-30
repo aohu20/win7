@@ -1,15 +1,15 @@
 {
- "version": "2.56",
+ "version": "2.57",
  "date": "2026-12-30",
- "notes": "功能联动：Windows 功能开关实际生效，关闭 IE、Media Center、游戏、PowerShell、XPS 查看器或 Windows 搜索后打开对应程序会提示已关闭；默认程序的文件关联实际驱动本地文件打开（记事本/写字板/照片查看器/Media Player/压缩管理器/画图/IE）。",
- "size": 299804,
- "sha256": "dc3fe0a73295cc937e1d79e2aaa3bec1336f8c677ebf641412be5cc22fa5fa71",
- "asset": "updates/Win7-2.55-to-2.56-patch.zip",
+ "notes": "桌面小工具补齐：日历小工具真正显示（月历网格、当月日期、每 30 秒刷新），可与桌面时钟同时开启，状态保存并随启动自动恢复。",
+ "size": 300345,
+ "sha256": "c996c10ac87b098c6ffa051007babeb6ec769fd88ef44879d6b892b33a89f46d",
+ "asset": "updates/Win7-2.56-to-2.57-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.56/updates/Win7-2.55-to-2.56-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.55-to-2.56-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.55-to-2.56-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.55-to-2.56-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.57/updates/Win7-2.56-to-2.57-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.56-to-2.57-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.56-to-2.57-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.56-to-2.57-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.56",
+   "date": "2026-12-30",
+   "notes": "功能联动：Windows 功能开关实际生效，关闭 IE、Media Center、游戏、PowerShell、XPS 查看器或 Windows 搜索后打开对应程序会提示已关闭；默认程序的文件关联实际驱动本地文件打开（记事本/写字板/照片查看器/Media Player/压缩管理器/画图/IE）。"
+  },
   {
    "version": "2.55",
    "date": "2026-12-30",

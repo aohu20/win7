@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.56"
+VERSION = "2.57"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19475,6 +19475,52 @@ def win7_clock_widget(app, show):
         pass
 
 
+def win7_calendar_widget(app, show):
+    old = getattr(app, "_w7_cal_widget", None)
+    if old is not None:
+        try:
+            old.destroy()
+        except Exception:
+            pass
+        app._w7_cal_widget = None
+    if not show:
+        return
+    try:
+        import calendar as _cal
+        d = tk.Toplevel(app.root)
+        d.overrideredirect(True)
+        try:
+            d.attributes("-alpha", 0.92)
+        except Exception:
+            pass
+        x = max(20, app.W - 220)
+        y = max(40, app.H - TASKBAR_H - 340)
+        d.geometry("200x200+%d+%d" % (x, y))
+        d.configure(bg="#0D2E57")
+        head = tk.Label(d, text="", bg="#16437A", fg="#FFFFFF", font=F(10, True))
+        head.pack(fill="x", pady=(0, 2))
+        grid = tk.Label(d, text="", bg="#0D2E57", fg="#DCEBFA", font=F(8), justify="center")
+        grid.pack(expand=True)
+        def upd():
+            try:
+                if not d.winfo_exists():
+                    return
+                now = time.localtime()
+                y_, m_ = now.tm_year, now.tm_mon
+                head.configure(text="%d年%d月" % (y_, m_))
+                rows = ["日 一 二 三 四 五 六"]
+                for wk in _cal.monthcalendar(y_, m_):
+                    rows.append(" ".join(("%2d" % day if day else "  ") for day in wk))
+                grid.configure(text="\n".join(rows))
+                app.root.after(30000, upd)
+            except Exception:
+                pass
+        upd()
+        app._w7_cal_widget = d
+    except Exception:
+        pass
+
+
 def build_homegroup(win, opts):
     app, root, body = _w7cfg_page(win, "家庭组", "在家庭网络中共享文档、图片、音乐和视频（本地模拟）")
     st = app.save.get("homegroup")
@@ -19567,10 +19613,13 @@ def build_gadgets(win, opts):
     def apply_gd():
         app.save["widget_clock"] = bool(vclock.get()); app.save["widget_calendar"] = bool(vcal.get()); app.persist(force=True)
         win7_clock_widget(app, bool(vclock.get()))
+        win7_calendar_widget(app, bool(vcal.get()))
         app.notify("桌面小工具", "桌面小工具已更新")
     XPButton(body, "确定", command=apply_gd, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
     if vclock.get() and getattr(app, "_w7_clock_widget", None) is None:
         win7_clock_widget(app, True)
+    if vcal.get() and getattr(app, "_w7_cal_widget", None) is None:
+        win7_calendar_widget(app, True)
 
 
 APP_REG = {
@@ -20908,6 +20957,8 @@ class XPApp:
         try:
             if (self.save or {}).get("widget_clock"):
                 win7_clock_widget(self, True)
+            if (self.save or {}).get("widget_calendar"):
+                win7_calendar_widget(self, True)
         except Exception:
             pass
         if not self.running:

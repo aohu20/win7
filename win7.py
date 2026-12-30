@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.67"
+VERSION = "2.68"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -21042,6 +21042,11 @@ class XPApp:
                               ("<Meta-d>", lambda e: self.show_desktop()), ("<Meta-e>", lambda e: self.open_app("mycomputer")),
                               ("<Meta-Left>", lambda e: self.win_snap("left")), ("<Meta-Right>", lambda e: self.win_snap("right")),
                               ("<Meta-Up>", lambda e: self.win_snap("up")), ("<Meta-Down>", lambda e: self.win_snap("down")),
+                              ("<Meta-r>", lambda e: self.show_run_dialog()), ("<Meta-f>", lambda e: win7_start_search(self)),
+                              ("<Meta-p>", lambda e: self.open_app("control")), ("<Meta-x>", lambda e: self.open_app("admtools")),
+                              ("<Control-Shift-KeyPress-Escape>", lambda e: self.open_app("taskmgr")),
+                              ("<Control-Shift-KeyPress-ISO_Left_Tab>", lambda e: self.open_app("taskmgr")),
+                              ("<Alt-KeyPress-F4>", lambda e: (self.mgr.active_win().close() if self.mgr.active_win() else None)),
                               ("<Control-Alt-l>", lambda e: self.lock_screen())):
                 try:
                     self.root.bind_all(_seq, _fn, add="+")

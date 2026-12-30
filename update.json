@@ -1,15 +1,15 @@
 {
- "version": "2.67",
+ "version": "2.68",
  "date": "2026-12-30",
- "notes": "新增“桌面图标设置”：可勾选显示/隐藏计算机、用户文件、回收站、控制面板、IE、记事本、计算器、画图、CMD、WMP、应用商店图标，桌面即时刷新并保存。",
- "size": 303410,
- "sha256": "d03f34d4cedc94a2f162a60e027026a42b9942b2e1bcec70851bab3b74140e9c",
- "asset": "updates/Win7-2.66-to-2.67-patch.zip",
+ "notes": "系统快捷键补齐：Ctrl+Shift+Esc 打开任务管理器、Alt+F4 关闭当前活动窗口、Win+R 运行、Win+F 搜索程序和文件、Win+P 控制面板、Win+X 管理工具。",
+ "size": 303705,
+ "sha256": "3f30b38f9f7652d195b660c08b9a508fc3390fafd6c6733e87ef9e635a51c6da",
+ "asset": "updates/Win7-2.67-to-2.68-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.67/updates/Win7-2.66-to-2.67-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.66-to-2.67-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.66-to-2.67-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.66-to-2.67-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.68/updates/Win7-2.67-to-2.68-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.67-to-2.68-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.67-to-2.68-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.67-to-2.68-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.67",
+   "date": "2026-12-30",
+   "notes": "新增“桌面图标设置”：可勾选显示/隐藏计算机、用户文件、回收站、控制面板、IE、记事本、计算器、画图、CMD、WMP、应用商店图标，桌面即时刷新并保存。"
+  },
   {
    "version": "2.66",
    "date": "2026-12-30",

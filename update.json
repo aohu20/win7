@@ -1,15 +1,15 @@
 {
-  "version": "2.31",
-  "date": "2026-12-29",
-  "notes": "每日迭代：应用商店新增幸运转盘；密码生成器 1.2 新增易混字符排除/批量生成/历史双击复制；修复汇率换算与 IP 查询线程/导入缺陷；全部 56 款应用使用唯一独立图标，商店刷新同步已安装图标；商店标题不再写死应用数量。",
-  "size": 239237,
-  "sha256": "e122bad9679e673e025a2ff81cf41cb8eda198df7ff2ffe2c63cebec3a0283b9",
-  "asset": "updates/Win7-2.30-to-2.31-patch.zip",
+  "version": "2.32",
+  "date": "2026-12-30",
+  "notes": "新增 Windows XP 一键直升 Windows 7 独立版：--from-xp 保留迁移桌面、我的文档、图片、音乐、下载与设置，结果写入 xp_import.json；原 XP 数据保留。",
+  "size": 246156,
+  "sha256": "9f71a3a68886825bd75aaedb60c106def3fd9e5246057631e9561e20ca2cd056",
+  "asset": "updates/Win7-2.31-to-2.32-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.31/updates/Win7-2.30-to-2.31-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.30-to-2.31-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.30-to-2.31-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.30-to-2.31-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.32/updates/Win7-2.31-to-2.32-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.31-to-2.32-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.31-to-2.32-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.31-to-2.32-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.31",
+      "date": "2026-12-29",
+      "notes": "每日迭代：应用商店新增幸运转盘；密码生成器 1.2 新增易混字符排除/批量生成/历史双击复制；修复汇率换算与 IP 查询线程/导入缺陷；全部 56 款应用使用唯一独立图标，商店刷新同步已安装图标；商店标题不再写死应用数量。"
+    },
     {
       "version": "2.30",
       "date": "2026-12-29",

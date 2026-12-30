@@ -23,7 +23,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.31"
+VERSION = "2.32"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -13727,6 +13727,130 @@ def winxp_pick_data_dir(root):
     return chosen
 
 
+def win7_xp_source_dir(path):
+    p = os.path.abspath(str(path or "").strip())
+    if not p:
+        return ""
+    cands = [p]
+    if os.path.basename(p) != "WinXP存储点位":
+        cands.append(os.path.join(p, "WinXP存储点位"))
+    par = os.path.dirname(p)
+    if par and par != p:
+        cands.append(par)
+    for c in cands:
+        if os.path.isdir(os.path.join(c, "XP_Sim")) or os.path.isfile(os.path.join(c, "winxp_save.json")):
+            return c
+    return p
+
+
+def win7_migrate_from_xp(xp_dir, retain=True, xp_save=""):
+    src = win7_xp_source_dir(xp_dir)
+    res = {"ok": False, "retain": bool(retain), "source": src, "files": 0, "dirs": 0, "settings": 0, "target": winxp_data_dir(), "error": ""}
+    if not src or not os.path.isdir(src):
+        res["error"] = "未找到 Windows XP 数据目录"
+        return res
+    dst_data = winxp_data_dir()
+    dst_fs = os.path.join(dst_data, "Win7_Sim")
+    try:
+        os.makedirs(dst_data, exist_ok=True)
+        if not retain:
+            if os.path.isdir(dst_fs):
+                shutil.rmtree(dst_fs, ignore_errors=True)
+            sp0 = save_path()
+            if os.path.isfile(sp0):
+                os.remove(sp0)
+        for d in ("我的文档", "桌面", "图片", "音乐", "视频"):
+            os.makedirs(os.path.join(dst_fs, d), exist_ok=True)
+        if retain:
+            src_fs = os.path.join(src, "XP_Sim")
+            if os.path.isdir(src_fs):
+                for root, dirs, files in os.walk(src_fs):
+                    rel = os.path.relpath(root, src_fs)
+                    troot = dst_fs if rel == "." else os.path.join(dst_fs, rel)
+                    os.makedirs(troot, exist_ok=True)
+                    res["dirs"] += 1
+                    for fn in files:
+                        try:
+                            shutil.copy2(os.path.join(root, fn), os.path.join(troot, fn))
+                            res["files"] += 1
+                        except Exception:
+                            pass
+        allowed = {"win7", "dawn", "win7_lake", "win7_fall", "win7_flower"} | {"win7hd%02d" % i for i in range(1, 32)}
+        base = dict(version=VERSION, wallpaper="win7", volume=62, recycle_bin=[], minesweeper={}, solitaire_wins=0,
+                    wheels_prompted=False, dl_files=[], os_version="win7", win7_declined=False, xp_small="",
+                    win7_keep=bool(retain), win7_size_mb=9216)
+        if retain:
+            raw = None
+            src_saves = []
+            if xp_save:
+                src_saves.append(os.path.abspath(xp_save))
+            src_saves += [os.path.join(src, "winxp_save.json"), os.path.join(src, "win7_save.json")]
+            for fp in src_saves:
+                if os.path.isfile(fp):
+                    try:
+                        with open(fp, "r", encoding="utf-8") as fh:
+                            raw = json.load(fh)
+                        break
+                    except Exception:
+                        raw = None
+            if isinstance(raw, dict):
+                wp = raw.get("wallpaper")
+                if isinstance(wp, str):
+                    if wp == "xp_small_dawn" or wp == "xp_dawn":
+                        wp = "dawn"
+                    if wp in allowed:
+                        base["wallpaper"] = wp
+                try:
+                    base["volume"] = max(0, min(100, int(raw.get("volume", 62))))
+                    res["settings"] += 1
+                except Exception:
+                    pass
+                if isinstance(raw.get("recycle_bin"), list):
+                    base["recycle_bin"] = [x for x in raw["recycle_bin"] if isinstance(x, str)][:300]
+                    res["settings"] += 1
+                if isinstance(raw.get("minesweeper"), dict):
+                    for k, v in raw["minesweeper"].items():
+                        try:
+                            base["minesweeper"][str(k)] = int(v)
+                        except Exception:
+                            pass
+                    res["settings"] += 1
+                try:
+                    base["solitaire_wins"] = max(0, int(raw.get("solitaire_wins", 0)))
+                    res["settings"] += 1
+                except Exception:
+                    pass
+                base["wheels_prompted"] = bool(raw.get("wheels_prompted"))
+                dls = []
+                for f in raw.get("dl_files") or []:
+                    try:
+                        if isinstance(f, dict) and isinstance(f.get("name"), str) and isinstance(f.get("data"), str) and isinstance(f.get("path"), list):
+                            dls.append({"path": [str(x) for x in f["path"]], "name": f["name"], "size": int(f.get("size") or 0),
+                                        "gz": bool(f.get("gz", True)), "data": f["data"]})
+                    except Exception:
+                        pass
+                base["dl_files"] = dls[-40:]
+                if dls:
+                    res["settings"] += 1
+        d = os.path.dirname(save_path())
+        if d and not os.path.isdir(d):
+            os.makedirs(d, exist_ok=True)
+        tmp = save_path() + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(base, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, save_path())
+        res["ok"] = True
+        try:
+            with open(os.path.join(dst_data, "xp_import.json"), "w", encoding="utf-8") as fh:
+                json.dump(dict(res, time=time.strftime("%Y-%m-%d %H:%M:%S")), fh, ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+        return res
+    except Exception as exc:
+        res["error"] = str(exc) or exc.__class__.__name__
+        return res
+
+
 def save_path():
     p = (os.environ.get("WINXP_SAVE") or "").strip()
     if p:
@@ -16049,6 +16173,24 @@ class XPApp:
             return 99999
 
     def maybe_offer_win7(self):
+        mig = getattr(self, "_xp_migration", None)
+        if mig is not None:
+            self._xp_migration = None
+            if self.opts.get("shot"):
+                return
+            if mig.get("ok"):
+                if mig.get("retain"):
+                    body = ("已从 Windows XP 直升到 Windows 7 独立版，并保留原有数据。\n\n"
+                            "已迁移文件：%d 个，目录：%d 个；已迁移设置：%d 项。\n"
+                            "桌面文件、我的文档、图片、音乐、下载文件和存档均已保留。\n"
+                            "独立版应用商店、应用和 AI 模型可正常使用。") % (int(mig.get("files") or 0), int(mig.get("dirs") or 0), int(mig.get("settings") or 0))
+                else:
+                    body = ("已按你的选择全新安装 Windows 7 独立版（未导入 Windows XP 数据）。\n\n"
+                            "桌面、我的文档、图片、音乐均为全新状态；原 Windows XP 存储点位未删除。")
+                self.msgbox("Windows 7 独立版 直升完成", body, "info")
+            else:
+                self.msgbox("Windows 7 独立版 直升失败", "从 Windows XP 导入数据时出错：\n%s\n\nWindows 7 独立版仍可正常使用。" % (mig.get("error") or "未知错误"), "error")
+            return
         if self.win7 or self.opts.get("shot") or not self.persist_enabled:
             return
         if self.save.get("win7_declined"):
@@ -16846,6 +16988,9 @@ def main():
     ap.add_argument("--upd", action="store_true", help="check for cloud updates right after startup")
     ap.add_argument("--no-upd", action="store_true", help="skip the automatic cloud update check at startup")
     ap.add_argument("--safe", action="store_true", help="safe mode: skip auto update, broadcast, IE probe and store auto refresh")
+    ap.add_argument("--from-xp", default="", metavar="DIR", help="direct upgrade: import Windows XP data into this Win7 standalone store on startup")
+    ap.add_argument("--xp-mode", choices=["retain", "clean"], default="retain", help="with --from-xp: retain XP data (default) or clean install")
+    ap.add_argument("--xp-save", default="", metavar="FILE", help="with --from-xp: explicit Windows XP save file path")
     args = ap.parse_args()
     if args.qtvideo:
         sys.exit(run_qtvideo(args.qtvideo))
@@ -16872,7 +17017,15 @@ def main():
             winxp_pick_data_dir(root)
     else:
         winxp_load_config()
+    mig_res = None
+    if args.from_xp:
+        try:
+            mig_res = win7_migrate_from_xp(args.from_xp, args.xp_mode != "clean", args.xp_save)
+        except Exception as exc:
+            mig_res = {"ok": False, "error": str(exc) or exc.__class__.__name__}
     app = XPApp(root, vars(args))
+    if mig_res is not None:
+        app._xp_migration = mig_res
     if not args.shot:
         root.after(150, app.bring_self_to_front)
     if args.upd:

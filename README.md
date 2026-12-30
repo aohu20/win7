@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.31）
+# Windows 7 模拟器（独立云端版 · V2.32）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -17,7 +17,14 @@ python win7.py
 - `--fullscreen` 全屏运行
 - `--classic` 使用自绘矢量素材
 - `--no-splash` 跳过启动画面
+- `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.32 更新（Windows XP 一键直升 Windows 7 独立版）
+
+- 新增 `--from-xp <XP存储点位>`、`--xp-save <存档>` 与 `--xp-mode retain|clean` 参数：启动时自动把 Windows XP 的桌面文件、我的文档、图片、音乐、下载记录、壁纸/音量/扫雷/纸牌成绩迁入独立版 `Win7存储点位`，并在桌面弹出“Windows 7 独立版 直升完成”结果提示。
+- Windows XP V2.04 升级助手改为“一键直升独立版”：本机已有 Win7 独立版时直接启动并迁移数据；未安装时自动下载完整独立版（约 116 MB）解压到「Win7独立版」后启动，可选择保留 XP 数据或全新安装（不导入数据，原 XP 数据保留）。
+- 迁移结果写入 `xp_import.json`，原 Windows XP 存储点位不会被删除。
 
 ## V2.31 更新（每日迭代：独立图标体系 · 幸运转盘 · 密码生成器 1.2）
 

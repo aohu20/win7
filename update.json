@@ -1,15 +1,15 @@
 {
- "version": "2.52",
+ "version": "2.53",
  "date": "2026-12-30",
- "notes": "真实感增强：屏幕保护程序接入真实空闲计时与锁屏（按设置的等待分钟数自动锁定，鼠标键盘活动重置）；开始菜单支持键盘输入直接打开搜索、Esc 关闭；任务管理器新增服务/启动/性能/用户快捷入口。",
- "size": 294625,
- "sha256": "ead3f6794eaa6198e5deede9c49d4989b32fb74c660f164c2bdbc07074357c8e",
- "asset": "updates/Win7-2.51-to-2.52-patch.zip",
+ "notes": "真实感增强：窗口关闭时记忆位置/大小/最大化状态，下次打开自动恢复；记录最近使用的程序并在开始菜单搜索默认优先显示；本地组策略开关生效（阻止运行/控制面板/任务管理器/注册表编辑器）；文件夹选项接入本地文件夹视图，可控制隐藏文件、系统文件和扩展名显示。",
+ "size": 295851,
+ "sha256": "8530a54d6bfd8c68d023f465677a8a5c4a021b17fbe3e048e5f9764bddf06617",
+ "asset": "updates/Win7-2.52-to-2.53-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.52/updates/Win7-2.51-to-2.52-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.51-to-2.52-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.51-to-2.52-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.51-to-2.52-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.53/updates/Win7-2.52-to-2.53-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.52-to-2.53-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.52-to-2.53-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.52-to-2.53-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.52",
+   "date": "2026-12-30",
+   "notes": "真实感增强：屏幕保护程序接入真实空闲计时与锁屏（按设置的等待分钟数自动锁定，鼠标键盘活动重置）；开始菜单支持键盘输入直接打开搜索、Esc 关闭；任务管理器新增服务/启动/性能/用户快捷入口。"
+  },
   {
    "version": "2.51",
    "date": "2026-12-30",

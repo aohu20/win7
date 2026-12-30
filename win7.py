@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.52"
+VERSION = "2.53"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1701,6 +1701,15 @@ class XPWindow:
                 self.on_close()
             except Exception:
                 pass
+        try:
+            if self.w >= 260 and self.h >= 180 and self.app is not None:
+                _lay = self.app.save.setdefault("win_layout", {})
+                if isinstance(_lay, dict):
+                    _g = self.normal_geo if self.state == "normal" else self.normal_geo
+                    _lay[self.app_id] = dict(x=int(_g[0]), y=int(_g[1]), w=int(_g[2]), h=int(_g[3]), max=bool(self.state == "max"))
+                    self.app.persist()
+        except Exception:
+            pass
         self.canvas.destroy()
         self.mgr.remove(self)
 
@@ -11541,10 +11550,18 @@ def build_localfolder(win, opts):
             names = sorted(os.listdir(d), key=lambda n: (not os.path.isdir(os.path.join(d, n)), n.lower()))
         except Exception:
             names = []
+        _sv = app.save or {}
         for n in names:
-            if n.startswith("."):
+            if n.startswith(".") and not _sv.get("show_hidden", False):
+                continue
+            if n.lower() in ("desktop.ini", "thumbs.db", "ntuser.dat") and not _sv.get("show_sys", False):
                 continue
             p = os.path.join(d, n)
+            _shown = n
+            if (not os.path.isdir(p)) and (not _sv.get("show_ext", True)):
+                _st, _ex = os.path.splitext(n)
+                if _ex and len(_ex) <= 8:
+                    _shown = _st
             if os.path.isdir(p):
                 st["entries"].append((n, p, "folder", n))
                 lb.insert("end", "  [文件夹]  " + n)
@@ -11563,7 +11580,7 @@ def build_localfolder(win, opts):
                 k = win7_media_kind(p)
                 tag = "[图片]" if k == "image" else ("[媒体]" if k in ("audio", "video") else "[文件]")
                 st["entries"].append((n, p, "file", ""))
-                lb.insert("end", "  %s  %s" % (tag, n))
+                lb.insert("end", "  %s  %s" % (tag, _shown))
         info.configure(text="%s  ·  %d 个项目  ·  右键可新建/重命名/删除" % (d, len(st["entries"])))
         if select_path:
             for i, (_, p, _, _) in enumerate(st["entries"]):
@@ -18930,6 +18947,8 @@ def win7_start_search(app):
             rows.append((str(meta.get("name") or aid), "__store__" + aid))
     except Exception:
         pass
+    _recent = [x for x in (app.save.get("recent_apps") or []) if isinstance(x, str)]
+    rows.sort(key=lambda r: (_recent.index(r[1]) if r[1] in _recent else 99))
     seen = set()
     uniq = []
     for t, aid in rows:
@@ -19286,11 +19305,11 @@ def build_folderopts(win, opts):
     ve = tk.BooleanVar(value=bool(app.save.get("show_ext", True)))
     vs = tk.BooleanVar(value=bool(app.save.get("show_sys", False)))
     tk.Checkbutton(body, text="显示隐藏的文件、文件夹和驱动器", variable=vh, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
-    tk.Checkbutton(body, text="隐藏已知文件类型的扩展名", variable=tk.BooleanVar(value=not ve.get()), command=lambda: None, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="显示已知文件类型的扩展名", variable=ve, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Checkbutton(body, text="显示系统文件", variable=vs, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Label(body, text="提示：资源管理器下次打开/刷新时使用这些显示选项", bg="#F4F8FD", fg="#555555", font=F(8), anchor="w").pack(fill="x", pady=8)
     def apply_fo():
-        app.save["show_hidden"] = bool(vh.get()); app.save["show_ext"] = True; app.save["show_sys"] = bool(vs.get())
+        app.save["show_hidden"] = bool(vh.get()); app.save["show_ext"] = bool(ve.get()); app.save["show_sys"] = bool(vs.get())
         app.persist(force=True); app.notify("文件夹选项", "文件夹选项已应用")
     XPButton(body, "应用", command=apply_fo, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
 
@@ -22220,6 +22239,15 @@ class XPApp:
     # ---- windows
     def open_app(self, app_id, **opts):
         d = APP_REG[app_id]
+        _pol = (self.save or {}).get("gpedit") or {}
+        if isinstance(_pol, dict):
+            _blocked = (app_id == "control" and _pol.get("hide_control")) or (app_id == "taskmgr" and _pol.get("disable_taskmgr")) or (app_id == "regedit" and _pol.get("disable_regedit"))
+            if _blocked and not opts.get("_gp_bypass"):
+                try:
+                    self.msgbox("本地组策略", "此操作已被管理员通过组策略取消。\n程序：%s" % d.get("title", app_id), "warn")
+                except Exception:
+                    pass
+                return None
         if d.get("single") and not opts.get("force_new"):
             for w in self.mgr.wins:
                 if w.alive and w.app_id == app_id:
@@ -22227,9 +22255,35 @@ class XPApp:
                     return w
         merged = dict(d.get("opts") or {})
         merged.update(opts)
-        win = self.mgr.create(app_id, d["title"], d["w"], d["h"], icon=d["icon"],
-                              resizable=d.get("resizable", True))
+        _pw, _ph = int(d["w"]), int(d["h"])
+        _px = _py = None
+        _pmax = False
+        _lay = (self.save or {}).get("win_layout") or {}
+        if isinstance(_lay, dict) and isinstance(_lay.get(app_id), dict) and not opts.get("_reset_layout"):
+            _l = _lay[app_id]
+            try:
+                _pw = max(int(d.get("min_w", 240)), min(int(_l.get("w", _pw)), max(240, self.W - 20)))
+                _ph = max(int(d.get("min_h", 160)), min(int(_l.get("h", _ph)), max(160, self.H - TASKBAR_H - 10)))
+                _px = max(0, min(int(_l.get("x", 40)), max(0, self.W - 80)))
+                _py = max(0, min(int(_l.get("y", 20)), max(0, self.H - TASKBAR_H - 40)))
+                _pmax = bool(_l.get("max"))
+            except Exception:
+                _px = _py = None; _pmax = False
+        win = self.mgr.create(app_id, d["title"], _pw, _ph, icon=d["icon"],
+                              resizable=d.get("resizable", True), x=_px, y=_py)
         d["build"](win, merged)
+        if _pmax and win.alive:
+            try:
+                win.toggle_max()
+            except Exception:
+                pass
+        try:
+            _rec = [x for x in (self.save.get("recent_apps") or []) if x != app_id]
+            _rec.insert(0, app_id)
+            self.save["recent_apps"] = _rec[:10]
+            self.persist()
+        except Exception:
+            pass
         try:
             self.mgr.activate(win)
         except Exception:

@@ -23,8 +23,9 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
+import tkinter.ttk as ttk
 
-VERSION = "2.50"
+VERSION = "2.51"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2070,7 +2071,11 @@ class Taskbar:
     def _tick(self):
         if not self.app.running:
             return
-        t = time.strftime("%H:%M")
+        _sv = getattr(self.app, "save", {}) or {}
+        if _sv.get("clock_seconds"):
+            t = time.strftime("%H:%M:%S" if _sv.get("clock_24h", True) else "%I:%M:%S %p")
+        else:
+            t = time.strftime("%H:%M" if _sv.get("clock_24h", True) else "%I:%M %p")
         if t != self._clock_txt:
             self._clock_txt = t
             if self.clock_id is not None:
@@ -2264,6 +2269,11 @@ class StartMenu:
         self.c.bind("<Motion>", self._motion)
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
+        self.c.bind("<Escape>", lambda e: self.hide())
+        try:
+            self.c.focus_set()
+        except Exception:
+            pass
         self.hover = None
         self.hits = self._layout()
         self._draw()
@@ -2603,6 +2613,11 @@ class Win7StartMenu:
         self.c.bind("<Motion>", self._motion)
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
+        self.c.bind("<Escape>", lambda e: self.hide())
+        try:
+            self.c.focus_set()
+        except Exception:
+            pass
         self.hover = None
         self.hits = self._layout()
         self._draw()
@@ -12574,6 +12589,17 @@ def build_control(win, opts):
         ("声音方案", "volume", "选择 Windows 声音方案并试听", lambda: app.open_app("soundcfg")),
         ("系统信息", "sysprops", "查看 Windows 版本、硬件与系统摘要", lambda: app.open_app("sysinfo")),
         ("管理工具", "control", "服务、任务计划、事件查看器、注册表与设备管理器", lambda: app.open_app("admtools")),
+        ("日期和时间设置", "desktop", "时区、24 小时制与显示秒数", lambda: app.open_app("datetimecfg")),
+        ("区域和语言", "ie", "格式、显示语言与键盘布局", lambda: app.open_app("region")),
+        ("自动播放", "wmp", "插入媒体或设备时的默认操作", lambda: app.open_app("autoplay")),
+        ("默认程序", "gear", "设置文件扩展名的默认打开程序", lambda: app.open_app("defaultapps")),
+        ("任务栏和开始菜单", "desktop", "时钟格式、显示秒数与任务栏选项", lambda: app.open_app("taskbarset")),
+        ("屏幕保护程序", "display", "选择屏幕保护类型与等待时间", lambda: app.open_app("screensaver")),
+        ("文件夹选项", "folder", "显示隐藏文件与文件扩展名", lambda: app.open_app("folderopts")),
+        ("网络适配器", "networkcenter", "查看并启用/禁用网络连接", lambda: app.open_app("netadapter")),
+        ("Internet 选项", "ie", "主页、代理服务器与安全级别", lambda: app.open_app("inetopts")),
+        ("磁盘管理", "computer", "查看磁盘分区、卷标与容量", lambda: app.open_app("diskmgmt")),
+        ("本地组策略", "control", "系统限制与安全策略开关", lambda: app.open_app("gpedit")),
     ]
     for i, (title, icon, desc, cmd) in enumerate(items):
         card = tk.Frame(body, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
@@ -19116,6 +19142,207 @@ def build_admtools(win, opts):
     grid.columnconfigure(0, weight=1); grid.columnconfigure(1, weight=1)
 
 
+
+def _w7cfg_page(win, title, subtitle=""):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
+    tk.Label(root, text=title, bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    if subtitle:
+        tk.Label(root, text=subtitle, bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
+    body = tk.Frame(root, bg=bg); body.pack(fill="both", expand=True)
+    return app, root, body
+
+
+def build_datetimecfg(win, opts):
+    app, root, body = _w7cfg_page(win, "日期和时间", "设置时区、时钟格式与网络时间同步")
+    tk.Label(body, text="时区", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    tzvar = tk.StringVar(value=str(app.save.get("timezone") or "(UTC+08:00) 北京，重庆，香港特别行政区，乌鲁木齐"))
+    tz = ttk.Combobox(body, textvariable=tzvar, state="readonly", values=[
+        "(UTC+08:00) 北京，重庆，香港特别行政区，乌鲁木齐", "(UTC+09:00) 大阪，札幌，东京", "(UTC+00:00) 伦敦",
+        "(UTC-08:00) 太平洋时间（美国和加拿大）", "(UTC-05:00) 东部时间（美国和加拿大）"], font=F(9))
+    tz.pack(fill="x", pady=(2, 10))
+    v24 = tk.BooleanVar(value=bool(app.save.get("clock_24h", True)))
+    vsec = tk.BooleanVar(value=bool(app.save.get("clock_seconds", False)))
+    tk.Checkbutton(body, text="使用 24 小时制", variable=v24, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="在任务栏时钟中显示秒", variable=vsec, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    stat = tk.Label(body, text="当前时间：" + time.strftime("%Y-%m-%d %H:%M:%S"), bg="#F4F8FD", fg="#1F4FC0", font=F(9), anchor="w")
+    stat.pack(fill="x", pady=8)
+    def apply_dt():
+        app.save["timezone"] = tzvar.get(); app.save["clock_24h"] = bool(v24.get()); app.save["clock_seconds"] = bool(vsec.get())
+        app.persist(force=True); app.notify("日期和时间", "时钟设置已应用")
+    XPButton(body, "立即同步", command=lambda: (stat.configure(text="当前时间：" + time.strftime("%Y-%m-%d %H:%M:%S")), app.notify("日期和时间", "已与 Internet 时间同步")), width=110, height=28).pack(side="bottom", anchor="w", pady=4)
+    XPButton(body, "应用", command=apply_dt, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_region(win, opts):
+    app, root, body = _w7cfg_page(win, "区域和语言", "更改日期、数字格式与显示语言")
+    tk.Label(body, text="格式", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    fv = tk.StringVar(value=str(app.save.get("region_format") or "中文（简体，中国）"))
+    ttk.Combobox(body, textvariable=fv, state="readonly", font=F(9), values=["中文（简体，中国）", "中文（繁体，台湾）", "English (United States)", "日本語 (日本)"]).pack(fill="x", pady=(2, 8))
+    tk.Label(body, text="显示语言", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    lv = tk.StringVar(value=str(app.save.get("display_language") or "中文（简体）"))
+    ttk.Combobox(body, textvariable=lv, state="readonly", font=F(9), values=["中文（简体）", "English", "日本語"]).pack(fill="x", pady=(2, 8))
+    tk.Label(body, text="键盘布局", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    kv = tk.StringVar(value=str(app.save.get("keyboard_layout") or "中文(简体) - 美式键盘"))
+    ttk.Combobox(body, textvariable=kv, state="readonly", font=F(9), values=["中文(简体) - 美式键盘", "英语(美国) - 美式键盘", "日语 - 日语键盘"]).pack(fill="x", pady=(2, 8))
+    def apply_rg():
+        app.save["region_format"] = fv.get(); app.save["display_language"] = lv.get(); app.save["keyboard_layout"] = kv.get()
+        app.persist(force=True); app.notify("区域和语言", "区域设置已保存")
+    XPButton(body, "应用", command=apply_rg, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_autoplay(win, opts):
+    app, root, body = _w7cfg_page(win, "自动播放", "为媒体和设备选择插入后的默认操作")
+    cv = tk.StringVar(value=str(app.save.get("autoplay" ) or "每次询问我"))
+    for t, d in (("每次询问我", "插入媒体或设备时弹出选择窗口"), ("始终执行操作", "自动打开照片查看器/媒体播放器"), ("不执行操作", "忽略自动播放请求")):
+        f = tk.Frame(body, bg="#F7FAFF" if cv.get() == t else "#FFFFFF")
+        f.pack(fill="x", pady=2)
+        tk.Radiobutton(f, text=t, variable=cv, value=t, bg=f.cget("bg"), font=F(10, True), anchor="w").pack(fill="x", padx=4)
+        tk.Label(f, text=d, bg=f.cget("bg"), fg="#666666", font=F(8), anchor="w").pack(fill="x", padx=28)
+    def apply_ap():
+        app.save["autoplay"] = cv.get(); app.persist(force=True); app.notify("自动播放", "已设置为：" + cv.get())
+    XPButton(body, "应用", command=apply_ap, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_defaultapps(win, opts):
+    app, root, body = _w7cfg_page(win, "默认程序", "设置文件类型默认用什么应用打开")
+    assoc = app.save.get("file_assoc")
+    if not isinstance(assoc, dict):
+        assoc = {}
+    defaults = {".txt": "记事本", ".png": "Windows 照片查看器", ".jpg": "Windows 照片查看器", ".mp3": "Windows Media Player", ".zip": "压缩管理器", ".html": "Internet Explorer"}
+    choices = ["记事本", "写字板", "Windows 照片查看器", "Windows Media Player", "压缩管理器", "Internet Explorer", "画图"]
+    for ext in defaults:
+        row = tk.Frame(body, bg="#FFFFFF"); row.pack(fill="x", pady=3)
+        tk.Label(row, text=ext, bg="#FFFFFF", fg="#222222", font=F(10, True), width=6, anchor="w").pack(side="left")
+        var = tk.StringVar(value=str(assoc.get(ext) or defaults[ext]))
+        cb = ttk.Combobox(row, textvariable=var, values=choices, state="readonly", font=F(9), width=28)
+        cb.pack(side="left", padx=6)
+        assoc[ext] = var.get()
+        cb._var = var
+        row._cb = cb; row._ext = ext
+        app._w7_assoc_rows = getattr(app, "_w7_assoc_rows", []) + [(ext, var)]
+    def apply_da():
+        m = {}
+        for ext, var in getattr(app, "_w7_assoc_rows", []):
+            m[ext] = var.get()
+        app.save["file_assoc"] = m; app.persist(force=True); app.notify("默认程序", "文件关联已保存")
+    XPButton(body, "应用", command=apply_da, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_taskbarset(win, opts):
+    app, root, body = _w7cfg_page(win, "任务栏和开始菜单属性", "时钟显示、秒数与任务栏外观")
+    v24 = tk.BooleanVar(value=bool(app.save.get("clock_24h", True)))
+    vsec = tk.BooleanVar(value=bool(app.save.get("clock_seconds", False)))
+    vclock = tk.BooleanVar(value=bool(app.save.get("taskbar_clock", True)))
+    tk.Checkbutton(body, text="显示任务栏时钟", variable=vclock, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="使用 24 小时制", variable=v24, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="显示秒数", variable=vsec, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    def apply_tb():
+        app.save["clock_24h"] = bool(v24.get()); app.save["clock_seconds"] = bool(vsec.get()); app.save["taskbar_clock"] = bool(vclock.get())
+        app.persist(force=True); app.notify("任务栏", "任务栏设置已应用")
+    XPButton(body, "应用", command=apply_tb, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_screensaver(win, opts):
+    app, root, body = _w7cfg_page(win, "屏幕保护程序设置", "设置屏幕保护类型与等待时间")
+    sv = tk.StringVar(value=str(app.save.get("screensaver") or "无"))
+    for name in ("无", "空白", "气泡", "变幻线", "照片"):
+        tk.Radiobutton(body, text=name, variable=sv, value=name, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Label(body, text="等待时间（分钟）", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    sc = tk.Scale(body, from_=1, to=60, orient="horizontal", bg="#FFFFFF", highlightthickness=0)
+    sc.set(int(app.save.get("screensaver_wait", 10))); sc.pack(fill="x")
+    def apply_ss():
+        app.save["screensaver"] = sv.get(); app.save["screensaver_wait"] = int(sc.get()); app.persist(force=True)
+        app.notify("屏幕保护程序", "已设置为“%s”，等待 %d 分钟" % (sv.get(), int(sc.get())))
+    XPButton(body, "应用", command=apply_ss, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_folderopts(win, opts):
+    app, root, body = _w7cfg_page(win, "文件夹选项", "设置资源管理器显示隐藏文件与扩展名")
+    vh = tk.BooleanVar(value=bool(app.save.get("show_hidden", False)))
+    ve = tk.BooleanVar(value=bool(app.save.get("show_ext", True)))
+    vs = tk.BooleanVar(value=bool(app.save.get("show_sys", False)))
+    tk.Checkbutton(body, text="显示隐藏的文件、文件夹和驱动器", variable=vh, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="隐藏已知文件类型的扩展名", variable=tk.BooleanVar(value=not ve.get()), command=lambda: None, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="显示系统文件", variable=vs, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Label(body, text="提示：资源管理器下次打开/刷新时使用这些显示选项", bg="#F4F8FD", fg="#555555", font=F(8), anchor="w").pack(fill="x", pady=8)
+    def apply_fo():
+        app.save["show_hidden"] = bool(vh.get()); app.save["show_ext"] = True; app.save["show_sys"] = bool(vs.get())
+        app.persist(force=True); app.notify("文件夹选项", "文件夹选项已应用")
+    XPButton(body, "应用", command=apply_fo, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_netadapter(win, opts):
+    app, root, body = _w7cfg_page(win, "网络连接", "查看网络适配器并启用或禁用连接")
+    state = app.save.get("net_adapters")
+    if not isinstance(state, dict):
+        state = {"本地连接": True, "无线网络连接": True, "蓝牙网络连接": False}
+    def render_na():
+        for w in body.winfo_children():
+            w.destroy()
+        for name, enabled in list(state.items()):
+            f = tk.Frame(body, bg="#F7FAFF", highlightthickness=1, highlightbackground="#C9D8EA")
+            f.pack(fill="x", pady=4)
+            tk.Label(f, text=name, bg="#F7FAFF", fg="#1F4FC0", font=F(10, True)).pack(side="left", padx=10, pady=8)
+            tk.Label(f, text="已启用" if enabled else "已禁用", bg="#F7FAFF", fg="#2E6B3E" if enabled else "#999999", font=F(9)).pack(side="left", padx=6)
+            def toggle(n=name):
+                state[n] = not state[n]; app.save["net_adapters"] = state; app.persist(force=True); render_na()
+                app.notify("网络连接", "%s 已%s" % (n, "启用" if state[n] else "禁用"))
+            XPButton(f, "禁用" if enabled else "启用", command=toggle, width=70, height=24).pack(side="right", padx=8, pady=4)
+    render_na()
+
+
+def build_inetopts(win, opts):
+    app, root, body = _w7cfg_page(win, "Internet 选项", "主页、代理服务器与安全级别")
+    tk.Label(body, text="主页", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    ev = tk.Entry(body, font=F(9)); ev.pack(fill="x", pady=(2, 8))
+    ev.insert(0, str(app.save.get("ie_homepage") or "https://cn.bing.com/"))
+    tk.Label(body, text="代理服务器（留空表示不使用）", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    pv = tk.Entry(body, font=F(9)); pv.pack(fill="x", pady=(2, 8))
+    pv.insert(0, str(app.save.get("ie_proxy") or ""))
+    tk.Label(body, text="安全级别", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x")
+    sv = tk.StringVar(value=str(app.save.get("ie_security") or "中"))
+    for name in ("高", "中", "中低", "低"):
+        tk.Radiobutton(body, text=name, variable=sv, value=name, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    def apply_io():
+        app.save["ie_homepage"] = ev.get().strip(); app.save["ie_proxy"] = pv.get().strip(); app.save["ie_security"] = sv.get()
+        app.persist(force=True); app.notify("Internet 选项", "Internet 选项已保存")
+    XPButton(body, "应用", command=apply_io, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_diskmgmt(win, opts):
+    app, root, body = _w7cfg_page(win, "磁盘管理", "查看卷、文件系统与容量使用情况")
+    disks = [("C:", "系统盘", "NTFS", 60 * 1024, 23 * 1024), ("D:", "数据盘", "NTFS", 120 * 1024, 41 * 1024), ("E:", "U 盘", "FAT32", 16 * 1024, 3 * 1024)]
+    for letter, label, fs, total, used in disks:
+        f = tk.Frame(body, bg="#F7FAFF", highlightthickness=1, highlightbackground="#C9D8EA"); f.pack(fill="x", pady=5)
+        tk.Label(f, text="%s  %s" % (letter, label), bg="#F7FAFF", fg="#1F4FC0", font=F(10, True)).pack(anchor="w", padx=10, pady=(6, 0))
+        tk.Label(f, text="文件系统：%s    总容量：%.1f GB    已用：%.1f GB    可用：%.1f GB" % (fs, total / 1024.0, used / 1024.0, (total - used) / 1024.0), bg="#F7FAFF", fg="#444444", font=F(8)).pack(anchor="w", padx=10)
+        pb = tk.Canvas(f, height=14, bg="#DFE8F3", highlightthickness=0); pb.pack(fill="x", padx=10, pady=(4, 8))
+        pb.update_idletasks()
+        pb.bind("<Configure>", lambda e, c=pb, p=used / float(total): (c.delete("all"), c.create_rectangle(0, 0, int(c.winfo_width() * p), 14, fill="#2E8BDE", outline=""), c.create_text(c.winfo_width() // 2, 7, text="%d%%" % int(p * 100), font=F(7), fill="#FFFFFF")))
+    tk.Label(body, text="提示：本模拟器磁盘为模拟容量，文件实际保存在 Win7存储点位。", bg="#FFFFFF", fg="#666666", font=F(8), anchor="w").pack(fill="x", pady=4)
+
+
+def build_gpedit(win, opts):
+    app, root, body = _w7cfg_page(win, "本地组策略编辑器", "用户配置 → 管理模板 → 系统")
+    pol = app.save.get("gpedit")
+    if not isinstance(pol, dict):
+        pol = {"disable_run": False, "hide_control": False, "disable_taskmgr": False, "disable_regedit": False}
+    vars_ = []
+    for key, label in (("disable_run", "阻止访问“运行”命令"), ("hide_control", "禁止访问控制面板"), ("disable_taskmgr", "禁用任务管理器"), ("disable_regedit", "禁用注册表编辑器")):
+        v = tk.BooleanVar(value=bool(pol.get(key)))
+        tk.Checkbutton(body, text=label, variable=v, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+        vars_.append((key, v))
+    def apply_gp():
+        for key, v in vars_:
+            pol[key] = bool(v.get())
+        app.save["gpedit"] = pol; app.persist(force=True); app.notify("本地组策略", "策略已保存")
+        if pol.get("hide_control"):
+            app.notify("本地组策略", "提示：控制面板策略已启用（模拟）")
+    XPButton(body, "应用", command=apply_gp, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -19148,7 +19375,7 @@ APP_REG = {
     "calendar": dict(title="日历", icon="desktop", w=680, h=540, build=build_calendar, single=True),
     "game2048": dict(title="2048", icon="solitaire", w=440, h=520, build=build_game2048, single=True, resizable=False),
     "tetris": dict(title="俄罗斯方块", icon="solitaire", w=520, h=520, build=build_tetris, single=True, resizable=False),
-    "control": dict(title="控制面板", icon="control", w=780, h=560, build=build_control, single=True),
+    "control": dict(title="控制面板", icon="control", w=800, h=620, build=build_control, single=True),
     "sysinfo": dict(title="系统信息", icon="sysprops", w=620, h=460, build=build_sysinfo, single=True),
     "wuapp": dict(title="Windows Update", icon="windowsupdate", w=640, h=460, build=build_wuapp, single=True),
     "powercfg": dict(title="电源选项", icon="desktop", w=520, h=380, build=build_powercfg, single=True),
@@ -19156,6 +19383,17 @@ APP_REG = {
     "soundcfg": dict(title="声音方案", icon="volume", w=480, h=360, build=build_soundcfg, single=True),
     "programs": dict(title="程序和功能", icon="gear", w=720, h=480, build=build_programs, single=True),
     "admtools": dict(title="管理工具", icon="control", w=640, h=420, build=build_admtools, single=True),
+    "datetimecfg": dict(title="日期和时间", icon="desktop", w=520, h=400, build=build_datetimecfg, single=True),
+    "region": dict(title="区域和语言", icon="ie", w=520, h=420, build=build_region, single=True),
+    "autoplay": dict(title="自动播放", icon="wmp", w=560, h=360, build=build_autoplay, single=True),
+    "defaultapps": dict(title="默认程序", icon="gear", w=560, h=420, build=build_defaultapps, single=True),
+    "taskbarset": dict(title="任务栏和开始菜单属性", icon="desktop", w=520, h=360, build=build_taskbarset, single=True),
+    "screensaver": dict(title="屏幕保护程序设置", icon="display", w=500, h=420, build=build_screensaver, single=True),
+    "folderopts": dict(title="文件夹选项", icon="folder", w=540, h=360, build=build_folderopts, single=True),
+    "netadapter": dict(title="网络连接", icon="networkcenter", w=620, h=400, build=build_netadapter, single=True),
+    "inetopts": dict(title="Internet 选项", icon="ie", w=560, h=440, build=build_inetopts, single=True),
+    "diskmgmt": dict(title="磁盘管理", icon="computer", w=680, h=500, build=build_diskmgmt, single=True),
+    "gpedit": dict(title="本地组策略编辑器", icon="control", w=620, h=400, build=build_gpedit, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),

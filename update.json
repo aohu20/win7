@@ -1,15 +1,15 @@
 {
- "version": "2.50",
+ "version": "2.51",
  "date": "2026-12-30",
- "notes": "真实感增强：开始菜单“搜索程序和文件”改为可用实时搜索并可直接打开内置/应用商店应用；控制面板补齐程序和功能（卸载商店应用/模型）、Windows Update 更新历史窗口、电源选项、鼠标和键盘（双击/重复延迟）、声音方案、系统信息（winver/msinfo 风格）、管理工具入口（服务/任务计划/事件查看器/注册表/设备管理器等）。",
- "size": 289072,
- "sha256": "7fdf3207d6604dbe767eb14a88d82f185e19568aa1c248e65b9c3b935807f104",
- "asset": "updates/Win7-2.49-to-2.50-patch.zip",
+ "notes": "真实感第二批：新增 11 个控制面板/系统设置应用——日期和时间设置（时区、24小时制、秒数、同步）、区域和语言、自动播放、默认程序（文件关联）、任务栏和开始菜单属性、屏幕保护程序、文件夹选项、网络连接（适配器启停）、Internet 选项（主页/代理/安全级别）、磁盘管理（分卷容量与占用条）、本地组策略；任务栏时钟支持 24 小时制与秒数设置并立即生效。",
+ "size": 293891,
+ "sha256": "a448d82083e235332d100a60eb3ee3f9003f86cadc4d38763b2550b49fb7feed",
+ "asset": "updates/Win7-2.50-to-2.51-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.50/updates/Win7-2.49-to-2.50-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.49-to-2.50-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.49-to-2.50-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.49-to-2.50-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.51/updates/Win7-2.50-to-2.51-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.50-to-2.51-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.50-to-2.51-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.50-to-2.51-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.50",
+   "date": "2026-12-30",
+   "notes": "真实感增强：开始菜单“搜索程序和文件”改为可用实时搜索并可直接打开内置/应用商店应用；控制面板补齐程序和功能（卸载商店应用/模型）、Windows Update 更新历史窗口、电源选项、鼠标和键盘（双击/重复延迟）、声音方案、系统信息（winver/msinfo 风格）、管理工具入口（服务/任务计划/事件查看器/注册表/设备管理器等）。"
+  },
   {
    "version": "2.49",
    "date": "2026-12-30",

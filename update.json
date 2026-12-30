@@ -1,15 +1,15 @@
 {
- "version": "2.73",
+ "version": "2.74",
  "date": "2026-12-30",
- "notes": "系统信息页面同步显示当前电源计划（平衡/节能/高性能），随电源选项设置实时反映。",
- "size": 304810,
- "sha256": "ed6aab2e2e2939259c91d5810f1cb2a40828b040f3efa0d18d87a5cde9c7683d",
- "asset": "updates/Win7-2.72-to-2.73-patch.zip",
+ "notes": "系统信息补充显示区域格式、屏幕保护类型与等待时间，均读取控制面板当前设置。",
+ "size": 304959,
+ "sha256": "d72fb62ef1f4932e0b8ce12e71aa02de8195945660bf3b227928c024400c80ef",
+ "asset": "updates/Win7-2.73-to-2.74-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.73/updates/Win7-2.72-to-2.73-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.72-to-2.73-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.72-to-2.73-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.72-to-2.73-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.74/updates/Win7-2.73-to-2.74-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.73-to-2.74-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.73-to-2.74-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.73-to-2.74-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.73",
+   "date": "2026-12-30",
+   "notes": "系统信息页面同步显示当前电源计划（平衡/节能/高性能），随电源选项设置实时反映。"
+  },
   {
    "version": "2.72",
    "date": "2026-12-30",

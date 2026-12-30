@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.73"
+VERSION = "2.74"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19108,7 +19108,9 @@ def build_sysinfo(win, opts):
             "运行环境：Python %s / %s\n"
             "数据目录：%s\n"
             "电源计划：%s\n"
-            "当前时间：%s") % (VERSION, sys.version.split()[0], sys.platform, winxp_data_dir(), str((app.save or {}).get("power_plan") or "平衡"), time.strftime("%Y-%m-%d %H:%M:%S"))
+            "区域格式：%s\n"
+            "屏幕保护：%s（%s 分钟）\n"
+            "当前时间：%s") % (VERSION, sys.version.split()[0], sys.platform, winxp_data_dir(), str((app.save or {}).get("power_plan") or "平衡"), str((app.save or {}).get("region_format") or "中文（简体，中国）"), str((app.save or {}).get("screensaver") or "无"), str((app.save or {}).get("screensaver_wait") or 10), time.strftime("%Y-%m-%d %H:%M:%S"))
     txt = tk.Text(root, height=13, bg="#F8FBFF", fg="#222222", font=F(10), relief="solid", bd=1)
     txt.pack(fill="both", expand=True, pady=6)
     txt.insert("1.0", info); txt.configure(state="disabled")

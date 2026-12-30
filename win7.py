@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.57"
+VERSION = "2.58"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1975,10 +1975,23 @@ class Taskbar:
         ry = e.y_root - app.root.winfo_rooty()
         app.close_all_menus()
         app.hide_popup()
+        _rec = [x for x in (app.save.get("recent_apps") or []) if x in APP_REG][:6]
+        _pins = [x for x in (app.save.get("pinned_apps") or ["ie", "wmp", "notepad", "explorer", "cmd", "control"]) if x in APP_REG]
+        _jump = []
+        for _aid in _pins:
+            _jump.append(dict(label=str(APP_REG[_aid].get("title") or _aid), icon=str(APP_REG[_aid].get("icon") or "gear"), cmd=lambda a=_aid: app.open_app(a)))
+        if _rec:
+            _jump.append(dict(sep=True))
+            _jump.append(dict(label="最近使用的程序", cmd=lambda: None))
+            for _aid in _rec:
+                if _aid in _pins:
+                    continue
+                _jump.append(dict(label=str(APP_REG[_aid].get("title") or _aid), icon=str(APP_REG[_aid].get("icon") or "gear"), cmd=lambda a=_aid: app.open_app(a)))
         app.show_menu([
             dict(label="层叠窗口", cmd=app.cascade_windows),
             dict(label="最小化所有窗口", cmd=app.minimize_all_windows),
             dict(label="显示桌面", cmd=app.show_desktop),
+            dict(label="跳转列表", sub=_jump),
             dict(sep=True),
             dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
             dict(label="操作中心（通知）", icon="msg", cmd=lambda: app.show_notification_center()),

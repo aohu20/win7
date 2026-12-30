@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.66"
+VERSION = "2.67"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -3390,6 +3390,12 @@ class Desktop:
             for mm in win7_ai_model_list():
                 icons.append(dict(id="ai_" + mm["id"], label=str(mm["name"]), icon="wmp",
                                   cb=lambda mid=mm["id"]: win7_open_aihub(app, mid)))
+        except Exception:
+            pass
+        try:
+            _hid = set((app.save or {}).get("hidden_desktop_icons") or [])
+            if _hid:
+                icons = [ic for ic in icons if ic.get("id") not in _hid]
         except Exception:
             pass
         return icons
@@ -12718,6 +12724,7 @@ def build_control(win, opts):
         ("Windows 功能", "gear", "启用或关闭 IE、媒体中心、游戏等系统功能", lambda: app.open_app("winfeatures")),
         ("性能信息和工具", "perfmon", "Windows 体验指数评分与性能评估", lambda: app.open_app("perfinfo")),
         ("桌面小工具", "desktop", "添加桌面时钟与日历小工具", lambda: app.open_app("gadgets")),
+        ("桌面图标设置", "desktop", "选择桌面显示的图标", lambda: app.open_app("deskicons")),
     ]
     for i, (title, icon, desc, cmd) in enumerate(items):
         card = tk.Frame(body, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
@@ -19731,6 +19738,33 @@ def build_gadgets(win, opts):
         win7_calendar_widget(app, True)
 
 
+
+def build_deskicons(win, opts):
+    app, root, body = _w7cfg_page(win, "桌面图标设置", "选择要在桌面上显示的图标")
+    _hid = set((app.save or {}).get("hidden_desktop_icons") or [])
+    _names = [("mycomputer", "计算机"), ("mydocs", "用户的文件"), ("recycle", "回收站"), ("control", "控制面板"),
+              ("ie", "Internet Explorer"), ("notepad", "记事本"), ("calc", "计算器"), ("paint", "画图"),
+              ("cmd", "命令提示符"), ("wmp", "Windows Media Player"), ("appstore", "应用商店"), ("control", "控制面板")]
+    _seen = set(); vars_ = []
+    for aid, label in _names:
+        if aid in _seen:
+            continue
+        _seen.add(aid)
+        v = tk.BooleanVar(value=(aid not in _hid))
+        tk.Checkbutton(body, text=label, variable=v, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+        vars_.append((aid, v))
+    def apply_di():
+        app.save["hidden_desktop_icons"] = [aid for aid, v in vars_ if not v.get()]
+        app.persist(force=True)
+        try:
+            app.desktop.reload_icons()
+        except Exception:
+            pass
+        app.notify("桌面图标设置", "桌面图标已更新")
+    XPButton(body, "应用", command=apply_di, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+    XPButton(body, "全部显示", command=lambda: ([v.set(True) for _, v in vars_], apply_di()), width=90, height=28).pack(side="bottom", anchor="w", pady=4)
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -19786,6 +19820,7 @@ APP_REG = {
     "winfeatures": dict(title="Windows 功能", icon="gear", w=560, h=420, build=build_winfeatures, single=True),
     "perfinfo": dict(title="性能信息和工具", icon="perfmon", w=620, h=460, build=build_perfinfo, single=True),
     "gadgets": dict(title="桌面小工具", icon="desktop", w=520, h=340, build=build_gadgets, single=True),
+    "deskicons": dict(title="桌面图标设置", icon="desktop", w=500, h=440, build=build_deskicons, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),

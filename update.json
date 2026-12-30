@@ -1,15 +1,15 @@
 {
-  "version": "2.34",
+  "version": "2.35",
   "date": "2026-12-30",
-  "notes": "桌面排布按 Windows 7 原生方式重写：中等图标 75px 网格、列优先排布、48px 图标与紧凑标签；右键菜单改为 Win7 风格（查看：大/中/小图标、自动排列图标、将图标与网格对齐、显示桌面图标；排序方式：名称/大小/项目类型/修改日期；刷新/新建/屏幕分辨率/个性化），支持拖拽吸附网格、中文拼音排序、图标右键“打开/重命名/卸载(删除)/属性”；窗口标题同步显示版本号。",
-  "size": 244262,
-  "sha256": "e5df38ae1304d6085d9432363ebcbc97504ace055c921511577e280432750d5b",
-  "asset": "updates/Win7-2.33-to-2.34-patch.zip",
+  "notes": "启动画面改为先显示、再执行真实加载：启动时立即显示 Windows 7 启动画面，依次加载系统存储、文件系统、窗口管理器、任务栏、桌面图标、开始菜单与启动服务，并同步显示当前加载阶段与真实进度条；取消固定 2.4 秒最短展示时间，全部加载完成后立即进入桌面，加载较慢时启动画面会持续显示并保持动画。",
+  "size": 245729,
+  "sha256": "353dbfa3ef8fb0dd7cf5f52741be6f6119fbecebe58a0d31419b30a53ae5e581",
+  "asset": "updates/Win7-2.34-to-2.35-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.34/updates/Win7-2.33-to-2.34-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.33-to-2.34-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.33-to-2.34-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.33-to-2.34-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.35/updates/Win7-2.34-to-2.35-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.34-to-2.35-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.34-to-2.35-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.34-to-2.35-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.34",
+      "date": "2026-12-30",
+      "notes": "桌面排布按 Windows 7 原生方式重写：中等图标 75px 网格、列优先排布、48px 图标与紧凑标签；右键菜单改为 Win7 风格（查看：大/中/小图标、自动排列图标、将图标与网格对齐、显示桌面图标；排序方式：名称/大小/项目类型/修改日期；刷新/新建/屏幕分辨率/个性化），支持拖拽吸附网格、中文拼音排序、图标右键“打开/重命名/卸载(删除)/属性”；窗口标题同步显示版本号。"
+    },
     {
       "version": "2.33",
       "date": "2026-12-30",

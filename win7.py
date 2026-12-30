@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.34"
+VERSION = "2.35"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -14662,22 +14662,6 @@ class XPApp:
         self._resize_job = None
         self._resize_to = None
         root.bind("<Configure>", self._on_root_configure, add="+")
-        global WIN7_ICON_MODE
-        self._init_fs()
-        try:
-            backup_purge_expired()
-        except Exception:
-            pass
-        self.vfs = make_vfs()
-        WIN7_ICON_MODE[0] = bool(self.win7)
-        self.mgr = WinManager(self)
-        self.taskbar = Taskbar(self)
-        self.desktop = Desktop(self)
-        self.start = Win7StartMenu(self) if self.win7 else StartMenu(self)
-        root.bind_all("<ButtonPress-1>", self._global_click, add="+")
-        root.bind_all("<Escape>", self._on_escape, add="+")
-        root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
-        root.bind_all("<F10>", self._on_f10, add="+")
         self._fullscreen = bool(fullscreen_mode)
         self._normal_geo = None
         if not fullscreen_mode:
@@ -14685,15 +14669,116 @@ class XPApp:
                 self._normal_geo = root.geometry()
             except Exception:
                 pass
-        self.raise_chrome()
-        self._save_sig = self._save_tuple()
-        if self.persist_enabled:
-            self._autosave_id = root.after(15000, self._autosave)
-        self._diag_start()
-        if not self.safe_mode and not self._prev_hang:
-            self._schedule_auto_services()
-        elif self._prev_hang and not opts.get("shot"):
-            root.after(350, self._check_prev_hang)
+        self._runtime_steps = self._make_runtime_steps()
+        if opts.get("shot") or opts.get("no_splash"):
+            self._run_runtime_steps_sync()
+            return
+        self.show_boot(None, dur=None, style="win7", loading=True)
+        self.boot_progress("正在启动 Windows...", 0.02)
+        try:
+            root.update_idletasks()
+            root.update()
+        except Exception:
+            pass
+        self.root.after(20, lambda: self._run_runtime_steps_async(0))
+
+    def _make_runtime_steps(self):
+        def load_fs():
+            self._init_fs()
+            try:
+                backup_purge_expired()
+            except Exception:
+                pass
+        def load_vfs():
+            self.vfs = make_vfs()
+            WIN7_ICON_MODE[0] = bool(self.win7)
+        def load_mgr():
+            self.mgr = WinManager(self)
+        def load_taskbar():
+            self.taskbar = Taskbar(self)
+        def load_desktop():
+            self.desktop = Desktop(self)
+        def load_start():
+            self.start = Win7StartMenu(self) if self.win7 else StartMenu(self)
+        def load_ready():
+            self.root.bind_all("<ButtonPress-1>", self._global_click, add="+")
+            self.root.bind_all("<Escape>", self._on_escape, add="+")
+            self.root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
+            self.root.bind_all("<F10>", self._on_f10, add="+")
+            self.raise_chrome()
+            self._save_sig = self._save_tuple()
+            if self.persist_enabled:
+                self._autosave_id = self.root.after(15000, self._autosave)
+            self._diag_start()
+            if not self.safe_mode and not self._prev_hang:
+                self._schedule_auto_services()
+            elif self._prev_hang and not self.opts.get("shot"):
+                self.root.after(350, self._check_prev_hang)
+        return [
+            ("正在加载系统存储...", 0.12, load_fs),
+            ("正在加载文件系统...", 0.26, load_vfs),
+            ("正在加载窗口管理器...", 0.40, load_mgr),
+            ("正在加载任务栏...", 0.54, load_taskbar),
+            ("正在加载桌面图标...", 0.70, load_desktop),
+            ("正在加载开始菜单...", 0.86, load_start),
+            ("正在应用主题与启动服务...", 0.96, load_ready),
+        ]
+
+    def _run_runtime_steps_sync(self):
+        for label, frac, fn in self._runtime_steps:
+            fn()
+
+    def _run_runtime_steps_async(self, idx):
+        if not self.running:
+            return
+        if idx >= len(self._runtime_steps):
+            self._finish_boot_loading()
+            return
+        label, frac, fn = self._runtime_steps[idx]
+        self.boot_progress(label, frac)
+        try:
+            self.root.update_idletasks()
+        except Exception:
+            pass
+        try:
+            fn()
+        except Exception:
+            try:
+                win7_log_exc("startup", *sys.exc_info())
+            except Exception:
+                pass
+        self.boot_progress(label, frac)
+        try:
+            self.root.update_idletasks()
+        except Exception:
+            pass
+        if self.running:
+            self.root.after(15, lambda i=idx + 1: self._run_runtime_steps_async(i))
+
+    def _finish_boot_loading(self):
+        if not self.running:
+            return
+        self.boot_progress("启动完成", 1.0)
+        try:
+            self.root.update_idletasks()
+        except Exception:
+            pass
+        self.cancel_boot()
+        try:
+            self.raise_chrome()
+        except Exception:
+            pass
+        try:
+            self.bring_self_to_front()
+        except Exception:
+            pass
+        try:
+            self.maybe_offer_win7()
+        except Exception:
+            try:
+                win7_log_exc("startup", *sys.exc_info())
+            except Exception:
+                pass
 
     def _schedule_auto_services(self):
         if self.safe_mode:
@@ -16736,13 +16821,15 @@ class XPApp:
         self.msgbox("Windows 7 安装完成", msg, "info")
 
     # ---- boot splash
-    def show_boot(self, then=None, dur=2400, style=None):
+    def show_boot(self, then=None, dur=2400, style=None, loading=False):
         W, H = self.W, self.H
         style = style or ("win7" if self.win7 else "xp")
         c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#000000")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
-        self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style)
+        if loading:
+            dur = None
+        self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style, loading=bool(loading))
         cx, cy = W // 2, H // 2
         if style == "win7":
             c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
@@ -16768,6 +16855,15 @@ class XPApp:
                 sparks.append((sid, ang, rr, k))
             dots = [c.create_oval(cx - 28 + i * 24, int(H * 0.655) - 4, cx - 20 + i * 24, int(H * 0.655) + 4,
                                   fill="#3A83D6", outline="") for i in range(3)]
+            if loading:
+                py = H - 98
+                c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
+                fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
+                status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
+                self._boot["prog_fill"] = fill_id
+                self._boot["prog_text"] = status_id
+                self._boot["prog_x"] = (cx - 150, cx + 150)
+                self._boot["prog_y"] = (py, py + 4)
             c.create_text(cx, H - 62, text="版权所有 © 2009 Microsoft Corporation", fill="#7F98B5", font=F(9))
             c.create_text(cx, H - 40, text="Windows 7 Ultimate · 独立云端版 V%s · Python · tkinter" % VERSION, fill="#4F6B8A", font=F(8))
 
@@ -16788,7 +16884,7 @@ class XPApp:
                     c.coords(sid, sx - 2, sy - 2, sx + 2, sy + 2)
                 for i, did in enumerate(dots):
                     c.itemconfigure(did, fill="#C8E9FF" if int(el * 4) % 3 == i else "#2E6DB5")
-                if el * 1000 >= self._boot["dur"]:
+                if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
                     then_fn = self._boot.get("then")
                     self.cancel_boot()
                     try:
@@ -16828,7 +16924,7 @@ class XPApp:
             for i, bid in enumerate(blocks):
                 x0 = bx + 2 + ((pos + i * 0.13) % 1.0) * (bw - 18)
                 c.coords(bid, x0, by + 2, x0 + 11, by + bh - 2)
-            if el * 1000 >= self._boot["dur"]:
+            if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
                 then_fn = self._boot.get("then")
                 self.cancel_boot()
                 try:
@@ -16842,6 +16938,22 @@ class XPApp:
 
         tick()
         return c
+
+    def boot_progress(self, text=None, frac=None):
+        if self._boot is None:
+            return
+        try:
+            c = self._boot["c"]
+            if text is not None and self._boot.get("prog_text") is not None:
+                c.itemconfigure(self._boot["prog_text"], text=text)
+            if frac is not None and self._boot.get("prog_fill") is not None:
+                x0, x1 = self._boot["prog_x"]
+                y0, y1 = self._boot["prog_y"]
+                frac = max(0.0, min(1.0, float(frac)))
+                c.coords(self._boot["prog_fill"], x0, y0, x0 + (x1 - x0) * frac, y1)
+            top_widget(c)
+        except Exception:
+            pass
 
     def cancel_boot(self):
         if self._boot is not None:
@@ -17214,9 +17326,7 @@ def main():
         root.after(500, lambda: app.check_update(False))
     if args.shot:
         root.after(250, lambda: run_shots(app, args.shot))
-    elif not args.no_splash:
-        root.after(200, lambda: app.show_boot(lambda: app.maybe_offer_win7()))
-    else:
+    elif args.no_splash:
         root.after(500, app.maybe_offer_win7)
     root.mainloop()
 

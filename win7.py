@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.38"
+VERSION = "2.39"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6090,6 +6090,90 @@ def ai_runtime_status():
     return True, ""
 
 
+AI_RUNTIME_WHEELS = (
+    ("torch-2.1.0-cp310-cp310-win_amd64.whl", 192330959, "0bd691efea319b14ef239ede16d8a45c246916456fa3ed4f217d8af679433cc6"),
+    ("transformers-4.44.2-py3-none-any.whl", 9465369, "1c02c65e7bfa5e52a634aff3da52138b583fc6f263c1f28d547dc144ba3d412d"),
+    ("tokenizers-0.19.1-cp310-none-win_amd64.whl", 2220036, "bea6f9947e9419c2fda21ae6c32871e3d398cba549b93f4a65a2d369662d9403"),
+    ("huggingface_hub-0.25.2-py3-none-any.whl", 436575, "1897caf88ce7f97fe0110603d8f66ac264e3ba6accdf30cd66cc0fed5282ad25"),
+    ("numpy-1.26.4-cp310-cp310-win_amd64.whl", 15808905, "b97fe8060236edf3662adfc2c633f56a08ae30560c56310562cb4f95500022d5"),
+)
+
+
+def _ai_file_ok(path, size, sha):
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) != int(size):
+            return False
+        import hashlib
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1048576), b""):
+                h.update(blk)
+        return h.hexdigest().lower() == str(sha).lower()
+    except Exception:
+        return False
+
+
+def _ai_wheel_urls(name):
+    enc = urllib.parse.quote(name)
+    base = "https://github.com/aohu20/win7/releases/download/v2.38/"
+    return ["https://ghfast.top/" + base + enc, base + enc]
+
+
+def ai_runtime_fetch_wheels(status=None):
+    if not sys.platform.startswith("win"):
+        return False, "仅 Windows 下载"
+    root_dir = os.path.dirname(os.path.abspath(__file__))
+    dst_dir = os.path.join(root_dir, "wheels_extra")
+    try:
+        os.makedirs(dst_dir, exist_ok=True)
+    except Exception as exc:
+        return False, str(exc) or exc.__class__.__name__
+    for name, size, sha in AI_RUNTIME_WHEELS:
+        if name.startswith("torch-") and _extra_mod_ok("torch"):
+            continue
+        dst = os.path.join(dst_dir, name)
+        if _ai_file_ok(dst, size, sha):
+            continue
+        tmp = dst + ".part"
+        cdir = os.path.join(dst_dir, "_dl_" + name.split("-")[0])
+        try:
+            shutil.rmtree(cdir, ignore_errors=True)
+            os.makedirs(cdir, exist_ok=True)
+            if os.path.isfile(tmp):
+                os.remove(tmp)
+            last = [-1]
+
+            def on_bytes(got, total, pct):
+                step = int(got * 100 / max(1, int(total or size)))
+                if step != last[0]:
+                    last[0] = step
+                    if status:
+                        try:
+                            status("正在多线程下载 %s：%d%%（%.1f / %.1f MB）" % (
+                                name.split("-")[0], step, got / 1048576.0, int(total or size) / 1048576.0))
+                        except Exception:
+                            pass
+            _store_download_model_cached(_ai_wheel_urls(name), tmp, cdir, int(size * 1.5) + 1048576, int(size), sha, on_bytes=on_bytes)
+            if not _ai_file_ok(tmp, size, sha):
+                raise RuntimeError("校验失败")
+            os.replace(tmp, dst)
+            if status:
+                try:
+                    status("%s 下载完成（%.1f MB）" % (name.split("-")[0], size / 1048576.0))
+                except Exception:
+                    pass
+        except Exception as exc:
+            try:
+                if os.path.isfile(tmp):
+                    os.remove(tmp)
+            except Exception:
+                pass
+            return False, "%s 下载失败：%s" % (name.split("-")[0], str(exc) or exc.__class__.__name__)
+        finally:
+            shutil.rmtree(cdir, ignore_errors=True)
+    return True, ""
+
+
 def ai_runtime_install(status=None):
     if not sys.platform.startswith("win"):
         return False, "仅 Windows 自动安装", []
@@ -6104,6 +6188,13 @@ def ai_runtime_install(status=None):
     else:
         pkgs = ["torch>=2.6", "transformers", "tokenizers", "safetensors>=0.4.1",
                 "huggingface_hub>=0.23.2", "numpy<2"]
+    if sys.version_info[:2] <= (3, 11):
+        ok_f, msg_f = ai_runtime_fetch_wheels(status)
+        if not ok_f and status:
+            try:
+                status("加速下载未完成（%s），尝试在线安装..." % msg_f[:80])
+            except Exception:
+                pass
     base = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "--upgrade"]
     cmds = []
     if wheel_dirs:

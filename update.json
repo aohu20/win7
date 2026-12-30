@@ -1,15 +1,15 @@
 {
-  "version": "2.36",
+  "version": "2.37",
   "date": "2026-12-30",
-  "notes": "补齐 Windows 7 原生默认软件：Windows 照片查看器按原生界面重做（浅色工具栏/底栏、上一张/下一张、顺逆时针旋转、删除、幻灯片、打印、缩放/适应窗口/实际大小、仅查看模拟器内部图片）；新增 50 个内置默认软件：Windows Media Center、DVD Maker、传真和扫描、XPS 查看器、截图工具、便笺、数学输入面板、字符映射表、Windows Journal、联系人、设备管理器、磁盘清理、磁盘碎片整理程序、任务计划程序、事件查看器、资源监视器、性能监视器、服务、系统配置(msconfig)、注册表编辑器、系统还原、Windows Defender、Windows 防火墙、BitLocker 驱动器加密、凭据管理器、Windows 轻松传送、Anytime Upgrade、Windows 搜索、远程桌面连接、PowerShell、放大镜、屏幕键盘、讲述人、语音识别、同步中心、Windows 移动中心、连接到投影仪、用户账户、网络和共享中心、设备和打印机、字体、空当接龙、蜘蛛纸牌、红心大战、Chess Titans、Mahjong Titans、Purble Place、Windows Live 照片库、影音制作、Messenger；全部使用独立绘制图标，开始菜单、控制面板、运行对话框和 Windows 搜索均可打开。",
-  "size": 294802,
-  "sha256": "3ececb8b9255630c63999c16df81a33288e94024eb1c85ce204a339639fb5677",
-  "asset": "updates/Win7-2.35-to-2.36-patch.zip",
+  "notes": "下载源选择改为“最新且最快优先”：更新清单与应用商店清单并发请求全部镜像，先按版本号/更新时间取最新内容，同版本再选延迟最低的源；应用商店应用与 AI 模型下载按最新清单的大小与 SHA256 过滤旧缓存源，再并行测速竞速下载；Windows 更新补丁多镜像并行测速，大小与 SHA256 校验通过才采用，旧缓存源自动淘汰；500MB 音效包先测速选最快源并支持失败回退。同步补齐 V2.36 补丁文件到 main 与 v2.36 标签。",
+  "size": 296179,
+  "sha256": "89dd762a9359d6a8c8bec39e21870263d4e5e5f843a9bbb9e2f808d591fb6cc5",
+  "asset": "updates/Win7-2.36-to-2.37-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.36/updates/Win7-2.35-to-2.36-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.35-to-2.36-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.35-to-2.36-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.35-to-2.36-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.37/updates/Win7-2.36-to-2.37-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.36-to-2.37-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.36-to-2.37-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.36-to-2.37-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.36",
+      "date": "2026-12-30",
+      "notes": "补齐 Windows 7 原生默认软件：Windows 照片查看器按原生界面重做（浅色工具栏/底栏、上一张/下一张、顺逆时针旋转、删除、幻灯片、打印、缩放/适应窗口/实际大小、仅查看模拟器内部图片）；新增 50 个内置默认软件：Windows Media Center、DVD Maker、传真和扫描、XPS 查看器、截图工具、便笺、数学输入面板、字符映射表、Windows Journal、联系人、设备管理器、磁盘清理、磁盘碎片整理程序、任务计划程序、事件查看器、资源监视器、性能监视器、服务、系统配置(msconfig)、注册表编辑器、系统还原、Windows Defender、Windows 防火墙、BitLocker 驱动器加密、凭据管理器、Windows 轻松传送、Anytime Upgrade、Windows 搜索、远程桌面连接、PowerShell、放大镜、屏幕键盘、讲述人、语音识别、同步中心、Windows 移动中心、连接到投影仪、用户账户、网络和共享中心、设备和打印机、字体、空当接龙、蜘蛛纸牌、红心大战、Chess Titans、Mahjong Titans、Purble Place、Windows Live 照片库、影音制作、Messenger；全部使用独立绘制图标，开始菜单、控制面板、运行对话框和 Windows 搜索均可打开。"
+    },
     {
       "version": "2.35",
       "date": "2026-12-30",

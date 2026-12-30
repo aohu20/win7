@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.36"
+VERSION = "2.37"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -11511,13 +11511,31 @@ def win7_store_parse(data):
     return data
 
 
-def win7_store_fetch_index(timeout=6):
+def win7_fresh_key(data):
+    apps = data.get("apps") if isinstance(data, dict) else None
+    apps = apps if isinstance(apps, list) else []
+    try:
+        v = ver_tuple(data.get("version") if isinstance(data, dict) else "")
+    except Exception:
+        v = (0, 0, 0, 0)
+    upd = str((data or {}).get("updated") or (data or {}).get("date") or "")
+    maxu = ""
+    for a in apps:
+        if isinstance(a, dict):
+            u = str(a.get("updated") or "")
+            if u > maxu:
+                maxu = u
+    return (v, upd, maxu, len(apps))
+
+
+def win7_store_fetch_index(timeout=5.0):
     import queue
     q = queue.Queue()
     n = len(WIN7_STORE_MANIFESTS)
     last = "网络不可用"
 
     def work(u):
+        t0 = time.time()
         try:
             if "cdn.jsdelivr.net" in u:
                 u = u + "?v=%d" % int(time.time() // 60)
@@ -11526,39 +11544,35 @@ def win7_store_fetch_index(timeout=6):
                 raw = r.read(524288).decode("utf-8", "replace")
             data = win7_store_parse(json.loads(raw))
             if data and data.get("apps"):
-                q.put((True, data, None))
+                q.put((True, data, None, time.time() - t0))
             else:
-                q.put((False, None, "应用清单格式错误"))
+                q.put((False, None, "应用清单格式错误", time.time() - t0))
         except Exception as exc:
-            q.put((False, None, str(exc) or exc.__class__.__name__))
+            q.put((False, None, str(exc) or exc.__class__.__name__, time.time() - t0))
 
     for u in WIN7_STORE_MANIFESTS:
         threading.Thread(target=work, args=(u,), daemon=True).start()
-    end = time.time() + timeout + 0.5
+    end = time.time() + timeout + 1.0
     got = 0
-    best = None
-    first_ok = None
+    candidates = []
     while got < n:
         left = end - time.time()
         if left <= 0:
             break
-        if first_ok is not None and time.time() - first_ok >= 1.2:
-            break
         try:
-            ok, data, err = q.get(timeout=min(left, 0.25))
+            ok, data, err, cost = q.get(timeout=min(left, 0.25))
         except Exception:
             continue
         got += 1
         if ok and data:
-            if first_ok is None:
-                first_ok = time.time()
-            if best is None or int(data.get("version") or 0) > int(best.get("version") or 0):
-                best = data
+            candidates.append((win7_fresh_key(data), -cost, data))
         elif err:
             last = err
-    if best is not None:
-        return best, None
+    if candidates:
+        candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        return candidates[0][2], None
     return None, last
+
 
 def win7_store_load_cache():
     try:
@@ -11777,18 +11791,62 @@ def win7_store_probe_sources(urls, want=0, max_bytes=0, timeout=4.5):
             ok.append((cost, i, total))
     if not ok:
         return list(urls), 0
-    ok.sort()
+    valid = []
+    for cost, i, total in ok:
+        if want and total and total != want:
+            continue
+        if max_bytes and total and total > max_bytes:
+            continue
+        valid.append((cost, i, total))
+    if not valid:
+        return list(urls), 0
+    valid.sort()
     total = 0
-    for _, _, t in ok:
+    for _, _, t in valid:
         if t > 0:
             total = t
             break
-    if total and want and total != want:
-        raise RuntimeError("云端文件大小不符")
-    if total and max_bytes and total > max_bytes:
-        raise RuntimeError("模型包过大")
-    seen = set(i for _, i, _ in ok)
-    return [urls[i] for _, i, _ in ok] + [u for i, u in enumerate(urls) if i not in seen], total
+    seen = set(i for _, i, _ in valid)
+    ordered = [urls[i] for _, i, _ in valid] + [u for i, u in enumerate(urls) if i not in seen]
+    return ordered, total
+
+
+def win7_probe_fast_urls(urls, timeout=4.0):
+    import queue
+    urls = [u for u in urls if isinstance(u, str) and u.startswith("http")]
+    if len(urls) <= 1:
+        return urls
+    q = queue.Queue()
+
+    def work(i, u):
+        t0 = time.time()
+        try:
+            rq = urllib.request.Request(u, headers={"User-Agent": IE_UA, "Accept": "*/*", "Range": "bytes=0-0"})
+            with urllib.request.urlopen(rq, timeout=timeout) as r:
+                r.read(1)
+            q.put((time.time() - t0, i, True))
+        except Exception:
+            q.put((9e9, i, False))
+
+    for i, u in enumerate(urls):
+        threading.Thread(target=work, args=(i, u), daemon=True).start()
+    ok = []
+    end = time.time() + timeout + 0.4
+    while time.time() < end and len(ok) < len(urls):
+        left = end - time.time()
+        if left <= 0:
+            break
+        try:
+            cost, i, good = q.get(timeout=left)
+        except Exception:
+            break
+        if good:
+            ok.append((cost, i))
+    if not ok:
+        return urls
+    ok.sort()
+    seen = set(i for _, i in ok)
+    return [urls[i] for _, i in ok] + [u for i, u in enumerate(urls) if i not in seen]
 
 
 def win7_store_download_cache(aid):
@@ -13590,6 +13648,10 @@ def win7_soundlib_dir():
 
 
 WIN7_SOUNDPACK_URL = "https://github.com/aohu20/win7/releases/download/v2.26/Win7-SoundPack-500MB.zip"
+WIN7_SOUNDPACK_URLS = [
+    WIN7_SOUNDPACK_URL,
+    "https://ghfast.top/" + WIN7_SOUNDPACK_URL,
+]
 
 
 def win7_soundlib_items():
@@ -13875,20 +13937,36 @@ def build_soundlib(win, opts):
                 dest_dir = os.path.join(winxp_data_dir(), "Win7_Sim", "音效库")
                 os.makedirs(dest_dir, exist_ok=True)
                 tmp = os.path.join(winxp_data_dir(), "Win7_Sim", "soundpack.zip.part")
-                req = urllib.request.Request(WIN7_SOUNDPACK_URL, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=90) as r, open(tmp, "wb") as f:
-                    total = int(r.headers.get("Content-Length") or 0)
-                    got = 0
-                    last = 0
-                    while True:
-                        b = r.read(1024 * 1024)
-                        if not b:
-                            break
-                        f.write(b)
-                        got += len(b)
-                        if got - last >= 4 * 1024 * 1024:
-                            last = got
-                            qq.put(("p", got, total))
+                last_err = "没有可用的音效包下载源"
+                done = False
+                for su in win7_probe_fast_urls(WIN7_SOUNDPACK_URLS, 4.0):
+                    if done:
+                        break
+                    try:
+                        if os.path.isfile(tmp):
+                            try:
+                                os.remove(tmp)
+                            except Exception:
+                                pass
+                        req = urllib.request.Request(su, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+                        with urllib.request.urlopen(req, timeout=90) as r, open(tmp, "wb") as f:
+                            total = int(r.headers.get("Content-Length") or 0)
+                            got = 0
+                            last = 0
+                            while True:
+                                b = r.read(1024 * 1024)
+                                if not b:
+                                    break
+                                f.write(b)
+                                got += len(b)
+                                if got - last >= 4 * 1024 * 1024:
+                                    last = got
+                                    qq.put(("p", got, total))
+                        done = True
+                    except Exception as se:
+                        last_err = str(se)[:160]
+                if not done:
+                    raise RuntimeError(last_err)
                 qq.put(("x", 0, 0))
                 import zipfile
                 base = os.path.abspath(dest_dir)
@@ -17866,40 +17944,47 @@ def ver_tuple(v):
 def winxp_check_update():
     import queue
     q = queue.Queue()
+    n = len(WINXP_MANIFESTS)
+
+    def work(u):
+        t0 = time.time()
+        try:
+            if "cdn.jsdelivr.net" in u:
+                u = u + "?v=%d" % int(time.time() // 60)
+            hdr = {"User-Agent": IE_UA, "Cache-Control": "no-cache", "Accept": "*/*"}
+            if "api.github.com" in u:
+                hdr["Accept"] = "application/vnd.github.raw"
+            req = urllib.request.Request(u, headers=hdr)
+            with urllib.request.urlopen(req, timeout=8) as r:
+                meta = json.loads(r.read(262144).decode("utf-8", "replace"))
+            if isinstance(meta, dict) and meta.get("version"):
+                q.put((meta, None, time.time() - t0))
+            else:
+                q.put((None, "更新清单格式错误", time.time() - t0))
+        except Exception as exc:
+            q.put((None, str(exc) or exc.__class__.__name__, time.time() - t0))
+
     for u in WINXP_MANIFESTS:
-        def work(u=u):
-            try:
-                if "cdn.jsdelivr.net" in u:
-                    u = u + "?v=%d" % int(time.time() // 60)
-                hdr = {"User-Agent": IE_UA, "Cache-Control": "no-cache", "Accept": "*/*"}
-                if "api.github.com" in u:
-                    hdr["Accept"] = "application/vnd.github.raw"
-                req = urllib.request.Request(u, headers=hdr)
-                with urllib.request.urlopen(req, timeout=10) as r:
-                    meta = json.loads(r.read(262144).decode("utf-8", "replace"))
-                if isinstance(meta, dict) and meta.get("version"):
-                    q.put((meta, None))
-                else:
-                    q.put((None, "\u66f4\u65b0\u6e05\u5355\u683c\u5f0f\u9519\u8bef"))
-            except Exception as exc:
-                q.put((None, str(exc) or exc.__class__.__name__))
-        threading.Thread(target=work, daemon=True).start()
+        threading.Thread(target=work, args=(u,), daemon=True).start()
     best = None
-    last = "\u7f51\u7edc\u4e0d\u53ef\u7528"
-    deadline = time.time() + 35
-    for _ in range(len(WINXP_MANIFESTS)):
+    best_cost = 9e9
+    last = "网络不可用"
+    deadline = time.time() + 10
+    for _ in range(n):
         rem = deadline - time.time()
         if rem <= 0:
             break
         try:
-            meta, err = q.get(timeout=rem)
+            meta, err, cost = q.get(timeout=rem)
         except queue.Empty:
             break
         if meta:
-            if best is None or ver_tuple(meta.get("version")) > ver_tuple(best.get("version")):
-                best = meta
-            if ver_tuple(best.get("version")) > ver_tuple(VERSION):
-                return best, None
+            if best is None:
+                best, best_cost = meta, cost
+            else:
+                vm, vb = ver_tuple(meta.get("version")), ver_tuple(best.get("version"))
+                if vm > vb or (vm == vb and cost < best_cost):
+                    best, best_cost = meta, cost
         elif err:
             last = err
     if best:
@@ -18788,68 +18873,99 @@ class XPApp:
             urls = win7_update_urls(meta)
             q = queue.Queue()
             prog = {}
+            lock = threading.Lock()
+            cancel = threading.Event()
+            want = int(meta.get("size") or 0)
+            sha_want = str(meta.get("sha256") or "").strip().lower()
+            if not urls:
+                state["err"] = "没有可用下载地址"
+                state["done"] = True
+                return
 
             def attempt(idx, u):
+                zp = os.path.join(tmpd, "update_%d.zip" % idx)
                 try:
-                    req = urllib.request.Request(u, headers={"User-Agent": IE_UA, "Accept": "*/*"})
-                    with urllib.request.urlopen(req, timeout=15) as r:
-                        total = int(r.headers.get("Content-Length") or 0)
+                    req = urllib.request.Request(u, headers={"User-Agent": IE_UA, "Accept": "*/*", "Cache-Control": "no-cache"})
+                    with urllib.request.urlopen(req, timeout=12) as r:
+                        total = int(r.headers.get("Content-Length") or 0) or want
+                        if want and total and total != want:
+                            raise RuntimeError("文件大小不符")
                         got = 0
-                        zp = os.path.join(tmpd, "update_%d.zip" % idx)
                         with open(zp, "wb") as fh:
                             while True:
+                                if cancel.is_set():
+                                    fh.close()
+                                    try:
+                                        os.remove(zp)
+                                    except Exception:
+                                        pass
+                                    return
                                 chunk = r.read(262144)
                                 if not chunk:
                                     break
                                 fh.write(chunk)
                                 got += len(chunk)
-                                prog[idx] = got
-                                state["pct"] = int(got * 90 / total) if total else 0
-                                state["msg"] = "\u6b63\u5728\u4e0b\u8f7d %s  %.2f / %.2f MB" % (
-                                    os.path.basename(u.split("?")[0])[:30], got / 1048576.0, (total or got) / 1048576.0)
+                                with lock:
+                                    prog[idx] = got
+                                    mx = max(prog.values()) if prog else got
+                                    if total:
+                                        state["pct"] = min(90, int(mx * 90 / total))
+                                    state["msg"] = "并行测速下载中：%s  %.2f / %.2f MB" % (
+                                        os.path.basename(u.split("?")[0])[:28], mx / 1048576.0, (total or got) / 1048576.0)
                     if got < 1024:
-                        raise RuntimeError("\u4e0b\u8f7d\u5185\u5bb9\u4e3a\u7a7a")
-                    q.put((idx, zp, None))
+                        raise RuntimeError("下载内容为空")
+                    if want and got != want:
+                        raise RuntimeError("文件大小不符")
+                    if sha_want:
+                        hh = hashlib.sha256()
+                        with open(zp, "rb") as fh:
+                            for blk in iter(lambda: fh.read(1048576), b""):
+                                hh.update(blk)
+                        if hh.hexdigest().lower() != sha_want:
+                            raise RuntimeError("sha256 校验失败（旧缓存源）")
+                    if cancel.is_set():
+                        try:
+                            os.remove(zp)
+                        except Exception:
+                            pass
+                        return
+                    q.put((idx, zp, None, u))
                 except Exception as exc:
-                    q.put((idx, None, str(exc) or exc.__class__.__name__))
-
-            zpath = None
-            err = "\u6ca1\u6709\u53ef\u7528\u7684\u4e0b\u8f7d\u5730\u5740"
-            total_n = len(urls)
-            for idx, u in enumerate(urls):
-                host = urllib.parse.urlparse(u).netloc or u[:40]
-                state["msg"] = "\u6b63\u5728\u8fde\u63a5\u4e0b\u8f7d\u6e90 %d/%d\uff1a%s ..." % (idx + 1, total_n, host)
-                state["pct"] = 0
-                t = threading.Thread(target=attempt, args=(idx, u), daemon=True)
-                t.start()
-                deadline = time.time() + 25
-                last_p = 0
-                res = None
-                while time.time() < deadline:
-                    if prog.get(idx, 0) > last_p:
-                        last_p = prog.get(idx, 0)
-                        deadline = time.time() + 25
                     try:
-                        r2 = q.get(timeout=0.3)
-                    except queue.Empty:
-                        if not t.is_alive():
-                            break
-                        continue
-                    if r2[0] != idx:
-                        continue
-                    res = r2
-                    break
-                if res is None:
-                    err = "\u8fde\u63a5 %s \u8d85\u65f6" % host
-                    state["msg"] = "\u6e90 %s \u8d85\u65f6\uff0c\u5207\u6362\u4e0b\u4e00\u4e2a..." % host
+                        if os.path.isfile(zp):
+                            os.remove(zp)
+                    except Exception:
+                        pass
+                    q.put((idx, None, str(exc) or exc.__class__.__name__, u))
+
+            for idx, u in enumerate(urls):
+                state["msg"] = "正在并行检测下载源：%s ..." % (urllib.parse.urlparse(u).netloc or "镜像")
+                threading.Thread(target=attempt, args=(idx, u), daemon=True).start()
+            zpath = None
+            err = "没有可用的下载地址"
+            left = len(urls)
+            last_t = time.time()
+            last_max = 0
+            while left > 0:
+                try:
+                    r2 = q.get(timeout=0.25)
+                except queue.Empty:
+                    mx = max(prog.values()) if prog else 0
+                    if mx > last_max:
+                        last_max = mx
+                        last_t = time.time()
+                    if time.time() - last_t > 45:
+                        err = "下载超时"
+                        break
                     continue
-                _, zp, e2 = res
+                left -= 1
+                _, zp, e2, u = r2
                 if zp:
                     zpath = zp
-                    err = None
+                    cancel.set()
                     break
                 err = e2
-                state["msg"] = "\u6e90 %s \u5931\u8d25\uff0c\u5207\u6362\u4e0b\u4e00\u4e2a..." % host
+            cancel.set()
             if zpath is None:
                 state["err"] = err
                 state["done"] = True

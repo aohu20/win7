@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.70"
+VERSION = "2.71"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19204,9 +19204,15 @@ def build_soundcfg(win, opts):
     for name in ("Windows 默认", "响亮", "无声"):
         tk.Radiobutton(root, text=name, variable=var, value=name, bg=bg, fg="#222222", font=F(10), anchor="w").pack(fill="x", padx=8, pady=2)
     def apply_snd():
+        _prev = app.save.get("sound_scheme") or "Windows 默认"
         app.save["sound_scheme"] = var.get()
         if var.get() == "无声":
+            if _prev != "无声" and int(app.save.get("volume", app.volume) or 0) > 0:
+                app.save["volume_before_mute"] = int(app.save.get("volume", app.volume) or 0)
             app.save["volume"] = 0; app.volume = 0
+        elif _prev == "无声":
+            _rv = int(app.save.get("volume_before_mute") or 62)
+            app.save["volume"] = max(1, min(100, _rv)); app.volume = app.save["volume"]
         app.persist(force=True)
         play_sound("start")
         app.notify("声音方案", "已应用“%s”" % var.get())

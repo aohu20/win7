@@ -1,15 +1,15 @@
 {
- "version": "2.70",
+ "version": "2.71",
  "date": "2026-12-30",
- "notes": "计算器键盘输入修复：打开后自动聚焦窗口，并同时绑定 canvas/content 键盘事件，数字、运算符、Enter、Esc、Backspace 可直接使用。",
- "size": 304103,
- "sha256": "3a80bf0ab43881284ad54f6bbed3aded7c62e746d2d9bd75c0bcc79964d368dd",
- "asset": "updates/Win7-2.69-to-2.70-patch.zip",
+ "notes": "修复声音方案静音恢复：切到“无声”前记住原音量，从“无声”切回默认或响亮时恢复原音量而不是保持 0。",
+ "size": 304365,
+ "sha256": "a2e615b6c67f026da0867180c76487629b245e3373e7271dfdcf04f68bb6844b",
+ "asset": "updates/Win7-2.70-to-2.71-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.70/updates/Win7-2.69-to-2.70-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.69-to-2.70-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.69-to-2.70-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.69-to-2.70-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.71/updates/Win7-2.70-to-2.71-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.70-to-2.71-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.70-to-2.71-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.70-to-2.71-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.70",
+   "date": "2026-12-30",
+   "notes": "计算器键盘输入修复：打开后自动聚焦窗口，并同时绑定 canvas/content 键盘事件，数字、运算符、Enter、Esc、Backspace 可直接使用。"
+  },
   {
    "version": "2.69",
    "date": "2026-12-30",

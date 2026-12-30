@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.42"
+VERSION = "2.43"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -457,6 +457,21 @@ def draw_user(c, x, y, s, tags=()):
                  outline="#8A4A2A", width=max(1, int(2 * u)), tags=tags)
     c.create_arc(x + 2 * u, y + 34 * u, x + 46 * u, y + 64 * u, start=0, extent=180, style="chord",
                  fill="#3C6FD0", outline="#2A55A8", tags=tags)
+
+
+def win7_uac(app, action, target, on_ok):
+    try:
+        if not app.save.get("uac_enabled", True):
+            on_ok()
+            return
+    except Exception:
+        pass
+    try:
+        app.log_event("安全", "用户账户控制：允许 %s：%s" % (action, target))
+    except Exception:
+        pass
+    msgbox(app, "用户账户控制", "你要允许此程序对你的计算机进行更改吗？\n\n程序：%s\n操作：%s\n\n发布者：Microsoft Windows / aohu20\n文件来源：本机模拟系统" % (str(target)[:60], action),
+           "question", buttons=[("是", True, True), ("否", False, False)], on_result=lambda r: on_ok() if r else None)
 
 
 def draw_msg_icon(c, x, y, s, kind, tags=()):
@@ -1951,6 +1966,8 @@ class Taskbar:
             dict(sep=True),
             dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
             dict(label="操作中心（通知）", icon="msg", cmd=lambda: app.show_notification_center()),
+            dict(label="锁定(L)", icon="logoff", cmd=lambda: app.lock_screen()),
+            dict(label="插入 U 盘（模拟设备）", icon="computer", cmd=lambda: app.usb_insert()),
             dict(label="属性", icon="display", cmd=lambda: app.open_app("display")),
         ], rx, ry)
 
@@ -1985,18 +2002,70 @@ class Taskbar:
             else:
                 self.app.show_volume_popup()
 
+    def _show_thumb(self, w, bx, bw):
+        try:
+            if getattr(self, "_thumb_win", None) is not None:
+                try:
+                    self._thumb_win.destroy()
+                except Exception:
+                    pass
+            tw, th = 220, 132
+            tx = self.app.root.winfo_rootx() + max(4, min(bx - 20, self.app.W - tw - 6))
+            ty = self.app.root.winfo_rooty() + self.app.H - TASKBAR_H - th - 8
+            top = tk.Toplevel(self.app.root)
+            top.overrideredirect(True)
+            try:
+                top.attributes("-topmost", True)
+            except Exception:
+                pass
+            top.geometry("%dx%d+%d+%d" % (tw, th, tx, ty))
+            c = tk.Canvas(top, width=tw, height=th, bg="#F3F8FF", highlightthickness=1, highlightbackground="#7FA8D8", bd=0)
+            c.pack()
+            c.create_rectangle(6, 6, tw - 6, 24, fill="#2E74D6", outline="")
+            draw_icon(c, 9, 8, 14, w.icon)
+            c.create_text(27, 15, text=w.title[:24] or "窗口", anchor="w", fill="#FFFFFF", font=F(8, True))
+            c.create_rectangle(8, 28, tw - 8, th - 24, fill="#FFFFFF", outline="#B8CCE0")
+            draw_icon(c, tw // 2 - 16, 48, 32, w.icon)
+            c.create_text(tw // 2, th - 36, text="%dx%d  %s" % (w.w, w.h, "已最大化" if w.state == "max" else ("已最小化" if w.state == "min" else "正在运行")), fill="#45678B", font=F(8))
+            self._thumb_win = top
+        except Exception:
+            self._thumb_win = None
+
+    def _hide_thumb(self):
+        try:
+            if getattr(self, "_thumb_win", None) is not None:
+                self._thumb_win.destroy()
+        except Exception:
+            pass
+        self._thumb_win = None
+
     def _motion(self, e):
         hov = e.x < 104
         if hov != self.start_hover:
             self.start_hover = hov
             self.draw_static()
             self.c.tag_raise("taskbtn")
+        hit = None
+        for bx0, bx1, w in getattr(self, "btn_rects", []):
+            if bx0 <= e.x <= bx1 and 2 <= e.y <= 28 and getattr(w, "alive", False):
+                hit = (w, bx0, bx1)
+                break
+        if hit:
+            key = (id(hit[0]), hit[1])
+            if getattr(self, "_thumb_key", None) != key:
+                self._thumb_key = key
+                self._show_thumb(*hit)
+        else:
+            self._thumb_key = None
+            self._hide_thumb()
 
     def _leave(self, e):
         if self.start_hover:
             self.start_hover = False
             self.draw_static()
             self.c.tag_raise("taskbtn")
+        self._thumb_key = None
+        self._hide_thumb()
 
     def _tick(self):
         if not self.app.running:
@@ -2148,6 +2217,7 @@ class StartMenu:
             ("right", "计算机", "computer", lambda: app.open_app("mycomputer")),
             ("right", "控制面板", "control", lambda: app.open_app("control")),
             ("right", "系统备份与还原", "folder", lambda: app.open_app("backupmgr")),
+            ("right", "锁定(L)", "logoff", app.lock_screen),
             ("right", "运行...", "run", app.show_run_dialog),
             ("right", "Windows Update", "ie", lambda: app.check_update(False)),
             ("right", "Windows 7 信息", "win7", lambda: app.show_win7_assistant_info()),
@@ -5268,6 +5338,162 @@ def build_cmd(win, opts):
         if cmd == "color":
             out("")
             return None
+        if cmd in ("mkdir", "md"):
+            if not arg:
+                out("命令语法不正确。")
+                return None
+            comps, node = resolve(arg)
+            if comps is not None and isinstance(node, dict):
+                out("当文件已存在时，无法创建该文件。")
+                return None
+            pp = list(cwd) + [x for x in arg.strip().strip('"').replace("/", "\\").split("\\") if x and x != "."]
+            name = pp[-1]
+            nd = vfs
+            for c in pp[:-1]:
+                hit = next((k for k in nd if k.lower() == c.lower() and isinstance(nd[k], dict)), None) if isinstance(nd, dict) else None
+                if hit is None:
+                    out("系统找不到指定的路径。")
+                    return None
+                nd = nd[hit]
+            nd[name] = {}
+            return None
+        if cmd in ("del", "erase"):
+            if not arg:
+                out("命令语法不正确。")
+                return None
+            comps, node = resolve(arg)
+            pp = list(cwd)
+            nd = vfs
+            leafs = [x for x in arg.strip().strip('"').replace("/", "\\").split("\\") if x]
+            okd = False
+            if comps is not None and not isinstance(node, dict):
+                nd = vfs
+                for c in comps[:-1]:
+                    nd = nd[c]
+                del nd[comps[-1]]
+                app.log_event("文件系统", "CMD 删除文件 %s" % arg.strip())
+                return None
+            out("找不到 %s" % arg)
+            return None
+        if cmd in ("copy", "cp", "move", "mv", "ren", "rename"):
+            ps = [x.strip().strip('"') for x in arg.split(None, 1)] if arg else []
+            if len(ps) < 2:
+                out("命令语法不正确。")
+                return None
+            c1, n1 = resolve(ps[0]); c2, n2 = resolve(ps[1])
+            if c1 is None or n1 is None:
+                out("系统找不到指定的文件。")
+                return None
+            nd = vfs
+            for c in c1[:-1]:
+                nd = nd[c]
+            if cmd in ("ren", "rename"):
+                nm = ps[1].strip('"')
+                if isinstance(nd, dict) and c1[-1] in nd:
+                    nd[nm] = nd.pop(c1[-1])
+                return None
+            if c2 is None or not isinstance(n2, dict):
+                out("系统找不到指定的路径。")
+                return None
+            nm = c1[-1] if c1[-1] not in n2 else "副本 - " + c1[-1]
+            n2[nm] = n1
+            if cmd in ("move", "mv"):
+                del nd[c1[-1]]
+            return None
+        if cmd == "findstr":
+            ps = arg.split(None, 1)
+            if len(ps) < 2:
+                out("FINDSTR: 错误的命令行")
+                return None
+            kw = ps[0].strip('"')
+            c1, n1 = resolve(ps[1].strip('"'))
+            if n1 is None or isinstance(n1, dict):
+                out("FINDSTR: 无法打开 %s" % ps[1])
+                return None
+            for ln in str(n1).split("\n"):
+                if kw.lower() in ln.lower():
+                    out(ln.strip())
+            return None
+        if cmd == "taskkill":
+            low = arg.lower()
+            pid = None
+            if "/pid" in low:
+                try:
+                    pid = int(low.split("/pid", 1)[1].split()[0])
+                except Exception:
+                    pid = None
+            im = None
+            if "/im" in low:
+                im = low.split("/im", 1)[1].split()[0].strip('"')
+            killed = []
+            for i, w in enumerate(list(app.mgr.wins)):
+                if not w.alive:
+                    continue
+                if (pid and 2000 + i * 4 == pid) or (im and (w.app_id.lower() in im or im.startswith(w.app_id.lower()))):
+                    try:
+                        w.close(); killed.append(w.title)
+                    except Exception:
+                        pass
+            if killed:
+                out("成功: 已终止进程 %s" % ("、".join(killed)[:80]))
+                app.log_event("进程", "taskkill 终止：%s" % "、".join(killed)[:120])
+            else:
+                out("错误: 没有找到进程 \"%s\"。" % (im or pid or arg))
+            return None
+        if cmd == "net":
+            if arg.lower().startswith("user"):
+                out("")
+                out("用户帐户        Administrator            Administrator            Built-in account")
+                out("                Guest                    Guest                    Built-in account")
+                users = app.save.get("local_users") or []
+                for u in users:
+                    out("%-15s %-24s %s" % (u.get("name", "")[:15], u.get("desc", "本地帐户")[:24], "本地帐户"))
+                out("命令成功完成。")
+                return None
+            out("这个命令的语法是:")
+            out("NET USER [username [password | *] [options]] [/domain]")
+            return None
+        if cmd == "sc":
+            if "query" in arg.lower():
+                out("SERVICE_NAME: wuauserv")
+                out("        TYPE               : 20  WIN32_SHARE_PROCESS")
+                out("        STATE              : 4  RUNNING")
+                out("SERVICE_NAME: Winmgmt")
+                out("        STATE              : 4  RUNNING")
+                out("SERVICE_NAME: Spooler")
+                out("        STATE              : 1  STOPPED")
+                return None
+            out("[SC] 输入帮助: sc query | sc start | sc stop")
+            return None
+        if cmd == "reg":
+            low = arg.lower()
+            if low.startswith("query"):
+                out("")
+                out("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer")
+                out("    Wallpaper    REG_SZ    %s" % app.desktop.wallpaper)
+                out("    Volume       REG_DWORD    0x%x" % int(app.volume))
+                return None
+            out("REG 命令支持 query 查询模拟注册表。")
+            return None
+        if cmd == "set":
+            if not arg:
+                out("ALLUSERSPROFILE=C:\\ProgramData")
+                out("COMPUTERNAME=DANJIE-PC")
+                out("OS=Windows_NT")
+                out("PROCESSOR_ARCHITECTURE=x86")
+                out("USERNAME=Administrator")
+                out("USERPROFILE=C:\\Users\\Administrator")
+                return None
+            if "=" in arg:
+                out("")
+                return None
+            out("环境变量 %s 没有定义" % arg)
+            return None
+        if cmd == "shutdown":
+            app.show_shutdown_dialog()
+            return None
+        if cmd == "systeminfo" or cmd == "ver":
+            pass
         if cmd in app_open:
             app.open_app(app_open[cmd])
             return None
@@ -5456,7 +5682,11 @@ def build_explorer(win, opts):
                 pass
         elif k == "recycle":
             for n in app.recycle_bin:
-                items.append(dict(type="item", label=n, icon="txt", detail="已删除的文件（模拟）"))
+                if isinstance(n, dict):
+                    items.append(dict(type="item", label=n.get("name", "文件"), icon="txt", rb=n,
+                                      detail="原位置：%s\n删除时间：%s" % (n.get("path", ""), n.get("time", ""))))
+                else:
+                    items.append(dict(type="item", label=str(n), icon="txt", rb=n, detail="已删除的文件（模拟，无原始路径）"))
         if not items:
             items = [dict(type="empty", label="此文件夹为空。")]
         return items
@@ -5692,7 +5922,13 @@ def build_explorer(win, opts):
                     its.append(dict(label="解压到当前文件夹", cmd=lambda: extract_zip(it["fs"])))
             if its:
                 its.append(dict(sep=True))
-            its.append(dict(label="属性", cmd=lambda: app.msgbox(it["label"] + " 属性", it.get("detail") or it["label"], "info")))
+            if it.get("fs"):
+                its.append(dict(label="属性", cmd=lambda: show_props(it["fs"])))
+                its.append(dict(label="打开方式", sub=[dict(label="记事本", icon="notepad", cmd=lambda: app.open_app("notepad", path=it["fs"])),
+                    dict(label="图片查看器", icon="photoviewer", cmd=lambda: app.open_app("imageviewer", path=it["fs"], force_new=True)),
+                    dict(label="Windows Media Player", icon="wmp", cmd=lambda: app.open_app("wmp", path=it["fs"], force_new=True))]))
+            else:
+                its.append(dict(label="属性", cmd=lambda: app.msgbox(it["label"] + " 属性", it.get("detail") or it["label"], "info")))
             app.show_menu(its, rx, ry)
         else:
             st["sel"] = None
@@ -5805,8 +6041,11 @@ def build_explorer(win, opts):
 
         def real(_=None):
             try:
-                os.remove(pth)
-                app.recycle_bin.append(nm)
+                _rbd = os.path.join(winxp_data_dir(), "Win7_Sim", "$Recycle.Bin")
+                os.makedirs(_rbd, exist_ok=True)
+                _dst = os.path.join(_rbd, "%d_%s" % (int(time.time() * 1000), nm))
+                shutil.move(pth, _dst)
+                app.recycle_bin.append(dict(name=nm, path=pth, store=_dst, time=time.strftime("%Y-%m-%d %H:%M:%S")))
                 stat_lbl.configure(text="已删除（移入回收站）：" + nm)
                 play_sound("recycle")
                 _exp_refresh()
@@ -5815,6 +6054,42 @@ def build_explorer(win, opts):
         app.msgbox("删除文件", "确定要把 %s 移入回收站吗？" % nm, "warn",
                    buttons=[("删除", True, True), ("取消", False, False)],
                    on_result=lambda r: real() if r else None)
+
+    def show_props(pth):
+        try:
+            stt = os.stat(pth)
+            fsz = stt.st_size
+            mt = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stt.st_mtime))
+            ro = "只读" if not (stt.st_mode & 0o200) else "可读写"
+        except Exception:
+            fsz, mt, ro = 0, "", ""
+        d = tk.Toplevel(win)
+        d.title(os.path.basename(pth) + " 属性")
+        d.geometry("420x300")
+        d.configure(bg="#ECE9D8")
+        try:
+            d.transient(app.root)
+            d.grab_set()
+        except Exception:
+            pass
+        tk.Label(d, text=os.path.basename(pth), bg="#ECE9D8", fg="#123A68", font=F(10, True), anchor="w").pack(fill="x", padx=12, pady=(10, 4))
+        info = "类型：%s\n位置：%s\n大小：%s（%d 字节）\n修改时间：%s\n属性：%s\n" % (
+            os.path.splitext(pth)[1].lower() or "文件", os.path.dirname(pth), _fmt_size(fsz), fsz, mt, ro)
+        tk.Label(d, text=info, bg="#FFFFFF", fg="#222222", font=F(9), justify="left", anchor="nw", relief="solid", bd=1).pack(fill="both", expand=True, padx=12, pady=6)
+        rv = tk.BooleanVar(value=not (os.stat(pth).st_mode & 0o200) if os.path.exists(pth) else False)
+        tk.Checkbutton(d, text="只读(R)", variable=rv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12)
+
+        def ok():
+            try:
+                if os.path.exists(pth):
+                    os.chmod(pth, 0o444 if rv.get() else 0o644)
+            except Exception:
+                pass
+            d.destroy()
+        bf = tk.Frame(d, bg="#ECE9D8")
+        bf.pack(fill="x", padx=12, pady=10)
+        XPButton(bf, "确定", command=ok, width=76, height=24).pack(side="right")
+        XPButton(bf, "取消", command=d.destroy, width=76, height=24).pack(side="right", padx=6)
 
     def _ask_text(title, prompt, initial=""):
         d = tk.Toplevel(win)
@@ -5947,6 +6222,7 @@ def build_explorer(win, opts):
         elif k == "recycle":
             panel.set_sections([
                 ("回收站任务", "sys", [("清空回收站", empty_recycle),
+                                    ("还原所选项目", lambda: restore_selected()),
                                     ("还原所有项目", lambda: restore_recycle())]),
                 ("其它位置", "sys", [("我的电脑", lambda: navigate(dict(kind="mycomputer")))]),
             ])
@@ -5965,17 +6241,77 @@ def build_explorer(win, opts):
         if not app.recycle_bin:
             app.msgbox("回收站", "回收站已经是空的。", "info")
             return
-        app.recycle_bin = []
+        def _do(r=None):
+            if not r:
+                return
+            for n in app.recycle_bin:
+                if isinstance(n, dict):
+                    for _kp in (n.get("store"), n.get("path")):
+                        try:
+                            if _kp and os.path.isfile(_kp) and "$Recycle.Bin" in _kp:
+                                os.remove(_kp)
+                        except Exception:
+                            pass
+            app.recycle_bin = []
+            st["sel"] = None
+            navigate(st["view"], push=False)
+            play_sound("recycle")
+            app.desktop.reload_icons()
+        app.msgbox("删除多个文件", "确实要永久删除这 %d 项吗？" % len(app.recycle_bin), "warn",
+                   buttons=[("是", True, True), ("否", False, False)], on_result=_do)
+
+    def _rb_restore(item):
+        if isinstance(item, dict) and item.get("path"):
+            src = item.get("store") or item["path"]
+            if os.path.exists(item["path"]):
+                return False, "原位置已存在同名文件"
+            if not os.path.exists(src):
+                return None, "回收站中找不到原文件内容"
+            try:
+                os.makedirs(os.path.dirname(item["path"]), exist_ok=True)
+                shutil.move(src, item["path"])
+                return True, item.get("name", "")
+            except Exception as exc:
+                return False, str(exc)
+        return None, "该项没有可恢复的原始路径"
+
+    def restore_selected():
+        it = st.get("sel")
+        if not it or "rb" not in it:
+            app.msgbox("回收站", "请先在回收站中选中要还原的项目。", "info")
+            return
+        rb = it.get("rb")
+        ok, msg = _rb_restore(rb)
+        if ok is None:
+            app.msgbox("还原", msg, "warn")
+            return
+        if not ok:
+            app.msgbox("还原失败", msg, "error")
+            return
+        try:
+            app.recycle_bin.remove(rb)
+        except Exception:
+            pass
         st["sel"] = None
         navigate(st["view"], push=False)
-        play_sound("recycle")
         app.desktop.reload_icons()
+        play_sound("restore")
 
     def restore_recycle():
-        app.recycle_bin = []
+        okn = 0
+        for rb in list(app.recycle_bin):
+            ok, _m = _rb_restore(rb)
+            if ok:
+                try:
+                    app.recycle_bin.remove(rb)
+                except Exception:
+                    pass
+                okn += 1
         st["sel"] = None
         navigate(st["view"], push=False)
         app.desktop.reload_icons()
+        if okn == 0:
+            app.msgbox("回收站", "没有可自动还原的项目（仅记录文件名的旧条目无法自动还原）。", "info")
 
     def navigate(view, push=True):
         if push:
@@ -13651,6 +13987,15 @@ def build_appstore(win, opts):
         a = entry or selected_entry()
         if not a or st["busy"]:
             return
+        if entry is None:
+            win7_uac(app, "安装或更新程序", a["name"], lambda: _do_install_core(a))
+        else:
+            _do_install_core(a)
+
+    def _do_install_core(entry=None):
+        a = entry or selected_entry()
+        if not a or st["busy"]:
+            return
         st["busy"] = True
         st["prog"] = 0
         st["active"] = a
@@ -13812,6 +14157,10 @@ def build_appstore(win, opts):
                 except Exception:
                     pass
                 try:
+                    app.log_event("应用程序", ("增量更新 %s 到 V%s" % (meta.get("name", aid), meta.get("version", ""))) if meta.get("_delta") else ("安装应用 %s V%s" % (meta.get("name", aid), meta.get("version", ""))))
+                except Exception:
+                    pass
+                try:
                     app.notify("应用商店", ("%s 已增量更新到 V%s。" % (meta.get("name", aid), meta.get("version", ""))) if meta.get("_delta") else ("%s 已从独立云端下载并安装，桌面快捷方式已创建。" % meta.get("name", aid)))
                 except Exception:
                     pass
@@ -13883,6 +14232,8 @@ def build_appstore(win, opts):
         def done(res):
             if not res:
                 return
+            win7_uac(app, "卸载程序", a["name"], lambda: _do_uninstall_real(a))
+        def _do_uninstall_real(a):
             win7_store_remove(app, a["id"])
             st["installed"] = win7_store_installed()
             try:
@@ -16241,6 +16592,15 @@ def build_eventviewer(win, opts):
             for ln in open(logp, "r", encoding="utf-8", errors="ignore").read().splitlines()[-40:]:
                 lvl = "错误" if ("错误" in ln or "Error" in ln or "异常" in ln) else ("警告" if ("警告" in ln or "超时" in ln) else "信息")
                 events.append((lvl, "系统", ln[:240]))
+    except Exception:
+        pass
+    try:
+        for _ev in reversed((app.save.get("eventlog") or [])[-80:]):
+            _t = str(_ev.get("time", ""))
+            _src = str(_ev.get("source", "系统"))
+            _msg = str(_ev.get("msg", ""))
+            _lvl = "错误" if ("失败" in _msg or "错误" in _msg) else ("警告" if "警告" in _msg else "信息")
+            events.append((_lvl, _src, (_t + " " + _msg)[:240]))
     except Exception:
         pass
     for it in (("信息", "系统", "Windows 7 独立版启动成功"), ("信息", "应用程序", "系统备份与还原服务已就绪"),
@@ -18766,7 +19126,7 @@ def win7_migrate_from_xp(xp_dir, retain=True, xp_save=""):
                 except Exception:
                     pass
                 if isinstance(raw.get("recycle_bin"), list):
-                    base["recycle_bin"] = [x for x in raw["recycle_bin"] if isinstance(x, str)][:300]
+                    base["recycle_bin"] = [x for x in raw["recycle_bin"] if isinstance(x, (str, dict))][:300]
                     res["settings"] += 1
                 if isinstance(raw.get("minesweeper"), dict):
                     for k, v in raw["minesweeper"].items():
@@ -18836,7 +19196,7 @@ def load_save():
     except Exception:
         pass
     if isinstance(raw.get("recycle_bin"), list):
-        d["recycle_bin"] = [x for x in raw["recycle_bin"] if isinstance(x, str)][:300]
+        d["recycle_bin"] = [x for x in raw["recycle_bin"] if isinstance(x, (str, dict))][:300]
     if isinstance(raw.get("minesweeper"), dict):
         for k, v in raw["minesweeper"].items():
             try:
@@ -19573,6 +19933,15 @@ class XPApp:
             self.root.bind_all("<Escape>", self._on_escape, add="+")
             self.root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
             self.root.bind_all("<F10>", self._on_f10, add="+")
+            for _seq, _fn in (("<Alt-KeyPress-Tab>", lambda e: self.alt_tab_cycle()), ("<Meta-l>", lambda e: self.lock_screen()),
+                              ("<Meta-d>", lambda e: self.show_desktop()), ("<Meta-e>", lambda e: self.open_app("mycomputer")),
+                              ("<Meta-Left>", lambda e: self.win_snap("left")), ("<Meta-Right>", lambda e: self.win_snap("right")),
+                              ("<Meta-Up>", lambda e: self.win_snap("up")), ("<Meta-Down>", lambda e: self.win_snap("down")),
+                              ("<Control-Alt-l>", lambda e: self.lock_screen())):
+                try:
+                    self.root.bind_all(_seq, _fn, add="+")
+                except Exception:
+                    pass
             self.raise_chrome()
             self._save_sig = self._save_tuple()
             if self.persist_enabled:
@@ -20880,6 +21249,122 @@ class XPApp:
     def _on_ctrl_esc(self, e):
         if self._shutdown_c is None and self._welcome is None and self._boot is None:
             self.toggle_start()
+
+    def log_event(self, source, msg):
+        try:
+            ev = self.save.setdefault("eventlog", [])
+            ev.append(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), source=str(source)[:30], msg=str(msg)[:300], level="信息"))
+            del ev[:-300]
+        except Exception:
+            pass
+
+    def usb_insert(self):
+        self.log_event("设备", "已插入可移动磁盘（F:）")
+        self.notify("自动播放", "可移动磁盘 (F:)：已检测到 U 盘，单击此处打开自动播放选项。")
+        msgbox(self, "自动播放", "可移动磁盘 (F:)\n\n选择要对 U 盘执行的操作：", "info",
+               buttons=[("打开文件夹", "open", True), ("不执行操作", "none", False)],
+               on_result=lambda r: self.open_app("mycomputer") if r == "open" else None)
+
+    def lock_screen(self):
+        if getattr(self, "_lock_c", None) is not None:
+            return
+        try:
+            self.close_all_menus(); self.hide_popup()
+            if getattr(self.start, "visible", False):
+                self.start.hide()
+        except Exception:
+            pass
+        self.log_event("安全", "工作站已锁定")
+        W, H = self.W, self.H
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2342")
+        c.place(x=0, y=0, width=W, height=H)
+        top_widget(c)
+        self._lock_c = c
+        draw_dark_wallpaper(c, W, H, "win7", tint="#061C38", alpha=0.78, bright=0.8)
+        draw_user(c, W // 2 - 44, H // 2 - 150, 88)
+        c.create_text(W // 2, H // 2 - 42, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
+        c.create_text(W // 2, H // 2 - 14, text=time.strftime("%H:%M  %Y-%m-%d"), fill="#CFE6FF", font=F(11))
+        c.create_text(W // 2, H // 2 + 30, text="已锁定 · 单击或按 Enter 解锁", fill="#E6F2FF", font=F(11))
+        b = c.create_polygon(W // 2 - 80, H // 2 + 62, W // 2 + 80, H // 2 + 62, W // 2 + 90, H // 2 + 100, W // 2 - 90, H // 2 + 100,
+                             fill="#2E7CD6", outline="#BFE0FF", width=2, smooth=True)
+        c.create_text(W // 2, H // 2 + 81, text="解 锁", fill="#FFFFFF", font=F(11, True))
+
+        def unlock(e=None):
+            if self._lock_c is not c:
+                return
+            c.destroy()
+            self._lock_c = None
+            self.log_event("安全", "工作站已解锁")
+            self.raise_chrome(); self.bring_self_to_front()
+        c.bind("<Button-1>", unlock)
+        c.bind("<Return>", unlock)
+        c.focus_set()
+
+    def alt_tab_cycle(self):
+        wins = [w for w in self.mgr.wins if w.alive and w.state != "min"]
+        if not wins:
+            wins = [w for w in self.mgr.wins if w.alive]
+        if not wins:
+            return
+        cur = None
+        for i, w in enumerate(wins):
+            if w.active:
+                cur = i
+                break
+        nxt = wins[((cur + 1) if cur is not None else 0) % len(wins)]
+        try:
+            self.mgr.activate(nxt)
+        except Exception:
+            pass
+        try:
+            if getattr(self, "_sw_c", None) is not None:
+                self._sw_c.destroy()
+        except Exception:
+            pass
+        try:
+            cw, ch = min(560, self.W - 80), 150
+            c = tk.Canvas(self.root, width=cw, height=ch, bg="#F4F8FD", highlightthickness=1, highlightbackground="#7FA8D8", bd=0)
+            c.place(x=(self.W - cw) // 2, y=(self.H - ch) // 2)
+            top_widget(c)
+            self._sw_c = c
+            xs = max(1, min(5, len(wins)))
+            step = cw // xs
+            for i, w in enumerate(wins[:xs]):
+                bx = i * step + step // 2
+                c.create_rectangle(bx - 42, 18, bx + 42, 86, fill="#FFFFFF", outline="#2E74D6" if w is nxt else "#B8CCE0", width=2)
+                draw_icon(c, bx - 16, 34, 32, w.icon)
+                c.create_text(bx, 108, text=(w.title or "窗口")[:14], fill="#123A68", font=F(8, True))
+            c.create_text(cw // 2, ch - 14, text="按 Alt+Tab 继续切换窗口", fill="#5B7188", font=F(8))
+            self.root.after(1200, lambda cc=c: cc.destroy() if cc.winfo_exists() else None)
+        except Exception:
+            pass
+
+    def win_snap(self, direction):
+        ws = [w for w in self.mgr.wins if w.alive and w.active and w.state != "min"]
+        if not ws:
+            ws = [w for w in self.mgr.wins if w.alive and w.state != "min"]
+        if not ws:
+            return
+        w = ws[-1]
+        if not getattr(w, "resizable", True):
+            return
+        try:
+            W, H = self.W, self.H - TASKBAR_H
+            if direction == "left":
+                w.state = "normal"; w._set_geo(0, 0, W // 2, H)
+            elif direction == "right":
+                w.state = "normal"; w._set_geo(W // 2, 0, W - W // 2, H)
+            elif direction == "up":
+                if w.state != "max":
+                    w.normal_geo = list(w.geo); w.state = "max"; w._apply_max()
+            elif direction == "down":
+                if w.state == "max":
+                    w.state = "normal"; w._set_geo(*w.normal_geo)
+                else:
+                    w.minimize()
+            self.mgr.on_state_change(w)
+        except Exception:
+            pass
 
     def toggle_start(self):
         if self.start.visible:

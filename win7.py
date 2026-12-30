@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.65"
+VERSION = "2.66"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2104,6 +2104,8 @@ class Taskbar:
             t = time.strftime("%H:%M:%S" if _sv.get("clock_24h", True) else "%I:%M:%S %p")
         else:
             t = time.strftime("%H:%M" if _sv.get("clock_24h", True) else "%I:%M %p")
+        if not _sv.get("taskbar_clock", True):
+            t = ""
         if t != self._clock_txt:
             self._clock_txt = t
             if self.clock_id is not None:

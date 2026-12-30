@@ -1,15 +1,15 @@
 {
- "version": "2.65",
+ "version": "2.66",
  "date": "2026-12-30",
- "notes": "命令提示符补齐基础命令：ver 输出版本号、whoami、hostname、date、time；修复原 ver 分支为空的问题。",
- "size": 302734,
- "sha256": "39d70e5491f7d37e4164951c13c1be05b13d93655513eb49f89dc3be29b1df28",
- "asset": "updates/Win7-2.64-to-2.65-patch.zip",
+ "notes": "“显示任务栏时钟”开关真正生效：关闭后任务栏时钟文字隐藏，重新开启立即恢复显示。",
+ "size": 302869,
+ "sha256": "58d178e79600914ba01ac6245959506b61f884297703b2d14b65018d69d1583e",
+ "asset": "updates/Win7-2.65-to-2.66-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.65/updates/Win7-2.64-to-2.65-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.64-to-2.65-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.64-to-2.65-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.64-to-2.65-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.66/updates/Win7-2.65-to-2.66-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.65-to-2.66-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.65-to-2.66-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.65-to-2.66-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.65",
+   "date": "2026-12-30",
+   "notes": "命令提示符补齐基础命令：ver 输出版本号、whoami、hostname、date、time；修复原 ver 分支为空的问题。"
+  },
   {
    "version": "2.64",
    "date": "2026-12-30",

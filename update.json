@@ -1,15 +1,15 @@
 {
- "version": "2.54",
+ "version": "2.55",
  "date": "2026-12-30",
- "notes": "真实感增强：新增家庭组（加入/离开与共享库选择）、Windows 功能（启用/关闭 IE/媒体中心/游戏等）、性能信息和工具（Windows 体验指数评分与重新评估）、桌面小工具（可添加半透明桌面时钟并保存，下次启动自动恢复）。",
- "size": 298335,
- "sha256": "7038d841ca1a565a94a7d83ee43388c62f8694e99621a547b9f1f95c5044d290",
- "asset": "updates/Win7-2.53-to-2.54-patch.zip",
+ "notes": "文件系统真实感增强：文件属性对话框新增“隐藏(H)”属性并保存；本地文件夹视图遵循文件夹选项过滤隐藏文件与系统文件，属性显示大小、修改时间和隐藏状态；本地文件夹右键新增“打开方式”（记事本/画图/照片查看器/Media Player）。",
+ "size": 298953,
+ "sha256": "fbc6e1621ec0db9e322f70cbdfa1e160f8cdb28928761cf8c591e25c3b4c586d",
+ "asset": "updates/Win7-2.54-to-2.55-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.54/updates/Win7-2.53-to-2.54-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.53-to-2.54-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.53-to-2.54-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.53-to-2.54-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.55/updates/Win7-2.54-to-2.55-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.54-to-2.55-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.54-to-2.55-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.54-to-2.55-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.54",
+   "date": "2026-12-30",
+   "notes": "真实感增强：新增家庭组（加入/离开与共享库选择）、Windows 功能（启用/关闭 IE/媒体中心/游戏等）、性能信息和工具（Windows 体验指数评分与重新评估）、桌面小工具（可添加半透明桌面时钟并保存，下次启动自动恢复）。"
+  },
   {
    "version": "2.53",
    "date": "2026-12-30",

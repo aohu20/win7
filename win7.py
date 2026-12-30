@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.54"
+VERSION = "2.55"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6117,12 +6117,19 @@ def build_explorer(win, opts):
             os.path.splitext(pth)[1].lower() or "文件", os.path.dirname(pth), _fmt_size(fsz), fsz, mt, ro)
         tk.Label(d, text=info, bg="#FFFFFF", fg="#222222", font=F(9), justify="left", anchor="nw", relief="solid", bd=1).pack(fill="both", expand=True, padx=12, pady=6)
         rv = tk.BooleanVar(value=not (os.stat(pth).st_mode & 0o200) if os.path.exists(pth) else False)
+        hv = tk.BooleanVar(value=os.path.abspath(pth) in [os.path.abspath(x) for x in ((app.save or {}).get("file_hidden") or [])])
         tk.Checkbutton(d, text="只读(R)", variable=rv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12)
+        tk.Checkbutton(d, text="隐藏(H)", variable=hv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12)
 
         def ok():
             try:
                 if os.path.exists(pth):
                     os.chmod(pth, 0o444 if rv.get() else 0o644)
+                _hd = [x for x in ((app.save or {}).get("file_hidden") or []) if os.path.abspath(x) != os.path.abspath(pth)]
+                if hv.get():
+                    _hd.append(os.path.abspath(pth))
+                app.save["file_hidden"] = _hd
+                app.persist(force=True)
             except Exception:
                 pass
             d.destroy()
@@ -11557,6 +11564,8 @@ def build_localfolder(win, opts):
             if n.lower() in ("desktop.ini", "thumbs.db", "ntuser.dat") and not _sv.get("show_sys", False):
                 continue
             p = os.path.join(d, n)
+            if (not _sv.get("show_hidden", False)) and os.path.abspath(p) in [os.path.abspath(x) for x in (_sv.get("file_hidden") or [])]:
+                continue
             _shown = n
             if (not os.path.isdir(p)) and (not _sv.get("show_ext", True)):
                 _st, _ex = os.path.splitext(n)
@@ -11651,7 +11660,13 @@ def build_localfolder(win, opts):
         label, p, kind, target = it
         typ = {"folder": "文件夹", "link": "快捷方式", "file": "文件"}.get(kind, "文件")
         extra = "\n目标: " + target if kind == "link" else ""
-        app.msgbox(label + " 属性", "名称: %s\n类型: %s\n位置: %s%s" % (label, typ, p, extra), "info")
+        try:
+            sz = os.path.getsize(p) if os.path.isfile(p) else 0
+            mt = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(p)))
+        except Exception:
+            sz, mt = 0, ""
+        hid = os.path.abspath(p) in [os.path.abspath(x) for x in ((app.save or {}).get("file_hidden") or [])]
+        app.msgbox(label + " 属性", "名称: %s\n类型: %s\n位置: %s\n大小: %s%s\n修改时间: %s\n属性: %s" % (label, typ, p, _fmt_size(sz), extra, mt, "隐藏" if hid else "正常"), "info")
 
     def open_menu(e):
         idx = lb.nearest(e.y)
@@ -11662,6 +11677,12 @@ def build_localfolder(win, opts):
             lb.selection_set(idx)
             app.show_menu([
                 dict(label="打开", cmd=enter_selected),
+                dict(label="打开方式", sub=[
+                    dict(label="记事本", icon="notepad", cmd=lambda p=cur()[1]: app.open_app("notepad", path=p)),
+                    dict(label="画图", icon="paint", cmd=lambda p=cur()[1]: app.open_app("paint", path=p, force_new=True)),
+                    dict(label="Windows 照片查看器", icon="photoviewer", cmd=lambda p=cur()[1]: app.open_app("imageviewer", path=p, force_new=True)),
+                    dict(label="Windows Media Player", icon="wmp", cmd=lambda p=cur()[1]: app.open_app("wmp", path=p, force_new=True)),
+                ]),
                 dict(sep=True),
                 dict(label="重命名", cmd=do_rename),
                 dict(label="删除", cmd=do_delete),

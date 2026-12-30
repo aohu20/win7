@@ -1,15 +1,15 @@
 {
- "version": "2.49",
+ "version": "2.50",
  "date": "2026-12-30",
- "notes": "修复日志暴露的两处真实 bug：1）IE 打开时 win.bind 不存在导致 AttributeError 崩溃，改为绑定窗口 canvas/content；2）备份/还原在主线程压缩大量图片与文件导致界面无响应并被看门狗 30 秒自动结束，现备份还原期间暂停看门狗误杀并分批刷新界面心跳，同时改为 1MB 缓冲拷贝。",
- "size": 284445,
- "sha256": "c8933f67739e4ca8e297e58950c7815fa90c56d05bfb78188021be070ce78f04",
- "asset": "updates/Win7-2.48-to-2.49-patch.zip",
+ "notes": "真实感增强：开始菜单“搜索程序和文件”改为可用实时搜索并可直接打开内置/应用商店应用；控制面板补齐程序和功能（卸载商店应用/模型）、Windows Update 更新历史窗口、电源选项、鼠标和键盘（双击/重复延迟）、声音方案、系统信息（winver/msinfo 风格）、管理工具入口（服务/任务计划/事件查看器/注册表/设备管理器等）。",
+ "size": 289072,
+ "sha256": "7fdf3207d6604dbe767eb14a88d82f185e19568aa1c248e65b9c3b935807f104",
+ "asset": "updates/Win7-2.49-to-2.50-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.49/updates/Win7-2.48-to-2.49-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.48-to-2.49-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.48-to-2.49-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.48-to-2.49-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.50/updates/Win7-2.49-to-2.50-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.49-to-2.50-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.49-to-2.50-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.49-to-2.50-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.49",
+   "date": "2026-12-30",
+   "notes": "修复日志暴露的两处真实 bug：1）IE 打开时 win.bind 不存在导致 AttributeError 崩溃，改为绑定窗口 canvas/content；2）备份/还原在主线程压缩大量图片与文件导致界面无响应并被看门狗 30 秒自动结束，现备份还原期间暂停看门狗误杀并分批刷新界面心跳，同时改为 1MB 缓冲拷贝。"
+  },
   {
    "version": "2.48",
    "date": "2026-12-30",

@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.49"
+VERSION = "2.50"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2240,8 +2240,7 @@ class StartMenu:
             hits.append((8, y, L - 6, y + h, dict(kind=kind, label=label, icon=icon, cb=cb)))
             y += h
         hits.append((10, H - 54, L - 10, H - 18, dict(kind="allprog", label="所有程序", icon="run", sub=self._all_programs)))
-        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="ie", cb=lambda: self.app.msgbox(
-            "Windows 搜索", "当前为纯 tkinter 复刻版，搜索索引需在后续更新中提供。\n可使用“运行...”或程序列表启动应用。", "info"))))
+        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="search", cb=lambda: win7_start_search(self.app))))
         y = 80
         for kind, label, icon, cb in self._right:
             hits.append((L + 4, y, W - 8, y + 32, dict(kind=kind, label=label, icon=icon, cb=cb)))
@@ -2580,8 +2579,7 @@ class Win7StartMenu:
             hits.append((8, y, L - 6, y + h, dict(kind=kind, label=label, icon=icon, cb=cb)))
             y += h
         hits.append((10, H - 54, L - 10, H - 18, dict(kind="allprog", label="所有程序", icon="run", sub=self._all_programs)))
-        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="ie", cb=lambda: self.app.msgbox(
-            "Windows 搜索", "当前为纯 tkinter 复刻版，搜索索引需在后续更新中提供。\n可使用“运行...”或程序列表启动应用。", "info"))))
+        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="search", cb=lambda: win7_start_search(self.app))))
         y = 80
         for kind, label, icon, cb in self._right:
             hits.append((L + 4, y, W - 8, y + 32, dict(kind=kind, label=label, icon=icon, cb=cb)))
@@ -12569,6 +12567,13 @@ def build_control(win, opts):
         ("网络和共享中心", "networkcenter", "查看网络状态、切换网络与疑难解答", lambda: app.open_app("networkcenter")),
         ("设备和打印机", "devicesprinters", "管理打印机与外部设备", lambda: app.open_app("devicesprinters")),
         ("字体", "fonts", "查看并预览系统字体", lambda: app.open_app("fonts")),
+        ("程序和功能", "gear", "卸载已安装的应用与模型，查看系统组件", lambda: app.open_app("programs")),
+        ("Windows Update", "windowsupdate", "检查更新、查看更新历史并安装", lambda: app.open_app("wuapp")),
+        ("电源选项", "desktop", "选择平衡、节能或高性能电源计划", lambda: app.open_app("powercfg")),
+        ("鼠标和键盘", "devicesprinters", "调整双击速度与键盘重复延迟", lambda: app.open_app("mousekbd")),
+        ("声音方案", "volume", "选择 Windows 声音方案并试听", lambda: app.open_app("soundcfg")),
+        ("系统信息", "sysprops", "查看 Windows 版本、硬件与系统摘要", lambda: app.open_app("sysinfo")),
+        ("管理工具", "control", "服务、任务计划、事件查看器、注册表与设备管理器", lambda: app.open_app("admtools")),
     ]
     for i, (title, icon, desc, cmd) in enumerate(items):
         card = tk.Frame(body, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
@@ -18844,6 +18849,273 @@ def build_purble(win, opts):
 
 
 
+
+def win7_start_search(app):
+    try:
+        app.start.hide()
+    except Exception:
+        pass
+    d = tk.Toplevel(app.root)
+    d.title("搜索程序和文件")
+    d.configure(bg="#F0F4FA")
+    d.geometry("380x420+20+%d" % max(40, app.H - 600))
+    d.transient(app.root)
+    d.attributes("-topmost", True)
+    top = tk.Frame(d, bg="#0C2C55", height=34)
+    top.pack(fill="x")
+    tk.Label(top, text="搜索程序和文件", bg="#0C2C55", fg="#FFFFFF", font=F(10, True)).pack(side="left", padx=10)
+    ent = tk.Entry(d, font=F(11), bg="#FFFFFF", fg="#222222", relief="solid", bd=1)
+    ent.pack(fill="x", padx=8, pady=8)
+    lb = tk.Listbox(d, font=F(10), bg="#FFFFFF", fg="#16325C", activestyle="none", highlightthickness=0)
+    lb.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+    tip = tk.Label(d, text="输入程序名或关键字，双击或按 Enter 打开", bg="#F0F4FA", fg="#6B7C90", font=F(8))
+    tip.pack(side="bottom", pady=3)
+    rows = []
+    try:
+        for aid, meta in APP_REG.items():
+            title = str(meta.get("title") or aid)
+            rows.append((title, aid))
+    except Exception:
+        pass
+    try:
+        for aid, meta in win7_store_installed().items():
+            rows.append((str(meta.get("name") or aid), "__store__" + aid))
+    except Exception:
+        pass
+    seen = set()
+    uniq = []
+    for t, aid in rows:
+        if (t, aid) in seen:
+            continue
+        seen.add((t, aid)); uniq.append((t, aid))
+    def refresh(*_):
+        q = ent.get().strip().lower()
+        lb.delete(0, "end")
+        cur = []
+        for t, aid in uniq:
+            if q and q not in t.lower() and q not in aid.lower():
+                continue
+            cur.append((t, aid)); lb.insert("end", t)
+        lb._rows = cur[:80]
+    def open_sel(*_):
+        sel = lb.curselection()
+        if not sel:
+            return
+        try:
+            aid = lb._rows[sel[0]][1]
+        except Exception:
+            return
+        d.destroy()
+        if aid.startswith("__store__"):
+            try:
+                win7_store_launch(app, win7_store_installed().get(aid[len("__store__"):]))
+            except Exception:
+                pass
+        else:
+            app.open_app(aid)
+    ent.bind("<KeyRelease>", refresh)
+    ent.bind("<Return>", lambda e: open_sel())
+    lb.bind("<Double-Button-1>", open_sel)
+    lb.bind("<Return>", open_sel)
+    d.bind("<Escape>", lambda e: d.destroy())
+    refresh()
+    ent.focus_set()
+
+
+def build_sysinfo(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
+    tk.Label(root, text="系统信息", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    info = ("Windows 7 独立模拟器\n"
+            "版本：%s（Build 7601: Service Pack 1）\n"
+            "系统类型：x64 兼容桌面模拟器\n"
+            "处理器：模拟 4 核 CPU\n"
+            "物理内存：模拟 4.00 GB\n"
+            "用户名：Administrator\n"
+            "计算机名：WIN7-PC\n"
+            "运行环境：Python %s / %s\n"
+            "数据目录：%s\n"
+            "当前时间：%s") % (VERSION, sys.version.split()[0], sys.platform, winxp_data_dir(), time.strftime("%Y-%m-%d %H:%M:%S"))
+    txt = tk.Text(root, height=13, bg="#F8FBFF", fg="#222222", font=F(10), relief="solid", bd=1)
+    txt.pack(fill="both", expand=True, pady=6)
+    txt.insert("1.0", info); txt.configure(state="disabled")
+    row = tk.Frame(root, bg=bg); row.pack(fill="x")
+    def copy_info():
+        try:
+            app.root.clipboard_clear(); app.root.clipboard_append(info); app.notify("系统信息", "已复制到剪贴板")
+        except Exception:
+            pass
+    XPButton(row, "复制", command=copy_info, width=80, height=28).pack(side="left", padx=3)
+    XPButton(row, "检查更新", command=lambda: app.check_update(False), width=100, height=28).pack(side="left", padx=3)
+    XPButton(row, "关闭", command=win.close, width=80, height=28).pack(side="right", padx=3)
+
+
+def build_wuapp(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
+    tk.Label(root, text="Windows Update", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="当前版本 %s · 检查、下载并在关机或重启时安装更新" % VERSION, bg=bg, fg="#555555", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
+    lf = tk.LabelFrame(root, text="更新历史", bg=bg, fg="#163A70", font=F(9, True))
+    lf.pack(fill="both", expand=True)
+    lb = tk.Listbox(lf, font=F(9), bg="#F8FBFF", fg="#222222", activestyle="none")
+    lb.pack(fill="both", expand=True, padx=6, pady=6)
+    hist = app.save.get("update_history")
+    if not isinstance(hist, list) or not hist:
+        hist = [("V" + VERSION, "当前版本已安装", "成功"),
+                ("V2.49", "修复 IE 打开崩溃与备份卡死", "已安装"),
+                ("V2.48", "图片纳入开机云端校验", "已安装")]
+    for h in hist:
+        if isinstance(h, (list, tuple)) and len(h) >= 2:
+            lb.insert("end", "%s    %s    %s" % (h[0], h[2] if len(h) > 2 else "成功", h[1]))
+        elif isinstance(h, dict):
+            lb.insert("end", "%s    %s    %s" % (h.get("version", ""), h.get("status", ""), h.get("title", "")))
+        else:
+            lb.insert("end", str(h))
+    row = tk.Frame(root, bg=bg); row.pack(fill="x", pady=(6, 0))
+    XPButton(row, "检查更新", command=lambda: app.check_update(False), width=100, height=28).pack(side="left", padx=3)
+    XPButton(row, "关闭", command=win.close, width=80, height=28).pack(side="right", padx=3)
+
+
+def build_powercfg(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
+    tk.Label(root, text="电源选项", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="选择电源计划以平衡性能与能耗", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 8))
+    cur = str(app.save.get("power_plan") or "平衡")
+    var = tk.StringVar(value=cur)
+    plans = [("平衡", "自动平衡性能与能耗（推荐）"), ("节能", "降低性能以节省电量"), ("高性能", "优先提供最高性能")]
+    for name, desc in plans:
+        card = tk.Frame(root, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA")
+        card.pack(fill="x", pady=4)
+        tk.Radiobutton(card, text=name, variable=var, value=name, bg="#F4F8FD", fg="#1F4FC0", font=F(10, True), anchor="w").pack(side="left", padx=10, pady=6)
+        tk.Label(card, text=desc, bg="#F4F8FD", fg="#555555", font=F(9)).pack(side="left", padx=10)
+    def apply_plan():
+        app.save["power_plan"] = var.get()
+        app.persist(force=True)
+        app.notify("电源选项", "已切换到“%s”电源计划" % var.get())
+    XPButton(root, "应用", command=apply_plan, width=80, height=28).pack(side="bottom", anchor="e", padx=4)
+
+
+def build_mousekbd(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
+    tk.Label(root, text="鼠标和键盘", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="双击速度（毫秒）", bg=bg, fg="#333333", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    ds = tk.Scale(root, from_=200, to=900, orient="horizontal", bg=bg, highlightthickness=0)
+    ds.set(int(app.save.get("dblclick_ms", 500))); ds.pack(fill="x")
+    tk.Label(root, text="键盘重复延迟（毫秒）", bg=bg, fg="#333333", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    kd = tk.Scale(root, from_=200, to=1000, orient="horizontal", bg=bg, highlightthickness=0)
+    kd.set(int(app.save.get("key_repeat_ms", 500))); kd.pack(fill="x")
+    test = tk.Label(root, text="双击此处测试", bg="#E8F1FB", fg="#1F4FC0", font=F(11, True), width=24, height=3)
+    test.pack(pady=10)
+    def on_test(e=None):
+        test.configure(text="双击成功！", bg="#DFF3E2", fg="#1B6B2E")
+        app.root.after(900, lambda: test.configure(text="双击此处测试", bg="#E8F1FB", fg="#1F4FC0"))
+    test.bind("<Double-Button-1>", on_test)
+    def apply_mk():
+        app.save["dblclick_ms"] = int(ds.get()); app.save["key_repeat_ms"] = int(kd.get())
+        app.persist(force=True); app.notify("鼠标和键盘", "设置已保存")
+    XPButton(root, "应用", command=apply_mk, width=80, height=28).pack(side="bottom", anchor="e", padx=4)
+
+
+def build_soundcfg(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
+    tk.Label(root, text="声音方案", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="选择系统声音方案，音量在主音量控制中调节", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 8))
+    cur = str(app.save.get("sound_scheme") or "Windows 默认")
+    var = tk.StringVar(value=cur)
+    for name in ("Windows 默认", "响亮", "无声"):
+        tk.Radiobutton(root, text=name, variable=var, value=name, bg=bg, fg="#222222", font=F(10), anchor="w").pack(fill="x", padx=8, pady=2)
+    def apply_snd():
+        app.save["sound_scheme"] = var.get()
+        if var.get() == "无声":
+            app.save["volume"] = 0; app.volume = 0
+        app.persist(force=True)
+        play_sound("start")
+        app.notify("声音方案", "已应用“%s”" % var.get())
+    row = tk.Frame(root, bg=bg); row.pack(fill="x", pady=10)
+    XPButton(row, "试听", command=lambda: play_sound("ding"), width=80, height=28).pack(side="left", padx=3)
+    XPButton(row, "应用", command=apply_snd, width=80, height=28).pack(side="left", padx=3)
+
+
+def build_programs(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
+    tk.Label(root, text="程序和功能", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="卸载已从应用商店安装的应用与模型", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
+    lb = tk.Listbox(root, font=F(10), bg="#F8FBFF", fg="#222222", activestyle="none", height=12)
+    lb.pack(fill="both", expand=True)
+    state = dict(items=[])
+    def reload():
+        lb.delete(0, "end"); state["items"] = []
+        try:
+            inst = win7_store_installed()
+        except Exception:
+            inst = {}
+        for aid, meta in inst.items():
+            nm = str(meta.get("name") or aid)
+            ver = str(meta.get("version") or "1.0")
+            kind = "AI 模型" if meta.get("kind") == "model" else "应用"
+            state["items"].append((aid, meta))
+            lb.insert("end", "%s    %s    %s" % (nm, ver, kind))
+        if not state["items"]:
+            lb.insert("end", "（尚未安装任何应用商店应用）")
+        lb._inst = inst
+    def uninstall_sel():
+        sel = lb.curselection()
+        if not sel or not state["items"]:
+            return
+        idx = sel[0]
+        if idx >= len(state["items"]):
+            return
+        aid, meta = state["items"][idx]
+        nm = str(meta.get("name") or aid)
+        def done(ok):
+            if not ok:
+                return
+            try:
+                win7_store_remove(app, aid)
+                app.desktop.reload_icons()
+            except Exception:
+                pass
+            reload()
+            app.notify("程序和功能", "已卸载：%s" % nm)
+        app.msgbox("卸载程序", "确定卸载“%s”吗？" % nm, "question",
+                   buttons=[("卸载", True, True), ("取消", False, False)], on_result=done)
+    row = tk.Frame(root, bg=bg); row.pack(fill="x", pady=(6, 0))
+    XPButton(row, "卸载/更改", command=uninstall_sel, width=100, height=28).pack(side="left", padx=3)
+    XPButton(row, "刷新", command=reload, width=80, height=28).pack(side="left", padx=3)
+    XPButton(row, "关闭", command=win.close, width=80, height=28).pack(side="right", padx=3)
+    reload()
+
+
+def build_admtools(win, opts):
+    app = win.app
+    bg = "#FFFFFF"
+    root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
+    tk.Label(root, text="管理工具", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    items = [("服务", "services", "启动、停止与配置系统服务"), ("任务计划程序", "tasksched", "管理计划任务"),
+             ("事件查看器", "eventviewer", "查看系统与应用程序日志"), ("注册表编辑器", "regedit", "编辑注册表项"),
+             ("设备管理器", "devmgmt", "查看硬件设备与驱动"), ("系统配置 (msconfig)", "msconfig", "配置启动选项与服务"),
+             ("资源监视器", "resmon", "查看 CPU、内存、磁盘与网络")]
+    grid = tk.Frame(root, bg=bg); grid.pack(fill="both", expand=True, pady=6)
+    for i, (t, aid, desc) in enumerate(items):
+        f = tk.Frame(grid, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
+        f.grid(row=i // 2, column=i % 2, sticky="nsew", padx=4, pady=4)
+        l1 = tk.Label(f, text=t, bg="#F4F8FD", fg="#1F4FC0", font=F(10, True), anchor="w", cursor="hand2"); l1.pack(fill="x", padx=8, pady=(6, 0))
+        l2 = tk.Label(f, text=desc, bg="#F4F8FD", fg="#555555", font=F(8), anchor="w", cursor="hand2"); l2.pack(fill="x", padx=8, pady=(0, 6))
+        for w in (f, l1, l2):
+            w.bind("<Button-1>", lambda e, a=aid: app.open_app(a))
+    grid.columnconfigure(0, weight=1); grid.columnconfigure(1, weight=1)
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -18876,7 +19148,14 @@ APP_REG = {
     "calendar": dict(title="日历", icon="desktop", w=680, h=540, build=build_calendar, single=True),
     "game2048": dict(title="2048", icon="solitaire", w=440, h=520, build=build_game2048, single=True, resizable=False),
     "tetris": dict(title="俄罗斯方块", icon="solitaire", w=520, h=520, build=build_tetris, single=True, resizable=False),
-    "control": dict(title="控制面板", icon="control", w=780, h=520, build=build_control, single=True),
+    "control": dict(title="控制面板", icon="control", w=780, h=560, build=build_control, single=True),
+    "sysinfo": dict(title="系统信息", icon="sysprops", w=620, h=460, build=build_sysinfo, single=True),
+    "wuapp": dict(title="Windows Update", icon="windowsupdate", w=640, h=460, build=build_wuapp, single=True),
+    "powercfg": dict(title="电源选项", icon="desktop", w=520, h=380, build=build_powercfg, single=True),
+    "mousekbd": dict(title="鼠标和键盘", icon="devicesprinters", w=540, h=440, build=build_mousekbd, single=True),
+    "soundcfg": dict(title="声音方案", icon="volume", w=480, h=360, build=build_soundcfg, single=True),
+    "programs": dict(title="程序和功能", icon="gear", w=720, h=480, build=build_programs, single=True),
+    "admtools": dict(title="管理工具", icon="control", w=640, h=420, build=build_admtools, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),

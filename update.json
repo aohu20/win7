@@ -1,15 +1,15 @@
 {
- "version": "2.48",
+ "version": "2.49",
  "date": "2026-12-30",
- "notes": "云端系统文件校验扩展到图片：每次开机除 5 个核心文件外，还读取当前版本标签下的 system_images.json，比对 assets 下全部图片（png/jpg/jpeg/gif/bmp/ico/webp）的 SHA256；本地缺失或被修改的图片从云端 v版本 标签多镜像下载并校验后覆盖，本地多出来不在云端清单里的图片自动移除；覆盖后刷新完整性基线，弹窗/通知汇总覆盖的系统文件数与图片数；仍只效验当前版本，断网或清单不存在静默跳过。",
- "size": 283742,
- "sha256": "37bdf6e4d52e2f4602cdddf3ef6144f428c8cee5003ded29ba37ab33fe28755e",
- "asset": "updates/Win7-2.47-to-2.48-patch.zip",
+ "notes": "修复日志暴露的两处真实 bug：1）IE 打开时 win.bind 不存在导致 AttributeError 崩溃，改为绑定窗口 canvas/content；2）备份/还原在主线程压缩大量图片与文件导致界面无响应并被看门狗 30 秒自动结束，现备份还原期间暂停看门狗误杀并分批刷新界面心跳，同时改为 1MB 缓冲拷贝。",
+ "size": 284445,
+ "sha256": "c8933f67739e4ca8e297e58950c7815fa90c56d05bfb78188021be070ce78f04",
+ "asset": "updates/Win7-2.48-to-2.49-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.48/updates/Win7-2.47-to-2.48-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.47-to-2.48-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.47-to-2.48-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.47-to-2.48-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.49/updates/Win7-2.48-to-2.49-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.48-to-2.49-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.48-to-2.49-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.48-to-2.49-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.48",
+   "date": "2026-12-30",
+   "notes": "云端系统文件校验扩展到图片：每次开机除 5 个核心文件外，还读取当前版本标签下的 system_images.json，比对 assets 下全部图片（png/jpg/jpeg/gif/bmp/ico/webp）的 SHA256；本地缺失或被修改的图片从云端 v版本 标签多镜像下载并校验后覆盖，本地多出来不在云端清单里的图片自动移除；覆盖后刷新完整性基线，弹窗/通知汇总覆盖的系统文件数与图片数；仍只效验当前版本，断网或清单不存在静默跳过。"
+  },
   {
    "version": "2.47",
    "date": "2026-12-30",

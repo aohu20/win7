@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.48"
+VERSION = "2.49"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -8866,18 +8866,24 @@ def build_ie(win, opts):
 
     win.before_close = _ie_cleanup
     win.after(30, render_tabs)
-    win.bind("<Control-t>", lambda e: new_tab())
-    win.bind("<Control-T>", lambda e: new_tab())
-    win.bind("<Control-w>", lambda e: close_tab())
-    win.bind("<Control-W>", lambda e: close_tab())
-    win.bind("<Control-f>", lambda e: open_find())
-    win.bind("<Control-F>", lambda e: open_find())
-    win.bind("<Control-h>", lambda e: open_history())
-    win.bind("<Control-H>", lambda e: open_history())
-    win.bind("<Control-j>", lambda e: open_downloads())
-    win.bind("<Control-J>", lambda e: open_downloads())
-    win.bind("<Control-d>", lambda e: add_favorite())
-    win.bind("<Control-D>", lambda e: add_favorite())
+    def _ie_bind(_seq, _fn):
+        for _w in (win.canvas, win.content):
+            try:
+                _w.bind(_seq, _fn)
+            except Exception:
+                pass
+    _ie_bind("<Control-t>", lambda e: new_tab())
+    _ie_bind("<Control-T>", lambda e: new_tab())
+    _ie_bind("<Control-w>", lambda e: close_tab())
+    _ie_bind("<Control-W>", lambda e: close_tab())
+    _ie_bind("<Control-f>", lambda e: open_find())
+    _ie_bind("<Control-F>", lambda e: open_find())
+    _ie_bind("<Control-h>", lambda e: open_history())
+    _ie_bind("<Control-H>", lambda e: open_history())
+    _ie_bind("<Control-j>", lambda e: open_downloads())
+    _ie_bind("<Control-J>", lambda e: open_downloads())
+    _ie_bind("<Control-d>", lambda e: add_favorite())
+    _ie_bind("<Control-D>", lambda e: add_favorite())
     win.ie_nav = lambda url: go(url)
     win.ie_go = go
     win.ie_st = st
@@ -19345,7 +19351,43 @@ def backup_list():
     return out
 
 
+def _win7_bk_begin(app):
+    if app is not None:
+        try:
+            app._hang_busy = int(getattr(app, "_hang_busy", 0)) + 1
+            app._last_beat = time.time()
+        except Exception:
+            pass
+
+
+def _win7_bk_end(app):
+    if app is not None:
+        try:
+            app._hang_busy = max(0, int(getattr(app, "_hang_busy", 0)) - 1)
+            app._last_beat = time.time()
+        except Exception:
+            pass
+
+
+def _win7_bk_pump(app):
+    if app is not None:
+        try:
+            app._last_beat = time.time()
+            app.root.update_idletasks()
+        except Exception:
+            pass
+
+
 def backup_create(app=None, note="", purge=True, skip_heavy=False):
+    import zipfile
+    _win7_bk_begin(app)
+    try:
+        return _backup_create_inner(app, note, purge, skip_heavy)
+    finally:
+        _win7_bk_end(app)
+
+
+def _backup_create_inner(app=None, note="", purge=True, skip_heavy=False):
     import zipfile
     if purge:
         backup_purge_expired()
@@ -19394,6 +19436,8 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
                             z.write(_fp2, _arc2)
                             count += 1
                             data_size += os.path.getsize(_fp2)
+                            if count % 25 == 0:
+                                _win7_bk_pump(app)
                         except Exception:
                             pass
             sp = save_path()
@@ -19434,6 +19478,8 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
                             z.write(fp, arc)
                             count += 1
                             data_size += os.path.getsize(fp)
+                            if count % 25 == 0:
+                                _win7_bk_pump(app)
                         except Exception:
                             pass
         size = os.path.getsize(tmp)
@@ -19449,6 +19495,14 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
 
 
 def backup_restore(app, path):
+    _win7_bk_begin(app)
+    try:
+        return _backup_restore_inner(app, path)
+    finally:
+        _win7_bk_end(app)
+
+
+def _backup_restore_inner(app, path):
     import zipfile
     if not path or not os.path.isfile(path):
         return False, "找不到备份文件。"
@@ -19478,7 +19532,8 @@ def backup_restore(app, path):
                 if dd and not os.path.isdir(dd):
                     os.makedirs(dd, exist_ok=True)
                 with z.open(info) as src, open(dest, "wb") as dst:
-                    shutil.copyfileobj(src, dst)
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                _win7_bk_pump(app)
     except Exception as exc:
         shutil.rmtree(tmp, ignore_errors=True)
         return False, "备份文件损坏或无法读取：" + str(exc)[:160]
@@ -20199,6 +20254,9 @@ class XPApp:
             time.sleep(min(1.0, max(0.05, warn / 4.0)))
             if not self.running:
                 break
+            if int(getattr(self, "_hang_busy", 0)) > 0:
+                self._last_beat = time.time()
+                continue
             gap = time.time() - self._last_beat
             if gap >= warn:
                 if time.time() - self._hang_logged > 45.0:

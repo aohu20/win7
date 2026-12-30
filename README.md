@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.48）
+# Windows 7 模拟器（独立云端版 · V2.49）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,11 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.49 更新（修复 IE 崩溃与备份卡死）
+
+- 修复日志中 IE 点击打开即报 `AttributeError: 'XPWindow' object has no attribute 'bind'` 的崩溃：快捷键改为绑定到窗口 canvas 与 content。
+- 修复备份/还原压缩、解压大体积图片与文件时界面长时间无响应、被看门狗判定卡死并自动退出的问题：备份/还原期间暂停看门狗、定期刷新界面心跳，并改为 1MB 缓冲拷贝。
 
 ## V2.48 更新（图片也纳入开机云端校验）
 

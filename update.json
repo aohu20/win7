@@ -1,15 +1,15 @@
 {
- "version": "2.78",
+ "version": "2.79",
  "date": "2026-12-30",
- "notes": "记事本状态栏新增实时字符数统计，输入、删除、移动光标时同步更新“第 X 行，第 Y 列 | 字符数：N”。",
- "size": 305773,
- "sha256": "76253601a4aee99383f1de91184f8d6d8a2a925f0338d4ccc87dfbcd396affdb",
- "asset": "updates/Win7-2.77-to-2.78-patch.zip",
+ "notes": "修复 Windows Update 清空历史后重新打开仍显示默认示例条目的问题；应用商店新增“字体预览器”并配置独立图标 fontviewer；幸运转盘更新至 1.1，新增抽中后移除不重复抽取与一键补充回来。",
+ "size": 306253,
+ "sha256": "b0869e46869cbfdb544b68155423f63c1a22f141c297ce84963d4ba72c19d878",
+ "asset": "updates/Win7-2.78-to-2.79-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.78/updates/Win7-2.77-to-2.78-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.77-to-2.78-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.77-to-2.78-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.77-to-2.78-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.79/updates/Win7-2.78-to-2.79-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.78-to-2.79-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.78-to-2.79-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.78-to-2.79-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.78",
+   "date": "2026-12-30",
+   "notes": "记事本状态栏新增实时字符数统计，输入、删除、移动光标时同步更新“第 X 行，第 Y 列 | 字符数：N”。"
+  },
   {
    "version": "2.77",
    "date": "2026-12-30",

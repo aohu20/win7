@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.78"
+VERSION = "2.79"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -815,6 +815,15 @@ def draw_icon(c, x, y, s, kind, tags=()):
         for a in range(8):
             ang = a * math.pi / 4
             line(24 + 12 * math.cos(ang), 24 + 12 * math.sin(ang), 24 + 17 * math.cos(ang), 24 + 17 * math.sin(ang), "#4F5F6F", 3)
+
+    elif kind == "fontviewer":
+        rect(5, 4, 43, 44, "#4B3F72", "#2A2148", 2)
+        rect(8, 7, 40, 41, "#F4F1EA", "#2A2148", 1)
+        txt(19, 25, "A", 23, "#4B3F72", True, "DejaVu Serif")
+        txt(33, 32, "字", 12, "#B84A58", True, "DejaVu Sans")
+        oval(26, 26, 43, 43, "#FFFFFF", "#1F5FAE", 3)
+        line(39, 39, 46, 46, "#1F5FAE", 4)
+        line(10, 38, 21, 38, "#8A7FB0", 2)
 
     elif kind == "luckywheel":
         oval(3, 3, 45, 45, "#FFE9A8", "#B8860B", 2)
@@ -19156,7 +19165,7 @@ def build_wuapp(win, opts):
     lb = tk.Listbox(lf, font=F(9), bg="#F8FBFF", fg="#222222", activestyle="none")
     lb.pack(fill="both", expand=True, padx=6, pady=6)
     hist = app.save.get("update_history")
-    if not isinstance(hist, list) or not hist:
+    if not isinstance(hist, list):
         hist = [("V" + VERSION, "当前版本已安装", "成功"),
                 ("V2.49", "修复 IE 打开崩溃与备份卡死", "已安装"),
                 ("V2.48", "图片纳入开机云端校验", "已安装")]

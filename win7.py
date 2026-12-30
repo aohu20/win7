@@ -5,6 +5,7 @@ import base64
 import gzip
 import io
 import json
+import locale
 import math
 import os
 import queue
@@ -23,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.33"
+VERSION = "2.34"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2977,6 +2978,13 @@ class Desktop:
         self.selected = None
         self._press = None
         self.drag_icon = None
+        self.icon_view = "medium"
+        self.sort_mode = "name"
+        self._name_collate = None
+        self.auto_arrange = True
+        self.align_grid = True
+        self.show_icons = True
+        self._pos = {}
         self.draw_wallpaper()
         self.reload_icons()
 
@@ -3034,9 +3042,69 @@ class Desktop:
         return icons
 
 
+    WIN7_DESK_ORIGIN_X = 4
+    WIN7_DESK_ORIGIN_Y = 6
+    WIN7_DESK_VIEWS = {"large": (92, 92, 64), "medium": (75, 75, 48), "small": (60, 60, 32)}
+
+    def _grid_metrics(self):
+        return self.WIN7_DESK_VIEWS.get(self.icon_view, self.WIN7_DESK_VIEWS["medium"])
+
+    def _grid_rows(self):
+        cw, ch, _sz = self._grid_metrics()
+        return max(1, (self.app.H - TASKBAR_H - self.WIN7_DESK_ORIGIN_Y * 2) // ch)
+
+    def _name_key(self, ic):
+        text = str(ic.get("label") or "")
+        if self._name_collate is None:
+            self._name_collate = ""
+            for loc in ("zh_CN.UTF-8", "zh_CN.utf8", "Chinese_China.936"):
+                try:
+                    locale.setlocale(locale.LC_COLLATE, loc)
+                    self._name_collate = loc
+                    break
+                except Exception:
+                    pass
+        if self._name_collate:
+            try:
+                return locale.strxfrm(text.lower())
+            except Exception:
+                pass
+        return text.lower()
+
+    def _sort_icons(self, icons):
+        mode = self.sort_mode
+        if mode == "name":
+            return sorted(icons, key=self._name_key)
+        def stat_key(ic, which):
+            p = ic.get("path") or ic.get("file") or ic.get("dir")
+            try:
+                st = os.stat(p) if p and os.path.exists(p) else None
+                return getattr(st, which) if st else 0
+            except Exception:
+                return 0
+        if mode == "size":
+            return sorted(icons, key=lambda ic: (-stat_key(ic, "st_size"), self._name_key(ic)))
+        if mode == "date":
+            return sorted(icons, key=lambda ic: (-stat_key(ic, "st_mtime"), self._name_key(ic)))
+        if mode == "type":
+            def tkey(ic):
+                iid = str(ic.get("id") or "")
+                if iid.startswith("dir:") or ic.get("dir"):
+                    t = "2"
+                elif iid.startswith("file:"):
+                    t = "3" + os.path.splitext(str(ic.get("label") or ""))[1].lower()
+                elif iid.startswith("link:"):
+                    t = "1"
+                else:
+                    t = "0"
+                return (t, self._name_key(ic))
+            return sorted(icons, key=tkey)
+        return icons
+
     def reload_icons(self):
-        rows = max(1, (self.app.H - TASKBAR_H - 16) // 88)
-        icons = self._defs()
+        cw, ch, sz = self._grid_metrics()
+        rows = self._grid_rows()
+        icons = self._sort_icons(self._defs())
         ddir = self.app.desk_dir()
         try:
             names = sorted(n for n in os.listdir(ddir) if not n.startswith("."))
@@ -3071,41 +3139,66 @@ class Desktop:
                     icon = "pics" if k == "image" else ("media" if k in ("audio", "video") else "txt")
                     cb = lambda pp=p: win7_open_local_path(self.app, pp)
                 icons.append(dict(id="file:" + n, label=label, icon=icon, file=p, path=p, cb=cb))
+        icons = self._sort_icons(icons)
+        used = set()
+        if not self.auto_arrange:
+            for i, ic in enumerate(icons):
+                pos = self._pos.get(ic["id"])
+                if pos is not None:
+                    ic["x"], ic["y"] = pos
+                    col = int(round((ic["x"] - self.WIN7_DESK_ORIGIN_X) / float(cw)))
+                    row = int(round((ic["y"] - self.WIN7_DESK_ORIGIN_Y) / float(ch)))
+                    used.add((col, row))
         for i, ic in enumerate(icons):
+            if "x" in ic and not self.auto_arrange:
+                continue
             col = i // rows
             row = i % rows
-            ic["x"] = 6 + col * 82
-            ic["y"] = 8 + row * 88
+            if not self.auto_arrange:
+                while (col, row) in used:
+                    row += 1
+                    if row >= rows:
+                        row = 0
+                        col += 1
+                used.add((col, row))
+            ic["x"] = self.WIN7_DESK_ORIGIN_X + col * cw
+            ic["y"] = self.WIN7_DESK_ORIGIN_Y + row * ch
         self.icons = icons
         self.redraw_icons()
 
     def redraw_icons(self):
         c = self.c
         c.delete("icon")
-        f = F(9)
+        if not self.show_icons:
+            return
+        cw, ch, sz = self._grid_metrics()
+        f = F(8)
         lh = _font_obj(f).metrics("linespace")
         for ic in self.icons:
             tag = ("icon", "ic_" + ic["id"])
             x, y = ic["x"], ic["y"]
             sel = self.selected == ic["id"]
+            cx = x + cw // 2
+            iy = y + max(0, (50 - sz) // 2) + (1 if sz <= 48 else 2)
             if sel:
-                c.create_rectangle(x + 1, y - 2, x + 79, y + 58, fill="#2F60CF", outline="#A6C4F2", width=1, tags=tag)
-            draw_icon(c, x + 16, y + 3, 48, ic["icon"], tags=tag)
-            txt = wrap_label(ic["label"], f, 80, 2)
+                c.create_rectangle(x + 2, y + 1, x + cw - 2, y + ch - 2, fill="#3F87D8", outline="#A6C4F2", width=1, tags=tag)
+            draw_icon(c, cx - sz // 2, iy, sz, ic["icon"], tags=tag)
+            txt = wrap_label(ic["label"], f, cw - 2, 2)
             lines = txt.split("\n")
             tw = max([_font_obj(f).measure(l) for l in lines] + [10])
-            th = len(lines) * lh
-            cx = x + 40
-            ty = y + 55
+            ty = y + 50 if sz <= 48 else y + 68
             if sel:
-                c.create_rectangle(cx - tw / 2.0 - 3, ty - 1, cx + tw / 2.0 + 3, ty + th + 2,
+                c.create_rectangle(cx - tw / 2.0 - 2, ty - 1, cx + tw / 2.0 + 2, ty + len(lines) * lh + 1,
                                    fill="#2F6FD8", outline="", tags=tag)
             c.create_text(cx + 1, ty + 1, text=txt, font=f, fill="#000000", anchor="n", justify="center", tags=tag)
             c.create_text(cx, ty, text=txt, font=f, fill="#FFFFFF", anchor="n", justify="center", tags=tag)
 
     def _hit(self, x, y):
+        if not self.show_icons:
+            return None
+        cw, ch, _sz = self._grid_metrics()
         for ic in reversed(self.icons):
-            if ic["x"] <= x <= ic["x"] + 80 and ic["y"] <= y <= ic["y"] + 84:
+            if ic["x"] <= x <= ic["x"] + cw and ic["y"] <= y <= ic["y"] + ch:
                 return ic
         return None
 
@@ -3131,17 +3224,18 @@ class Desktop:
             self.open_icon(ic)
 
     def _drag(self, e):
-        if not self._press:
+        if not self._press or not self.show_icons:
             return
         ic, sx, sy = self._press
         if self.drag_icon is None:
             if abs(e.x_root - sx) + abs(e.y_root - sy) > 7:
                 self.drag_icon = [ic, e.x - ic["x"], e.y - ic["y"]]
         if self.drag_icon and self.drag_icon[0] is ic:
+            cw, ch, _sz = self._grid_metrics()
             nx = e.x - self.drag_icon[1]
             ny = e.y - self.drag_icon[2]
-            nx = max(0, min(self.app.W - 74, nx))
-            ny = max(0, min(self.app.H - TASKBAR_H - 86, ny))
+            nx = max(0, min(self.app.W - cw, nx))
+            ny = max(0, min(self.app.H - TASKBAR_H - ch, ny))
             dx = nx - ic["x"]
             dy = ny - ic["y"]
             if dx or dy:
@@ -3151,16 +3245,50 @@ class Desktop:
     def _release(self, e):
         if self.drag_icon:
             ic = self.drag_icon[0]
-            rows = max(1, (self.app.H - TASKBAR_H - 16) // 88)
-            cols = max(1, (self.app.W - 20) // 82)
-            col = max(0, min(cols - 1, int(round((ic["x"] - 6) / 82.0))))
-            row = max(0, min(rows - 1, int(round((ic["y"] - 8) / 88.0))))
-            ic["x"] = 6 + col * 82
-            ic["y"] = 8 + row * 88
+            cw, ch, _sz = self._grid_metrics()
+            if self.auto_arrange or self.align_grid:
+                cols = max(1, (self.app.W - self.WIN7_DESK_ORIGIN_X * 2) // cw)
+                rows = self._grid_rows()
+                col = max(0, min(cols - 1, int(round((ic["x"] - self.WIN7_DESK_ORIGIN_X) / float(cw)))))
+                row = max(0, min(rows - 1, int(round((ic["y"] - self.WIN7_DESK_ORIGIN_Y) / float(ch)))))
+                ic["x"] = self.WIN7_DESK_ORIGIN_X + col * cw
+                ic["y"] = self.WIN7_DESK_ORIGIN_Y + row * ch
+            self._pos[ic["id"]] = (ic["x"], ic["y"])
             self.drag_icon = None
-            self.redraw_icons()
+            if self.auto_arrange:
+                self.reload_icons()
+            else:
+                self.redraw_icons()
         self._press = None
         self.drag_icon = None
+
+    def set_icon_view(self, mode):
+        if mode not in self.WIN7_DESK_VIEWS:
+            return
+        self.icon_view = mode
+        self.reload_icons()
+        self.app.persist()
+
+    def set_sort_mode(self, mode):
+        self.sort_mode = mode
+        self.reload_icons()
+        self.app.persist()
+
+    def toggle_auto_arrange(self):
+        self.auto_arrange = not self.auto_arrange
+        if self.auto_arrange:
+            self._pos = {}
+        self.reload_icons()
+        self.app.persist()
+
+    def toggle_align_grid(self):
+        self.align_grid = not self.align_grid
+        self.reload_icons()
+
+    def toggle_show_icons(self):
+        self.show_icons = not self.show_icons
+        self.selected = None
+        self.redraw_icons()
 
     def _right(self, e):
         ic = self._hit(e.x, e.y)
@@ -3171,45 +3299,58 @@ class Desktop:
             self.redraw_icons()
             editable = bool(ic.get("path") or ic.get("file") or ic.get("dir"))
             items = [
-                dict(label="打开", cmd=lambda: self.open_icon(ic)),
+                dict(label="打开(O)", cmd=lambda: self.open_icon(ic)),
             ]
             if editable:
                 items += [
                     dict(sep=True),
-                    dict(label="重命名", cmd=lambda: self.rename_icon(ic)),
+                    dict(label="重命名(M)", cmd=lambda: self.rename_icon(ic)),
                 ]
             if ic.get("store_id"):
                 items += [
                     dict(sep=True),
-                    dict(label="卸载", cmd=lambda: self.uninstall_icon(ic)),
+                    dict(label="卸载(U)", cmd=lambda: self.uninstall_icon(ic)),
                     dict(sep=True),
-                    dict(label="属性", cmd=lambda: self.props_icon(ic)),
+                    dict(label="属性(R)", cmd=lambda: self.props_icon(ic)),
                 ]
             else:
                 items += [
                     dict(sep=True),
-                    dict(label="删除", cmd=lambda: self.delete_icon(ic)),
+                    dict(label="删除(D)", cmd=lambda: self.delete_icon(ic)),
                     dict(sep=True),
-                    dict(label="属性", cmd=lambda: self.props_icon(ic)),
+                    dict(label="属性(R)", cmd=lambda: self.props_icon(ic)),
                 ]
         else:
             self.selected = None
             self.redraw_icons()
             items = [
-                dict(label="排列图标", sub=[
-                    dict(label="名称", cmd=self.rearrange),
-                    dict(label="自动排列", checked=True, cmd=self.rearrange),
+                dict(label="查看(V)", sub=[
+                    dict(label="大图标", checked=(self.icon_view == "large"), cmd=lambda: self.set_icon_view("large")),
+                    dict(label="中等图标", checked=(self.icon_view == "medium"), cmd=lambda: self.set_icon_view("medium")),
+                    dict(label="小图标", checked=(self.icon_view == "small"), cmd=lambda: self.set_icon_view("small")),
+                    dict(sep=True),
+                    dict(label="自动排列图标", checked=self.auto_arrange, cmd=self.toggle_auto_arrange),
+                    dict(label="将图标与网格对齐", checked=self.align_grid, cmd=self.toggle_align_grid),
+                    dict(sep=True),
+                    dict(label="显示桌面图标", checked=self.show_icons, cmd=self.toggle_show_icons),
                 ]),
-                dict(label="刷新", cmd=self.refresh),
+                dict(label="排序方式(O)", sub=[
+                    dict(label="名称", checked=(self.sort_mode == "name"), cmd=lambda: self.set_sort_mode("name")),
+                    dict(label="大小", checked=(self.sort_mode == "size"), cmd=lambda: self.set_sort_mode("size")),
+                    dict(label="项目类型", checked=(self.sort_mode == "type"), cmd=lambda: self.set_sort_mode("type")),
+                    dict(label="修改日期", checked=(self.sort_mode == "date"), cmd=lambda: self.set_sort_mode("date")),
+                ]),
+                dict(label="刷新(E)", cmd=self.refresh),
                 dict(sep=True),
-                dict(label="新建", sub=[
+                dict(label="新建(W)", sub=[
                     dict(label="文件夹", icon="folder", cmd=self.new_folder),
                     dict(label="快捷方式", icon="link", cmd=self.new_shortcut),
                     dict(sep=True),
                     dict(label="文本文档", icon="txt", cmd=self.new_textfile),
                 ]),
                 dict(sep=True),
-                dict(label="属性", icon="display", cmd=lambda: self.app.open_app("display")),
+                dict(label="屏幕分辨率(C)", icon="display", cmd=lambda: self.app.open_app("display")),
+                dict(label="个性化(R)", icon="display", cmd=lambda: self.app.open_app("display")),
             ]
         self.app.show_menu(items, rx, ry)
 
@@ -14486,7 +14627,7 @@ class XPApp:
         self.save = load_save()
         self.save["os_version"] = "win7"
         self.win7 = True
-        root.title("Windows 7")
+        root.title("Windows 7 V%s" % VERSION)
         root.protocol("WM_DELETE_WINDOW", self.quit_app)
         self.running = True
         self.safe_mode = bool(opts.get("safe"))
@@ -16551,7 +16692,7 @@ class XPApp:
         self.win7 = True
         WIN7_ICON_MODE[0] = True
         try:
-            self.root.title("Windows 7")
+            self.root.title("Windows 7 V%s" % VERSION)
         except Exception:
             pass
         try:

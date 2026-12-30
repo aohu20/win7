@@ -1,15 +1,15 @@
 {
- "version": "2.75",
+ "version": "2.76",
  "date": "2026-12-30",
- "notes": "资源管理器的“我的文档/我的图片/我的音乐”也接入隐藏属性过滤：隐藏文件与点文件在未开启“显示隐藏文件”时不再显示。",
- "size": 305220,
- "sha256": "aac3354ba2e2d1ab6dcee913559bd1b2ef5852743f24885c34aa60ea3d1b909c",
- "asset": "updates/Win7-2.74-to-2.75-patch.zip",
+ "notes": "桌面小工具新增透明度滑块（30%-100%），时钟与日历小工具即时按设置透明度显示并保存。",
+ "size": 305420,
+ "sha256": "d7e0c26b7bd9400aba35fb1b3c89a2c48fa4435370794f6696fd9ae020451936",
+ "asset": "updates/Win7-2.75-to-2.76-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.75/updates/Win7-2.74-to-2.75-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.74-to-2.75-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.74-to-2.75-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.74-to-2.75-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.76/updates/Win7-2.75-to-2.76-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.75-to-2.76-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.75-to-2.76-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.75-to-2.76-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.75",
+   "date": "2026-12-30",
+   "notes": "资源管理器的“我的文档/我的图片/我的音乐”也接入隐藏属性过滤：隐藏文件与点文件在未开启“显示隐藏文件”时不再显示。"
+  },
   {
    "version": "2.74",
    "date": "2026-12-30",

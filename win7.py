@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.75"
+VERSION = "2.76"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19543,7 +19543,7 @@ def win7_clock_widget(app, show):
         d = tk.Toplevel(app.root)
         d.overrideredirect(True)
         try:
-            d.attributes("-alpha", 0.92)
+            d.attributes("-alpha", max(0.3, min(1.0, float((app.save or {}).get("widget_alpha", 92)) / 100.0)))
         except Exception:
             pass
         _pos = (app.save or {}).get("widget_clock_pos") or []
@@ -19610,7 +19610,7 @@ def win7_calendar_widget(app, show):
         d = tk.Toplevel(app.root)
         d.overrideredirect(True)
         try:
-            d.attributes("-alpha", 0.92)
+            d.attributes("-alpha", max(0.3, min(1.0, float((app.save or {}).get("widget_alpha", 92)) / 100.0)))
         except Exception:
             pass
         _pos = (app.save or {}).get("widget_calendar_pos") or []
@@ -19753,10 +19753,14 @@ def build_gadgets(win, opts):
     vcal = tk.BooleanVar(value=bool(app.save.get("widget_calendar", False)))
     tk.Checkbutton(body, text="时钟小工具（显示当前时间，半透明）", variable=vclock, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x", pady=2)
     tk.Checkbutton(body, text="日历小工具（显示今天日期与星期）", variable=vcal, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x", pady=2)
+    tk.Label(body, text="小工具透明度（%）", bg="#FFFFFF", fg="#333333", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
+    av = tk.Scale(body, from_=30, to=100, orient="horizontal", bg="#FFFFFF", highlightthickness=0)
+    av.set(int(app.save.get("widget_alpha", 92))); av.pack(fill="x")
     prev = tk.Label(body, text="预览：%s  %s" % (time.strftime("%H:%M"), time.strftime("%Y年%m月%d日 %A")), bg="#F4F8FD", fg="#1F4FC0", font=F(10, True), anchor="w")
     prev.pack(fill="x", pady=10)
     def apply_gd():
-        app.save["widget_clock"] = bool(vclock.get()); app.save["widget_calendar"] = bool(vcal.get()); app.persist(force=True)
+        app.save["widget_clock"] = bool(vclock.get()); app.save["widget_calendar"] = bool(vcal.get())
+        app.save["widget_alpha"] = int(av.get()); app.persist(force=True)
         win7_clock_widget(app, bool(vclock.get()))
         win7_calendar_widget(app, bool(vcal.get()))
         app.notify("桌面小工具", "桌面小工具已更新")

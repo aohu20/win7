@@ -1,15 +1,15 @@
 {
-  "version": "2.40",
+  "version": "2.41",
   "date": "2026-12-30",
-  "notes": "AI 运行库下载加速源扩充为 ghproxy.net、gh-proxy.com、ghfast.top 与 GitHub 直连四路并发测速，自动选择最快且支持 Range 分片的源，单源故障自动切换；保持 4 线程分片下载、分片重试、SHA256 校验与离线安装。",
-  "size": 251492,
-  "sha256": "b33ee511a8a0476ae9b9837f3da62b4c24a07f65d319bddf52ecef25b147b5f6",
-  "asset": "updates/Win7-2.39-to-2.40-patch.zip",
+  "notes": "IE 新增多搜索引擎选择（必应、百度、Google、搜狗、360 搜索），地址栏右侧下拉与搜索页按钮均可切换并写入存档，支持 bd/google/sogou/so 前缀指定引擎；每次关机或重启自动创建“关机自动备份”，保留 10 天，自动备份跳过模型/应用商店/音效库大目录，还原时自动保留这些目录。",
+  "size": 253307,
+  "sha256": "a65d7f92111e9f1f61953427f41486238f27db6bb715d48577b58cc5b1fa4652",
+  "asset": "updates/Win7-2.40-to-2.41-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.40/updates/Win7-2.39-to-2.40-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.39-to-2.40-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.39-to-2.40-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.39-to-2.40-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.41/updates/Win7-2.40-to-2.41-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.40-to-2.41-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.40-to-2.41-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.40-to-2.41-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.40",
+      "date": "2026-12-30",
+      "notes": "AI 运行库下载加速源扩充为 ghproxy.net、gh-proxy.com、ghfast.top 与 GitHub 直连四路并发测速，自动选择最快且支持 Range 分片的源，单源故障自动切换；保持 4 线程分片下载、分片重试、SHA256 校验与离线安装。"
+    },
     {
       "version": "2.39",
       "date": "2026-12-30",

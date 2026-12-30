@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.40"
+VERSION = "2.41"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5729,6 +5729,17 @@ def build_explorer(win, opts):
 
 # ---------------------------------------------------------------- internet explorer
 IE_SEARCH_URL = "https://cn.bing.com/search?q="
+IE_SEARCH_ENGINES = (
+    ("bing", "\u5fc5\u5e94", "https://cn.bing.com/search?q="),
+    ("baidu", "\u767e\u5ea6", "https://www.baidu.com/s?wd="),
+    ("google", "\u8c37\u6b4c", "https://www.google.com/search?q="),
+    ("sogou", "\u641c\u72d7", "https://www.sogou.com/web?query="),
+    ("so", "360\u641c\u7d22", "https://www.so.com/s?q="),
+)
+IE_SEARCH_MAP = {k: (label, url) for k, label, url in IE_SEARCH_ENGINES}
+IE_SEARCH_ALIASES = {"bing": "bing", "\u5fc5\u5e94": "bing", "baidu": "baidu", "bd": "baidu", "\u767e\u5ea6": "baidu",
+                     "google": "google", "g": "google", "gg": "google", "\u8c37\u6b4c": "google",
+                     "sogou": "sogou", "sg": "sogou", "\u641c\u72d7": "sogou", "so": "so", "360": "so", "\u641c\u7d22": "so"}
 IE_UA = ("Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) "
          "Chrome/120.0.0.0 Safari/537.36")
 _IE_SKIP = {"script", "style", "noscript", "svg", "template", "iframe", "object", "canvas", "select",
@@ -5743,7 +5754,17 @@ _IE_INLINE = {"b": "b", "strong": "b", "i": "i", "em": "i", "cite": "i", "var": 
 _IE_H = ("h1", "h2", "h3", "h4", "h5", "h6")
 
 
-def ie_norm_url(text):
+def ie_search_engine_get():
+    try:
+        v = str(load_save().get("ie_search_engine") or "bing")
+        if v in IE_SEARCH_MAP:
+            return v
+    except Exception:
+        pass
+    return "bing"
+
+
+def ie_norm_url(text, engine=None):
     t = (text or "").strip()
     if not t:
         return ""
@@ -5753,7 +5774,8 @@ def ie_norm_url(text):
     host = t.split("/")[0]
     if low.startswith("www.") or ("." in host and " " not in host and not host.startswith(".") and not host.endswith(".")):
         return "http://" + t
-    return IE_SEARCH_URL + urllib.parse.quote_plus(t)
+    ek = engine if engine in IE_SEARCH_MAP else ie_search_engine_get()
+    return IE_SEARCH_MAP[ek][1] + urllib.parse.quote_plus(t)
 
 
 def ie_decompress(data, enc):
@@ -6936,9 +6958,10 @@ def _ie_word_units(text):
 def build_ie(win, opts):
     app = win.app
     st = dict(hist=[], hidx=-1, page=dict(kind="home"), links=[], W=700, todo=[], job=0, imgcache={},
-              img_n=0, widgets=[], installing=False,
+              img_n=0, widgets=[], installing=False, engine=ie_search_engine_get(),
               emb=dict(proc=None, holder=None, cmd_file="", state_file="", last_url="", last_title="", seq=0))
     addr_var = tk.StringVar()
+    engine_var = tk.StringVar()
 
     tb = tk.Canvas(win.content, height=48, bg="#ECE9D8", highlightthickness=0, bd=0)
     abar = tk.Frame(win.content, bg="#ECE9D8")
@@ -6946,7 +6969,13 @@ def build_ie(win, opts):
     addr_entry = tk.Entry(abar, textvariable=addr_var, font=F(9), bg="#FFFFFF", relief="flat",
                           highlightthickness=1, highlightbackground="#7F9DB9", highlightcolor="#316AC5")
     addr_entry.pack(side="left", fill="x", expand=True, ipady=2)
-    XPButton(abar, "转到", command=lambda: on_go(), width=52, height=21).pack(side="left", padx=(4, 8))
+    XPButton(abar, "转到", command=lambda: on_go(), width=52, height=21).pack(side="left", padx=(4, 4))
+    tk.Label(abar, text="\u641c\u7d22:", bg="#ECE9D8", font=F(9)).pack(side="left", padx=(2, 2))
+    eng_menu = tk.OptionMenu(abar, engine_var, *[x[1] for x in IE_SEARCH_ENGINES], command=lambda v: on_engine_label(v))
+    eng_menu.configure(font=F(8), bg="#FFFFFF", fg="#000000", relief="flat", highlightthickness=1,
+                       highlightbackground="#7F9DB9", width=7, anchor="w")
+    eng_menu["menu"].configure(font=F(8))
+    eng_menu.pack(side="left", padx=(0, 8))
     status = tk.Frame(win.content, bg="#ECE9D8", height=22)
     stat_lbl = tk.Label(status, text="完成", bg="#ECE9D8", fg="#333333", font=F(8), anchor="w")
     stat_lbl.pack(side="left", padx=8, pady=2)
@@ -7520,10 +7549,36 @@ def build_ie(win, opts):
     def on_go():
         go(addr_var.get())
 
+    def set_engine(key, redraw=True):
+        if key not in IE_SEARCH_MAP:
+            return
+        st["engine"] = key
+        engine_var.set(IE_SEARCH_MAP[key][0])
+        try:
+            app.save["ie_search_engine"] = key
+            app.persist()
+        except Exception:
+            pass
+        if redraw and st.get("page", {}).get("kind") == "search":
+            draw_page()
+
+    def on_engine_label(label):
+        for k, lab, _u in IE_SEARCH_ENGINES:
+            if lab == label:
+                set_engine(k)
+                return
+
     def go(text):
         t = (text or "").strip()
         if not t:
             return
+        eng = st.get("engine") or "bing"
+        parts = t.split(None, 1)
+        if len(parts) == 2 and parts[0].lower() in IE_SEARCH_ALIASES:
+            eng = IE_SEARCH_ALIASES[parts[0].lower()]
+            t = parts[1].strip()
+            if not t:
+                return
         low = t.lower()
         if low == "about:blank":
             navigate(dict(kind="blank"))
@@ -7540,7 +7595,7 @@ def build_ie(win, opts):
             else:
                 show(dict(kind="error", url=t, why="\u627e\u4e0d\u5230\u6587\u4ef6"), push=True)
             return
-        u = ie_norm_url(t)
+        u = ie_norm_url(t, eng)
         if u.startswith(("http://", "https://", "ftp://")):
             open_url(u)
         else:
@@ -7611,6 +7666,7 @@ def build_ie(win, opts):
             draw_page()
 
     addr_entry.bind("<Return>", lambda e: on_go())
+    engine_var.set(IE_SEARCH_MAP.get(st.get("engine"), IE_SEARCH_MAP["bing"])[0])
 
     def link(x, y, text, cb, size=10, anchor="w"):
         f = F(size)
@@ -7649,7 +7705,7 @@ def build_ie(win, opts):
             y = 108
             home_lines = ["\u5728\u4e0b\u65b9\u5730\u5740\u680f\u8f93\u5165\u7f51\u5740\uff08\u5982 example.com\uff09\u6216\u5173\u952e\u8bcd\u56de\u8f66\uff1a",
                           "\u00b7 \u8f93\u5165\u7f51\u5740\u53ef\u4ee5\u6253\u5f00\u771f\u5b9e\u7f51\u9875\uff08\u7eaf\u6587\u672c\u3001\u94fe\u63a5\u3001\u56fe\u7247\uff09",
-                          "\u00b7 \u8f93\u5165\u5173\u952e\u8bcd\u56de\u8f66\u4f1a\u7528\u5fc5\u5e94\u641c\u7d22\u771f\u5b9e\u7ed3\u679c",
+                          "\u00b7 \u8f93\u5165\u5173\u952e\u8bcd\u56de\u8f66\u4f1a\u7528\u5f53\u524d\u5f15\u64ce\u641c\u7d22\uff08\u5fc5\u5e94/\u767e\u5ea6/\u8c37\u6b4c/\u641c\u72d7/360\uff09\u771f\u5b9e\u7ed3\u679c",
                           "\u00b7 \u5185\u7f6e\u9605\u8bfb\u5668\u4e0d\u6267\u884c JavaScript\uff0c\u4e0d\u652f\u6301\u89c6\u9891\u4e0e\u590d\u6742 CSS \u6392\u7248"]
             if ie_kernel_available():
                 home_lines.append("\u00b7 \u5df2\u88c5\u771f IE \u5185\u6838\uff08Chromium\uff09\uff1a\u8f93\u5165\u7f51\u5740\u4f1a\u7528\u771f\u5185\u6838\u7a97\u53e3\u6253\u5f00\uff0c\u53ef\u663e\u793a\u6296\u97f3\u3001\u89c6\u9891\u7b49\u811a\u672c\u7f51\u9875")
@@ -7663,7 +7719,7 @@ def build_ie(win, opts):
             y += 26
             y += link(44, y, "\u793a\u4f8b\u7f51\u7ad9 example.com\uff08\u8054\u7f51\uff09", lambda: go("https://example.com/")) + 12
             y += link(44, y, "Python \u5b98\u7f51 python.org\uff08\u8054\u7f51\uff09", lambda: go("https://www.python.org/")) + 12
-            y += link(44, y, "\u5fc5\u5e94\u641c\u7d22\uff08\u8054\u7f51\uff09", lambda: navigate(dict(kind="search"))) + 12
+            y += link(44, y, "\u641c\u7d22\u5f15\u64ce\uff08\u8054\u7f51\uff09", lambda: navigate(dict(kind="search"))) + 12
             y += link(44, y, "Microsoft Windows 7 \u4e3b\u9875\uff08\u672c\u5730\u6f14\u793a\uff09", lambda: navigate(dict(kind="xp"))) + 12
             y += link(44, y, "\u5173\u4e8e Internet Explorer", lambda: navigate(dict(kind="about"))) + 12
         elif kind == "xp":
@@ -7692,18 +7748,29 @@ def build_ie(win, opts):
                 y += 28
             link(30, y + 10, "\u2190 \u8fd4\u56de\u6b22\u8fce\u9875", lambda: navigate(dict(kind="home")))
         elif kind == "search":
-            title = "\u5fc5\u5e94\u641c\u7d22"
-            url = IE_SEARCH_URL
+            ekey = st.get("engine") if st.get("engine") in IE_SEARCH_MAP else "bing"
+            elabel, eurl = IE_SEARCH_MAP[ekey]
+            title = elabel + "\u641c\u7d22"
+            url = eurl
             hgrad(c, 0, 0, W, 76, [(0.0, "#1B59C4"), (0.6, "#3F88E4"), (1.0, "#9CCCF5")])
-            c.create_text(28, 38, text="\u5fc5\u5e94\u641c\u7d22\uff08\u8054\u7f51\u771f\u5b9e\u641c\u7d22\uff09", anchor="w", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
+            c.create_text(28, 38, text=elabel + "\uff08\u8054\u7f51\u771f\u5b9e\u641c\u7d22\uff09", anchor="w", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
+            ex = 28
+            for ek, el, _eu in IE_SEARCH_ENGINES:
+                eb = XPButton(c, el, command=(lambda kk: (lambda: set_engine(kk)))(ek), width=62, height=22)
+                if ek == ekey:
+                    eb.fill = "#FFD75E"
+                    eb._redraw()
+                c.create_window(ex, 84, window=eb, anchor="nw")
+                st["widgets"].append(eb)
+                ex += 68
             ent = tk.Entry(c, font=F(10), bg="#FFFFFF", relief="flat", highlightthickness=1,
                            highlightbackground="#7F9DB9", highlightcolor="#316AC5")
-            c.create_window(28, 102, window=ent, width=336, height=26, anchor="nw")
+            c.create_window(28, 122, window=ent, width=336, height=26, anchor="nw")
             btn = XPButton(c, "\u641c\u7d22", command=lambda: (ent.get().strip() and go(ent.get().strip())), width=62, height=24)
-            c.create_window(370, 102, window=btn, anchor="nw")
+            c.create_window(370, 122, window=btn, anchor="nw")
             ent.bind("<Return>", lambda e: (ent.get().strip() and go(ent.get().strip())))
             st["widgets"] += [ent, btn]
-            c.create_text(30, 150, text="\u8f93\u5165\u5173\u952e\u8bcd\u540e\u56de\u8f66\uff0c\u5c06\u7528\u5fc5\u5e94\u641c\u7d22\u771f\u5b9e\u7f51\u9875\uff08\u9700\u8981\u8054\u7f51\uff09\uff1a", anchor="w", fill="#222222", font=F(10))
+            c.create_text(30, 164, text="\u8f93\u5165\u5173\u952e\u8bcd\u540e\u56de\u8f66\uff0c\u5c06\u7528" + elabel + "\u641c\u7d22\u771f\u5b9e\u7f51\u9875\uff08\u9700\u8981\u8054\u7f51\uff09\uff1a", anchor="w", fill="#222222", font=F(10))
             y = 180
             for q in ("Windows 7", "Python tkinter \u6559\u7a0b", "\u626b\u96f7 \u73a9\u6cd5", "\u7eb8\u724c \u63a5\u9f99"):
                 y += link(44, y, q, (lambda qq: (lambda: go(qq)))(q)) + 10
@@ -7848,6 +7915,7 @@ def build_ie(win, opts):
     win.ie_nav = lambda url: go(url)
     win.ie_go = go
     win.ie_st = st
+    win.ie_set_engine = set_engine
     draw_toolbar()
     navigate(dict(kind="home"))
     win.after(60, poll_jobs)
@@ -17952,7 +18020,7 @@ def backup_list():
     return out
 
 
-def backup_create(app=None, note="", purge=True):
+def backup_create(app=None, note="", purge=True, skip_heavy=False):
     import zipfile
     if purge:
         backup_purge_expired()
@@ -17989,8 +18057,11 @@ def backup_create(app=None, note="", purge=True):
                 count += 1
             sim = os.path.join(winxp_data_dir(), "Win7_Sim")
             if os.path.isdir(sim):
+                heavy = ("\u6a21\u578b", "\u5e94\u7528\u5546\u5e97", "\u97f3\u6548\u5e93")
                 for root, dirs, files in os.walk(sim):
                     dirs[:] = [x for x in dirs if x != "__pycache__"]
+                    if skip_heavy and os.path.abspath(root) == os.path.abspath(sim):
+                        dirs[:] = [x for x in dirs if x not in heavy]
                     for fn in files:
                         fp = os.path.join(root, fn)
                         arc = "Win7_Sim/" + os.path.relpath(fp, sim).replace(os.sep, "/")
@@ -18064,6 +18135,15 @@ def backup_restore(app, path):
                 if os.path.isdir(old) and not os.path.isdir(target):
                     os.replace(old, target)
                 raise
+            if os.path.isdir(old):
+                for nm in ("\u6a21\u578b", "\u5e94\u7528\u5546\u5e97", "\u97f3\u6548\u5e93"):
+                    sp = os.path.join(old, nm)
+                    dp = os.path.join(target, nm)
+                    if os.path.isdir(sp) and not os.path.exists(dp):
+                        try:
+                            shutil.move(sp, dp)
+                        except Exception:
+                            pass
             shutil.rmtree(old, ignore_errors=True)
     except Exception as exc:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -20229,6 +20309,15 @@ class XPApp:
         c.bind("<Key>", wake)
         c.focus_set()
 
+    def auto_shutdown_backup(self):
+        if getattr(self, "_auto_backup_done", False) or not getattr(self, "persist_enabled", False):
+            return None
+        self._auto_backup_done = True
+        try:
+            return backup_create(self, "\u5173\u673a\u81ea\u52a8\u5907\u4efd", purge=True, skip_heavy=True)
+        except Exception:
+            return None
+
     def power_off(self, restart=False):
         self.cancel_shutdown()
         self.start.hide()
@@ -20267,6 +20356,10 @@ class XPApp:
         def later():
             if not self.running:
                 return
+            try:
+                self.auto_shutdown_backup()
+            except Exception:
+                pass
             applied = False
             if pending:
                 try:
@@ -20827,6 +20920,10 @@ class XPApp:
             self._boot = None
 
     def quit_app(self):
+        try:
+            self.auto_shutdown_backup()
+        except Exception:
+            pass
         try:
             if getattr(self, "_diag_ready", False):
                 win7_log("正常退出，运行 %.1f 秒" % (time.time() - getattr(self, "_start_ts", time.time())))

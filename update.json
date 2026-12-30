@@ -1,15 +1,15 @@
 {
- "version": "2.44",
+ "version": "2.45",
  "date": "2026-12-30",
- "notes": "新增系统完整性保护：对模拟器核心系统文件（win7.py、README、使用说明、broadcast、update.json，不含存储/Win7_Sim/存档）计算 SHA256 基线，启动时同版本哈希不一致即判定被篡改，自动从最近“关机自动备份”恢复系统文件并执行完整还原、重启后弹窗与通知提醒；关机备份同步打包系统文件，--rollback 仍作兜底；应用商店下架 16 款涉及真系统/真网络的应用（系统信息、进程查看、磁盘扫描、重复文件、文件搜索、文件分割、哈希工具、批量重命名、批量文本替换、CSV 预览、剪贴板历史、TTS、公网 IP、汇率、天气、二维码），商店端与客户端双重过滤并自动清理已安装目录；IE 移除真 IE 内核/系统浏览器入口。",
- "size": 278731,
- "sha256": "4b23987f9623faf7205c9763e85a684af9b75cb46846c82aa89eff4b51a5e760",
- "asset": "updates/Win7-2.43-to-2.44-patch.zip",
+ "notes": "新增开机云端系统文件校验：每次启动并行拉取仓库根目录 system_files.json（云端必备文件清单：win7.py、README.md、使用说明.txt、broadcast.txt、update.json 的大小与 SHA256），逐个比对本地文件，发现与云端不同即下载云端版本并校验 SHA256 后覆盖本地；若 win7.py 被覆盖则自动重启生效，启动后弹窗/通知/事件日志提示覆盖了哪些文件；云端不可达时静默跳过不影响离线使用；不检查存储区与用户数据。",
+ "size": 280473,
+ "sha256": "744d7c619dbfa11b066c0c757fadd3bbb6d380c3df2a5a9e6cba1bf9691d079e",
+ "asset": "updates/Win7-2.44-to-2.45-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.44/updates/Win7-2.43-to-2.44-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.43-to-2.44-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.43-to-2.44-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.43-to-2.44-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.45/updates/Win7-2.44-to-2.45-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.44-to-2.45-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.44-to-2.45-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.44-to-2.45-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.44",
+   "date": "2026-12-30",
+   "notes": "新增系统完整性保护：对模拟器核心系统文件（win7.py、README、使用说明、broadcast、update.json，不含存储/Win7_Sim/存档）计算 SHA256 基线，启动时同版本哈希不一致即判定被篡改，自动从最近“关机自动备份”恢复系统文件并执行完整还原、重启后弹窗与通知提醒；关机备份同步打包系统文件，--rollback 仍作兜底；应用商店下架 16 款涉及真系统/真网络的应用（系统信息、进程查看、磁盘扫描、重复文件、文件搜索、文件分割、哈希工具、批量重命名、批量文本替换、CSV 预览、剪贴板历史、TTS、公网 IP、汇率、天气、二维码），商店端与客户端双重过滤并自动清理已安装目录；IE 移除真 IE 内核/系统浏览器入口。"
+  },
   {
    "version": "2.43",
    "date": "2026-12-30",

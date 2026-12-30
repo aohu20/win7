@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.44"
+VERSION = "2.45"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22881,6 +22881,113 @@ def _win7_restore_system_from_backup(bpath, appdir):
     return ok
 
 
+def _win7_fetch_first(urls, timeout=5.0):
+    import threading as _th
+    import queue as _q
+    res = _q.Queue()
+
+    def _one(u):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "curl/8.0", "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=max(2.0, timeout - 0.5)) as r:
+                res.put((u, r.read()))
+        except Exception:
+            pass
+    for u in urls:
+        try:
+            _th.Thread(target=_one, args=(u,), daemon=True).start()
+        except Exception:
+            pass
+    try:
+        return res.get(timeout=timeout)
+    except Exception:
+        return None, None
+
+
+def win7_cloud_sync():
+    res = dict(checked=False, changed=[], failed=[], version="", msg="", reexec=False)
+    try:
+        base_urls = [
+            "https://cdn.jsdelivr.net/gh/aohu20/win7@main/system_files.json",
+            "https://raw.githubusercontent.com/aohu20/win7/main/system_files.json",
+            "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/system_files.json",
+        ]
+        _u, raw = _win7_fetch_first(base_urls, 5.0)
+        if not raw:
+            return res
+        man = json.loads(raw.decode("utf-8", "replace"))
+        files = man.get("files") if isinstance(man, dict) else None
+        if not isinstance(files, dict):
+            return res
+        res["checked"] = True
+        ver = str(man.get("version") or "").strip()
+        res["version"] = ver
+        appdir = winxp_app_dir()
+        tag = ("v" + ver) if ver else ""
+        for fn in _WIN7_CORE_FILES:
+            meta = files.get(fn)
+            if not isinstance(meta, dict):
+                continue
+            want = str(meta.get("sha256") or "").lower()
+            if not want:
+                continue
+            local = os.path.join(appdir, fn)
+            have = win7_file_sha256(local) if os.path.isfile(local) else ""
+            if have == want:
+                continue
+            rel = urllib.parse.quote(fn)
+            cands = []
+            if tag:
+                cands += ["https://cdn.jsdelivr.net/gh/aohu20/win7@%s/%s" % (tag, rel),
+                          "https://raw.githubusercontent.com/aohu20/win7/%s/%s" % (tag, rel),
+                          "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/%s/%s" % (tag, rel)]
+            cands += ["https://raw.githubusercontent.com/aohu20/win7/main/%s" % rel,
+                      "https://cdn.jsdelivr.net/gh/aohu20/win7@main/%s" % rel,
+                      "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/%s" % rel]
+            _du, data = _win7_fetch_first(cands, 7.0)
+            if not data:
+                res["failed"].append(fn)
+                continue
+            import hashlib
+            if hashlib.sha256(data).hexdigest().lower() != want:
+                res["failed"].append(fn)
+                continue
+            if fn == "win7.py":
+                try:
+                    compile(data.decode("utf-8", errors="replace"), "win7.py", "exec")
+                except Exception:
+                    res["failed"].append(fn)
+                    continue
+            try:
+                tmp = local + ".cloudtmp"
+                with open(tmp, "wb") as fh:
+                    fh.write(data)
+                os.replace(tmp, local)
+                res["changed"].append(fn)
+            except Exception:
+                res["failed"].append(fn)
+        if res["changed"]:
+            res["msg"] = "开机云端校验：本地 %d 个系统文件与云端不一致，已从云端覆盖：%s" % (len(res["changed"]), "、".join(res["changed"]))
+            res["reexec"] = "win7.py" in res["changed"]
+            try:
+                with open(os.path.join(winxp_data_dir(), "云端覆盖提示.json"), "w", encoding="utf-8") as fh:
+                    json.dump(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), changed=res["changed"], failed=res["failed"],
+                                   version=ver, msg=res["msg"]), fh, ensure_ascii=False)
+            except Exception:
+                pass
+            try:
+                win7_integrity_write()
+            except Exception:
+                pass
+            try:
+                win7_log(res["msg"])
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return res
+
+
 def win7_tamper_check():
     res = dict(tampered=[], restored="", ok=True, reexec=False, msg="")
     try:
@@ -23066,6 +23173,13 @@ def main():
             win7_store_purge_banned()
         except Exception:
             pass
+        try:
+            _cs = win7_cloud_sync()
+            if _cs.get("reexec") and os.environ.get("WIN7_CLOUD_REEXEC") != "1":
+                os.environ["WIN7_CLOUD_REEXEC"] = "1"
+                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
+        except Exception:
+            pass
     if not args.shot and not win7_acquire_single():
         try:
             if os.name == "nt":
@@ -23090,6 +23204,23 @@ def main():
     if mig_res is not None:
         app._xp_migration = mig_res
     if not args.shot:
+        try:
+            _cf = os.path.join(winxp_data_dir(), "云端覆盖提示.json")
+            if os.path.isfile(_cf):
+                _cd = json.loads(open(_cf, "r", encoding="utf-8").read())
+                os.remove(_cf)
+                _cm = str(_cd.get("msg") or "")
+                if _cm:
+                    def _show_cloud(msg=_cm):
+                        try:
+                            app.log_event("系统", msg[:240])
+                            app.notify("开机云端校验", msg[:180], 10000)
+                            app.msgbox("系统文件云端校验", msg + ("\n下载失败项：%s" % "、".join(_cd.get("failed") or []) if _cd.get("failed") else ""), "info")
+                        except Exception:
+                            pass
+                    root.after(1300, _show_cloud)
+        except Exception:
+            pass
         try:
             _tf = os.path.join(winxp_data_dir(), "篡改恢复提示.json")
             if os.path.isfile(_tf):

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.71"
+VERSION = "2.72"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22404,6 +22404,14 @@ class XPApp:
 
     def usb_insert(self):
         self.log_event("设备", "已插入可移动磁盘（F:）")
+        _ap = str((self.save or {}).get("autoplay") or "每次询问我")
+        if _ap == "始终执行操作":
+            self.notify("自动播放", "可移动磁盘 (F:)：已按自动播放设置打开文件夹。")
+            self.open_app("mycomputer")
+            return
+        if _ap == "不执行操作":
+            self.notify("自动播放", "可移动磁盘 (F:)：已插入，自动播放已关闭。")
+            return
         self.notify("自动播放", "可移动磁盘 (F:)：已检测到 U 盘，单击此处打开自动播放选项。")
         msgbox(self, "自动播放", "可移动磁盘 (F:)\n\n选择要对 U 盘执行的操作：", "info",
                buttons=[("打开文件夹", "open", True), ("不执行操作", "none", False)],

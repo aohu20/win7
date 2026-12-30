@@ -1,15 +1,15 @@
 {
- "version": "2.58",
+ "version": "2.59",
  "date": "2026-12-30",
- "notes": "任务栏增强：任务栏右键新增“跳转列表”子菜单，列出固定程序（IE、Media Player、记事本、资源管理器、CMD、控制面板）与最近使用的程序，可直接打开。",
- "size": 300775,
- "sha256": "5b0280e73d57c66ef1706733a56e8c60e418f160e45caa9a9ed8664c71b6a54e",
- "asset": "updates/Win7-2.57-to-2.58-patch.zip",
+ "notes": "运行对话框新增历史命令：按 Up/Down 浏览最近 15 条执行记录并自动保存。",
+ "size": 301055,
+ "sha256": "f958837cf0991d5881eff4255602f1f2308ea574d802b51e565c8b56e4d9e66b",
+ "asset": "updates/Win7-2.58-to-2.59-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.58/updates/Win7-2.57-to-2.58-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.57-to-2.58-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.57-to-2.58-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.57-to-2.58-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.59/updates/Win7-2.58-to-2.59-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.58-to-2.59-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.58-to-2.59-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.58-to-2.59-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.58",
+   "date": "2026-12-30",
+   "notes": "任务栏增强：任务栏右键新增“跳转列表”子菜单，列出固定程序（IE、Media Player、记事本、资源管理器、CMD、控制面板）与最近使用的程序，可直接打开。"
+  },
   {
    "version": "2.57",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.58"
+VERSION = "2.59"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22627,11 +22627,29 @@ class XPApp:
                        highlightbackground="#7F9DB9", highlightcolor="#316AC5")
         ent.place(x=64, y=88, width=318, height=24)
 
+        _hist_idx = [0]
         def go(e=None):
             t = ent.get().strip()
+            if t:
+                _h = [x for x in (self.save.get("run_history") or []) if x != t]
+                _h.insert(0, t)
+                self.save["run_history"] = _h[:15]
+                try:
+                    self.persist()
+                except Exception:
+                    pass
             win.close()
             if t:
                 self.run_command(t)
+        def hist_move(step):
+            h = list(self.save.get("run_history") or [])
+            if not h:
+                return "break"
+            _hist_idx[0] = max(0, min(len(h), _hist_idx[0] + step))
+            ent.delete(0, "end")
+            if _hist_idx[0] < len(h):
+                ent.insert(0, h[_hist_idx[0]])
+            return "break"
 
         x = w - 14
         for lab, fn in (("确定", go), ("取消", win.close)):
@@ -22653,6 +22671,8 @@ class XPApp:
         XPButton(win.content, "浏览(B)...", command=browse,
                  width=84).place(x=64, y=h - 33 - 12 - 23)
         ent.bind("<Return>", go)
+        ent.bind("<Up>", lambda e: hist_move(1))
+        ent.bind("<Down>", lambda e: hist_move(-1))
         win.after(60, ent.focus_set)
 
     def run_command(self, text):

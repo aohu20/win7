@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.43）
+# Windows 7 模拟器（独立云端版 · V2.44）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,13 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.44 更新（系统完整性保护 + 真系统相关应用下架）
+
+- 系统完整性检测：启动时对核心系统文件（`win7.py`、`README.md`、`使用说明.txt`、`broadcast.txt`、`update.json`）计算 SHA256 并与 `系统完整性.json` 基线比对（不检查用户存储 `Win7_Sim`、存档、模型与备份）；同版本下哈希不一致即判定被篡改。
+- 篡改自动恢复：检测到篡改后优先读取最近一次“关机自动备份”中的 `win7_system` 系统文件快照恢复，缺少快照时回退 `win7_prev.py`；恢复后自动重启，并弹出“系统完整性保护”提示与通知记录。关机备份现已同时打包上述系统文件；“系统备份与还原”也能还原系统文件并重建基线。
+- 应用商店安全下架：下架 16 款会访问真实系统/文件系统/网络/进程/语音/剪贴板的应用（`sysinfo`、`proclist`、`tts`、`diskusage`、`dupefinder`、`filesearch`、`filesplit`、`hashtool`、`renamer`、`textreplace`、`csvview`、`clipboardhist`、`myip`、`rateconv`、`weather`、`qrcodeapp`），商店仓库 `store.json` 已移除且客户端 `win7_store_parse` / `win7_store_installed` 双重过滤，启动时自动清理这些已安装目录；剩余 40 款应用均为模拟器本地独立运行，AI 模型保留。
+- IE 工具菜单移除“用真 IE 内核打开/安装真 IE 内核/用系统浏览器打开”入口，仅保留模拟器内置阅读器。
 
 ## V2.43 更新（系统真实感增强）
 

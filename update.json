@@ -1,15 +1,15 @@
 {
- "version": "2.43",
+ "version": "2.44",
  "date": "2026-12-30",
- "notes": "系统真实感增强：Win 快捷键（Win+L 锁屏、Win+D 显示桌面、Win+E 资源管理器、Win+方向键 Aero Snap 半屏/最大化/最小化）、Alt+Tab 窗口切换器与任务栏缩略图；开始菜单/任务栏新增锁定、模拟插入 U 盘自动播放；回收站支持保存原始路径、单项还原/还原所选/清空永久删除，文件属性窗口（大小、位置、修改时间、只读）与“打开方式”；轻量 UAC 在安装/更新/卸载应用时确认，事件查看器接入真实系统事件；CMD 新增 mkdir/del/copy/move/ren/findstr/taskkill/net user/sc/reg/set 命令；修复任务栏任务管理器入口。",
- "size": 275674,
- "sha256": "8553766a2e14c88cb5620542f52594f48a69867593f77d999542e532d374eff1",
- "asset": "updates/Win7-2.42-to-2.43-patch.zip",
+ "notes": "新增系统完整性保护：对模拟器核心系统文件（win7.py、README、使用说明、broadcast、update.json，不含存储/Win7_Sim/存档）计算 SHA256 基线，启动时同版本哈希不一致即判定被篡改，自动从最近“关机自动备份”恢复系统文件并执行完整还原、重启后弹窗与通知提醒；关机备份同步打包系统文件，--rollback 仍作兜底；应用商店下架 16 款涉及真系统/真网络的应用（系统信息、进程查看、磁盘扫描、重复文件、文件搜索、文件分割、哈希工具、批量重命名、批量文本替换、CSV 预览、剪贴板历史、TTS、公网 IP、汇率、天气、二维码），商店端与客户端双重过滤并自动清理已安装目录；IE 移除真 IE 内核/系统浏览器入口。",
+ "size": 278731,
+ "sha256": "4b23987f9623faf7205c9763e85a684af9b75cb46846c82aa89eff4b51a5e760",
+ "asset": "updates/Win7-2.43-to-2.44-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.43/updates/Win7-2.42-to-2.43-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.42-to-2.43-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.42-to-2.43-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.42-to-2.43-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.44/updates/Win7-2.43-to-2.44-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.43-to-2.44-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.43-to-2.44-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.43-to-2.44-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.43",
+   "date": "2026-12-30",
+   "notes": "系统真实感增强：Win 快捷键（Win+L 锁屏、Win+D 显示桌面、Win+E 资源管理器、Win+方向键 Aero Snap 半屏/最大化/最小化）、Alt+Tab 窗口切换器与任务栏缩略图；开始菜单/任务栏新增锁定、模拟插入 U 盘自动播放；回收站支持保存原始路径、单项还原/还原所选/清空永久删除，文件属性窗口（大小、位置、修改时间、只读）与“打开方式”；轻量 UAC 在安装/更新/卸载应用时确认，事件查看器接入真实系统事件；CMD 新增 mkdir/del/copy/move/ren/findstr/taskkill/net user/sc/reg/set 命令；修复任务栏任务管理器入口。"
+  },
   {
    "version": "2.42",
    "date": "2026-12-30",

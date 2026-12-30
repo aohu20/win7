@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.43"
+VERSION = "2.44"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -7620,9 +7620,6 @@ def build_ie(win, opts):
         ("工具(T)", [dict(label="历史记录", shortcut="Ctrl+H", cmd=lambda: open_history()),
                      dict(label="下载管理器", shortcut="Ctrl+J", cmd=lambda: open_downloads()),
                      dict(sep=True),
-                     dict(label="用真 IE 内核打开当前网页", icon="ie", cmd=lambda: open_with_qt()),
-                     dict(label="用系统浏览器打开当前网页", icon="ie", cmd=lambda: open_external()),
-                     dict(label="安装真 IE 内核（PyQt6-WebEngine）", cmd=lambda: start_qt_install()),
                      dict(label="Internet 选项", cmd=lambda: open_internet_options())]),
         ("帮助(H)", [dict(label="关于 Internet Explorer", cmd=lambda: navigate(dict(kind="about")))]),
     ])
@@ -12637,6 +12634,9 @@ def _fmt_size(n):
 # ---------------------------------------------------------------- app store (separate cloud)
 WIN7_STORE_REPO = "aohu20/win7-apps"
 WIN7_STORE_VERSION = 1
+WIN7_BANNED_STORE_APPS = {"sysinfo", "proclist", "tts", "diskusage", "dupefinder", "filesearch", "filesplit",
+                          "hashtool", "renamer", "textreplace", "csvview", "myip", "rateconv", "weather",
+                          "qrcodeapp", "clipboardhist"}
 WIN7_STORE_MANIFESTS = [
     "https://raw.githubusercontent.com/%s/main/store.json" % WIN7_STORE_REPO,
     "https://cdn.jsdelivr.net/gh/%s@main/store.json" % WIN7_STORE_REPO,
@@ -12693,6 +12693,8 @@ def win7_store_parse(data):
             continue
         aid = str(a.get("id") or "").strip()
         if not re.match(r"^[a-z0-9][a-z0-9._-]{0,40}$", aid):
+            continue
+        if aid in WIN7_BANNED_STORE_APPS:
             continue
         item = dict(a)
         item["id"] = aid
@@ -12810,6 +12812,8 @@ def win7_store_installed():
         d = os.path.join(base, aid)
         if not os.path.isdir(d) or aid.startswith("_tmp"):
             continue
+        if aid in WIN7_BANNED_STORE_APPS:
+            continue
         meta_p = os.path.join(d, "store_meta.json")
         main_p = os.path.join(d, "main.py")
         if not os.path.isfile(meta_p) or not os.path.isfile(main_p):
@@ -12846,6 +12850,30 @@ def win7_store_installed():
         except Exception:
             pass
     return out
+
+
+def win7_store_purge_banned():
+    removed = []
+    try:
+        base = win7_store_dir()
+        for aid in list(WIN7_BANNED_STORE_APPS):
+            d = os.path.join(base, aid)
+            if os.path.isdir(d):
+                shutil.rmtree(d, ignore_errors=True)
+                removed.append(aid)
+        cpath = win7_store_cache_path()
+        if os.path.isfile(cpath):
+            try:
+                raw = json.loads(open(cpath, "r", encoding="utf-8").read())
+                if isinstance(raw, dict) and isinstance(raw.get("apps"), list):
+                    raw["apps"] = [a for a in raw["apps"] if not (isinstance(a, dict) and str(a.get("id") or "") in WIN7_BANNED_STORE_APPS)]
+                    with open(cpath, "w", encoding="utf-8") as fh:
+                        json.dump(raw, fh, ensure_ascii=False, indent=1)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return removed
 
 
 def win7_store_entry_urls(entry):
@@ -19345,6 +19373,13 @@ def backup_create(app=None, note="", purge=True, skip_heavy=False):
     try:
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             z.writestr("backup_meta.json", json.dumps(meta, ensure_ascii=False, indent=1))
+            for _sf in ("win7.py", "README.md", "使用说明.txt", "broadcast.txt", "update.json"):
+                _spf = os.path.join(winxp_app_dir(), _sf)
+                if os.path.isfile(_spf):
+                    try:
+                        z.write(_spf, "win7_system/" + _sf)
+                    except Exception:
+                        pass
             sp = save_path()
             if os.path.isfile(sp):
                 z.write(sp, "win7_save.json")
@@ -19403,7 +19438,7 @@ def backup_restore(app, path):
                 parts = [x for x in nm.split("/") if x not in ("", ".")]
                 if not parts or ".." in parts:
                     continue
-                if parts[0] not in ("win7_save.json", "Win7_Sim", "backup_meta.json"):
+                if parts[0] not in ("win7_save.json", "Win7_Sim", "backup_meta.json", "win7_system"):
                     continue
                 dest = os.path.join(tmp, *parts)
                 dd = os.path.dirname(dest)
@@ -19418,6 +19453,17 @@ def backup_restore(app, path):
         ts = os.path.join(tmp, "win7_save.json")
         if os.path.isfile(ts):
             os.replace(ts, save_path())
+        new_sys = os.path.join(tmp, "win7_system")
+        if os.path.isdir(new_sys):
+            for _sf in os.listdir(new_sys):
+                try:
+                    shutil.copy2(os.path.join(new_sys, _sf), os.path.join(winxp_app_dir(), _sf))
+                except Exception:
+                    pass
+            try:
+                win7_integrity_write()
+            except Exception:
+                pass
         new_sim = os.path.join(tmp, "Win7_Sim")
         if os.path.isdir(new_sim):
             target = os.path.join(winxp_data_dir(), "Win7_Sim")
@@ -19665,6 +19711,10 @@ def winxp_apply_pending_update():
             pass
         return False, ""
     shutil.rmtree(sd, ignore_errors=True)
+    try:
+        win7_integrity_write()
+    except Exception:
+        pass
     return True, str(meta.get("version") or "")
 
 
@@ -22767,6 +22817,138 @@ def win7_hide_host_console():
         pass
 
 
+_WIN7_CORE_FILES = ("win7.py", "README.md", "使用说明.txt", "broadcast.txt", "update.json")
+
+
+def win7_file_sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as fh:
+            for blk in iter(lambda: fh.read(1024 * 1024), b""):
+                h.update(blk)
+        return h.hexdigest()
+    except Exception:
+        return ""
+
+
+def win7_integrity_path():
+    return os.path.join(winxp_data_dir(), "系统完整性.json")
+
+
+def win7_integrity_compute():
+    out = {}
+    base = winxp_app_dir()
+    for fn in _WIN7_CORE_FILES:
+        fp = os.path.join(base, fn)
+        if os.path.isfile(fp):
+            out[fn] = win7_file_sha256(fp)
+    return out
+
+
+def win7_integrity_write():
+    try:
+        rec = dict(version=VERSION, updated=time.strftime("%Y-%m-%d %H:%M:%S"), files=win7_integrity_compute())
+        tmp = win7_integrity_path() + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, win7_integrity_path())
+        return rec
+    except Exception:
+        return None
+
+
+def _win7_restore_system_from_backup(bpath, appdir):
+    import zipfile
+    ok = False
+    try:
+        with zipfile.ZipFile(bpath, "r") as z:
+            for info in z.infolist():
+                nm = info.filename.replace("\\", "/")
+                if not nm.startswith("win7_system/"):
+                    continue
+                fn = nm.split("/", 1)[1]
+                if fn not in _WIN7_CORE_FILES:
+                    continue
+                data = z.read(info)
+                if fn == "win7.py":
+                    compile(data.decode("utf-8", errors="replace"), "win7.py", "exec")
+                with open(os.path.join(appdir, fn), "wb") as fh:
+                    fh.write(data)
+                ok = True
+    except Exception:
+        ok = False
+    return ok
+
+
+def win7_tamper_check():
+    res = dict(tampered=[], restored="", ok=True, reexec=False, msg="")
+    try:
+        man_p = win7_integrity_path()
+        cur = win7_integrity_compute()
+        if not cur:
+            return res
+        man = None
+        if os.path.isfile(man_p):
+            try:
+                man = json.loads(open(man_p, "r", encoding="utf-8").read())
+            except Exception:
+                man = None
+        if not isinstance(man, dict) or not isinstance(man.get("files"), dict):
+            win7_integrity_write()
+            return res
+        old = man.get("files") or {}
+        # 版本变化视为正常升级，重建基线；仅同版本文件哈希不一致视为篡改
+        if str(man.get("version") or "") != str(VERSION):
+            win7_integrity_write()
+            return res
+        changed = [fn for fn in old if fn in cur and old.get(fn) != cur.get(fn)]
+        missing = [fn for fn in old if fn not in cur]
+        if not changed and not missing:
+            return res
+        res["tampered"] = changed + missing
+        res["ok"] = False
+        appdir = winxp_app_dir()
+        restored_from = ""
+        # 优先使用最近一次“关机自动备份”
+        try:
+            cands = [b for b in backup_list() if "关机" in str(b.get("note") or "")] or backup_list()
+        except Exception:
+            cands = []
+        for b in cands:
+            if _win7_restore_system_from_backup(b.get("path"), appdir):
+                restored_from = str(b.get("name") or b.get("path"))
+                break
+        if not restored_from:
+            prev = os.path.join(appdir, "win7_prev.py")
+            if os.path.isfile(prev):
+                try:
+                    compile(open(prev, "r", encoding="utf-8", errors="replace").read(), "win7_prev.py", "exec")
+                    shutil.copy2(prev, os.path.join(appdir, "win7.py"))
+                    restored_from = "win7_prev.py（上一版本）"
+                except Exception:
+                    pass
+        res["restored"] = restored_from
+        if restored_from:
+            res["msg"] = "检测到系统文件被篡改：%s。\n已自动恢复到关机前备份：%s\n请重新启动模拟器。" % ("、".join(res["tampered"]), restored_from)
+            win7_integrity_write()
+            res["reexec"] = True
+        else:
+            res["msg"] = "检测到系统文件被篡改：%s。\n但没有找到可用的关机前备份或上一版本，无法自动恢复。" % "、".join(res["tampered"])
+        try:
+            with open(os.path.join(winxp_data_dir(), "篡改恢复提示.json"), "w", encoding="utf-8") as fh:
+                json.dump(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), tampered=res["tampered"], restored=restored_from, msg=res["msg"]), fh, ensure_ascii=False)
+        except Exception:
+            pass
+        try:
+            win7_log("完整性检测：" + res["msg"].replace("\n", " "))
+        except Exception:
+            pass
+    except Exception as exc:
+        res["msg"] = str(exc)[:120]
+    return res
+
+
 _WIN7_LOCK_SOCK = [None]
 
 
@@ -22871,6 +23053,19 @@ def main():
             winxp_pick_data_dir(root)
     else:
         winxp_load_config()
+    _tamper = None
+    if not args.shot:
+        try:
+            _tamper = win7_tamper_check()
+            if _tamper.get("reexec") and os.environ.get("WIN7_TAMPER_REEXEC") != "1":
+                os.environ["WIN7_TAMPER_REEXEC"] = "1"
+                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
+        except Exception:
+            _tamper = None
+        try:
+            win7_store_purge_banned()
+        except Exception:
+            pass
     if not args.shot and not win7_acquire_single():
         try:
             if os.name == "nt":
@@ -22894,6 +23089,23 @@ def main():
     app = XPApp(root, vars(args))
     if mig_res is not None:
         app._xp_migration = mig_res
+    if not args.shot:
+        try:
+            _tf = os.path.join(winxp_data_dir(), "篡改恢复提示.json")
+            if os.path.isfile(_tf):
+                _td = json.loads(open(_tf, "r", encoding="utf-8").read())
+                os.remove(_tf)
+                _tm = str(_td.get("msg") or "检测到系统文件被篡改。")
+                def _show_tamper(msg=_tm):
+                    try:
+                        app.log_event("安全", msg.replace("\n", " ")[:240])
+                        app.notify("系统完整性保护", msg.replace("\n", " ")[:180], 12000)
+                        app.msgbox("系统完整性保护", msg, "warn")
+                    except Exception:
+                        pass
+                root.after(1200, _show_tamper)
+        except Exception:
+            pass
     if getattr(app, "_had_crash_flag", False) and not args.shot:
         try:
             win7_log("检测到上次异常退出标记，本次启动已清理临时文件")

@@ -1,15 +1,15 @@
 {
- "version": "2.45",
+ "version": "2.46",
  "date": "2026-12-30",
- "notes": "新增开机云端系统文件校验：每次启动并行拉取仓库根目录 system_files.json（云端必备文件清单：win7.py、README.md、使用说明.txt、broadcast.txt、update.json 的大小与 SHA256），逐个比对本地文件，发现与云端不同即下载云端版本并校验 SHA256 后覆盖本地；若 win7.py 被覆盖则自动重启生效，启动后弹窗/通知/事件日志提示覆盖了哪些文件；云端不可达时静默跳过不影响离线使用；不检查存储区与用户数据。",
- "size": 280473,
- "sha256": "744d7c619dbfa11b066c0c757fadd3bbb6d380c3df2a5a9e6cba1bf9691d079e",
- "asset": "updates/Win7-2.44-to-2.45-patch.zip",
+ "notes": "优化开机云端系统文件校验：只效验当前版本，固定读取对应当前 VERSION 的 vX.YY 标签下 system_files.json，并校验清单 version 与本地 VERSION 一致；云端已发布更新版本时不会把本地旧版覆盖成新版，也不跨版本比对；下载覆盖同样只取当前版本标签下的文件，断网或当前版本清单不存在时静默跳过。",
+ "size": 280864,
+ "sha256": "d62fd40cdb5da3f7d2151318130e5c7dfb3b572fc05063ce292850dce5a4744c",
+ "asset": "updates/Win7-2.45-to-2.46-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.45/updates/Win7-2.44-to-2.45-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.44-to-2.45-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.44-to-2.45-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.44-to-2.45-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.46/updates/Win7-2.45-to-2.46-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.45-to-2.46-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.45-to-2.46-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.45-to-2.46-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.45",
+   "date": "2026-12-30",
+   "notes": "新增开机云端系统文件校验：每次启动并行拉取仓库根目录 system_files.json（云端必备文件清单：win7.py、README.md、使用说明.txt、broadcast.txt、update.json 的大小与 SHA256），逐个比对本地文件，发现与云端不同即下载云端版本并校验 SHA256 后覆盖本地；若 win7.py 被覆盖则自动重启生效，启动后弹窗/通知/事件日志提示覆盖了哪些文件；云端不可达时静默跳过不影响离线使用；不检查存储区与用户数据。"
+  },
   {
    "version": "2.44",
    "date": "2026-12-30",

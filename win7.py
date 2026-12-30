@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.45"
+VERSION = "2.46"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22907,10 +22907,11 @@ def _win7_fetch_first(urls, timeout=5.0):
 def win7_cloud_sync():
     res = dict(checked=False, changed=[], failed=[], version="", msg="", reexec=False)
     try:
+        _tag_cur = "v" + str(VERSION)
         base_urls = [
-            "https://cdn.jsdelivr.net/gh/aohu20/win7@main/system_files.json",
-            "https://raw.githubusercontent.com/aohu20/win7/main/system_files.json",
-            "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/system_files.json",
+            "https://cdn.jsdelivr.net/gh/aohu20/win7@%s/system_files.json" % _tag_cur,
+            "https://raw.githubusercontent.com/aohu20/win7/%s/system_files.json" % _tag_cur,
+            "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/%s/system_files.json" % _tag_cur,
         ]
         _u, raw = _win7_fetch_first(base_urls, 5.0)
         if not raw:
@@ -22919,11 +22920,13 @@ def win7_cloud_sync():
         files = man.get("files") if isinstance(man, dict) else None
         if not isinstance(files, dict):
             return res
-        res["checked"] = True
         ver = str(man.get("version") or "").strip()
+        if ver != str(VERSION):
+            return res
+        res["checked"] = True
         res["version"] = ver
         appdir = winxp_app_dir()
-        tag = ("v" + ver) if ver else ""
+        tag = "v" + str(VERSION)
         for fn in _WIN7_CORE_FILES:
             meta = files.get(fn)
             if not isinstance(meta, dict):

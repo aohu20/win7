@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.59"
+VERSION = "2.60"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19338,12 +19338,14 @@ def build_taskbarset(win, opts):
     v24 = tk.BooleanVar(value=bool(app.save.get("clock_24h", True)))
     vsec = tk.BooleanVar(value=bool(app.save.get("clock_seconds", False)))
     vclock = tk.BooleanVar(value=bool(app.save.get("taskbar_clock", True)))
+    vmute = tk.BooleanVar(value=bool(app.save.get("notify_mute", False)))
     tk.Checkbutton(body, text="显示任务栏时钟", variable=vclock, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Checkbutton(body, text="静音通知气泡（仍记录到操作中心）", variable=vmute, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Checkbutton(body, text="使用 24 小时制", variable=v24, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Checkbutton(body, text="显示秒数", variable=vsec, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     def apply_tb():
         app.save["clock_24h"] = bool(v24.get()); app.save["clock_seconds"] = bool(vsec.get()); app.save["taskbar_clock"] = bool(vclock.get())
-        app.persist(force=True); app.notify("任务栏", "任务栏设置已应用")
+        app.save["notify_mute"] = bool(vmute.get()); app.persist(force=True); app.notify("任务栏", "任务栏设置已应用")
     XPButton(body, "应用", command=apply_tb, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
 
 
@@ -21412,6 +21414,8 @@ class XPApp:
             del hl[:-200]
         except Exception:
             pass
+        if (self.save or {}).get("notify_mute"):
+            return
         try:
             tw, th = 300, 92
             x = self.root.winfo_rootx() + max(0, self.W - tw - 12)

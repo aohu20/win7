@@ -1,15 +1,15 @@
 {
- "version": "2.53",
+ "version": "2.54",
  "date": "2026-12-30",
- "notes": "真实感增强：窗口关闭时记忆位置/大小/最大化状态，下次打开自动恢复；记录最近使用的程序并在开始菜单搜索默认优先显示；本地组策略开关生效（阻止运行/控制面板/任务管理器/注册表编辑器）；文件夹选项接入本地文件夹视图，可控制隐藏文件、系统文件和扩展名显示。",
- "size": 295851,
- "sha256": "8530a54d6bfd8c68d023f465677a8a5c4a021b17fbe3e048e5f9764bddf06617",
- "asset": "updates/Win7-2.52-to-2.53-patch.zip",
+ "notes": "真实感增强：新增家庭组（加入/离开与共享库选择）、Windows 功能（启用/关闭 IE/媒体中心/游戏等）、性能信息和工具（Windows 体验指数评分与重新评估）、桌面小工具（可添加半透明桌面时钟并保存，下次启动自动恢复）。",
+ "size": 298335,
+ "sha256": "7038d841ca1a565a94a7d83ee43388c62f8694e99621a547b9f1f95c5044d290",
+ "asset": "updates/Win7-2.53-to-2.54-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.53/updates/Win7-2.52-to-2.53-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.52-to-2.53-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.52-to-2.53-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.52-to-2.53-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.54/updates/Win7-2.53-to-2.54-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.53-to-2.54-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.53-to-2.54-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.53-to-2.54-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.53",
+   "date": "2026-12-30",
+   "notes": "真实感增强：窗口关闭时记忆位置/大小/最大化状态，下次打开自动恢复；记录最近使用的程序并在开始菜单搜索默认优先显示；本地组策略开关生效（阻止运行/控制面板/任务管理器/注册表编辑器）；文件夹选项接入本地文件夹视图，可控制隐藏文件、系统文件和扩展名显示。"
+  },
   {
    "version": "2.52",
    "date": "2026-12-30",

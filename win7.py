@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.53"
+VERSION = "2.54"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -12639,6 +12639,10 @@ def build_control(win, opts):
         ("Internet 选项", "ie", "主页、代理服务器与安全级别", lambda: app.open_app("inetopts")),
         ("磁盘管理", "computer", "查看磁盘分区、卷标与容量", lambda: app.open_app("diskmgmt")),
         ("本地组策略", "control", "系统限制与安全策略开关", lambda: app.open_app("gpedit")),
+        ("家庭组", "networkcenter", "创建或加入家庭组并选择共享的库", lambda: app.open_app("homegroup")),
+        ("Windows 功能", "gear", "启用或关闭 IE、媒体中心、游戏等系统功能", lambda: app.open_app("winfeatures")),
+        ("性能信息和工具", "perfmon", "Windows 体验指数评分与性能评估", lambda: app.open_app("perfinfo")),
+        ("桌面小工具", "desktop", "添加桌面时钟与日历小工具", lambda: app.open_app("gadgets")),
     ]
     for i, (title, icon, desc, cmd) in enumerate(items):
         card = tk.Frame(body, bg="#F4F8FD", highlightthickness=1, highlightbackground="#C9D8EA", cursor="hand2")
@@ -19384,6 +19388,146 @@ def build_gpedit(win, opts):
     XPButton(body, "应用", command=apply_gp, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
 
 
+
+def win7_clock_widget(app, show):
+    old = getattr(app, "_w7_clock_widget", None)
+    if old is not None:
+        try:
+            old.destroy()
+        except Exception:
+            pass
+        app._w7_clock_widget = None
+    if not show:
+        return
+    try:
+        d = tk.Toplevel(app.root)
+        d.overrideredirect(True)
+        try:
+            d.attributes("-alpha", 0.92)
+        except Exception:
+            pass
+        x = max(20, app.W - 200)
+        y = max(40, app.H - TASKBAR_H - 130)
+        d.geometry("170x96+%d+%d" % (x, y))
+        d.configure(bg="#0D2E57")
+        lbl = tk.Label(d, text="", bg="#0D2E57", fg="#E8F4FF", font=F(18, True))
+        lbl.pack(expand=True)
+        dt = tk.Label(d, text="", bg="#0D2E57", fg="#A9CCEE", font=F(9))
+        dt.pack(side="bottom", pady=4)
+        def upd():
+            try:
+                if not d.winfo_exists():
+                    return
+                fmt = "%H:%M:%S" if app.save.get("clock_seconds") else ("%H:%M" if app.save.get("clock_24h", True) else "%I:%M %p")
+                lbl.configure(text=time.strftime(fmt))
+                dt.configure(text=time.strftime("%Y年%m月%d日"))
+                app.root.after(500, upd)
+            except Exception:
+                pass
+        upd()
+        app._w7_clock_widget = d
+    except Exception:
+        pass
+
+
+def build_homegroup(win, opts):
+    app, root, body = _w7cfg_page(win, "家庭组", "在家庭网络中共享文档、图片、音乐和视频（本地模拟）")
+    st = app.save.get("homegroup")
+    if not isinstance(st, dict):
+        st = {"joined": False, "docs": True, "pics": True, "music": True, "video": False, "password": "W7-HOME-2026"}
+    stat = tk.Label(body, text="状态：" + ("已加入家庭组" if st.get("joined") else "未加入家庭组"), bg="#F4F8FD", fg="#1F4FC0", font=F(10, True), anchor="w")
+    stat.pack(fill="x", pady=(0, 8))
+    vars_ = []
+    for key, label in (("docs", "共享“文档”库"), ("pics", "共享“图片”库"), ("music", "共享“音乐”库"), ("video", "共享“视频”库")):
+        v = tk.BooleanVar(value=bool(st.get(key)))
+        tk.Checkbutton(body, text=label, variable=v, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+        vars_.append((key, v))
+    def save_hg(joined=None):
+        if joined is not None:
+            st["joined"] = joined
+        for key, v in vars_:
+            st[key] = bool(v.get())
+        app.save["homegroup"] = st; app.persist(force=True)
+        stat.configure(text="状态：" + ("已加入家庭组" if st.get("joined") else "未加入家庭组"))
+        app.notify("家庭组", "已%s家庭组" % ("加入" if st.get("joined") else "离开"))
+    row = tk.Frame(body, bg="#FFFFFF"); row.pack(side="bottom", fill="x", pady=4)
+    XPButton(row, "创建并加入", command=lambda: save_hg(True), width=96, height=28).pack(side="left", padx=3)
+    XPButton(row, "离开家庭组", command=lambda: save_hg(False), width=96, height=28).pack(side="left", padx=3)
+    XPButton(row, "保存共享", command=lambda: save_hg(None), width=86, height=28).pack(side="right", padx=3)
+
+
+def build_winfeatures(win, opts):
+    app, root, body = _w7cfg_page(win, "Windows 功能", "启用或关闭 Windows 附带的功能")
+    feats = app.save.get("windows_features")
+    if not isinstance(feats, dict):
+        feats = {"Internet Explorer 8": True, "Windows Media Center": True, "游戏": True, "Windows PowerShell": True, "XPS 查看器": True, "Windows 搜索": True}
+    vars_ = []
+    for name, on in feats.items():
+        v = tk.BooleanVar(value=bool(on))
+        tk.Checkbutton(body, text=name, variable=v, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+        vars_.append((name, v))
+    def apply_wf():
+        for name, v in vars_:
+            feats[name] = bool(v.get())
+        app.save["windows_features"] = feats; app.persist(force=True)
+        app.notify("Windows 功能", "功能配置已保存，重启后完全生效")
+    XPButton(body, "确定", command=apply_wf, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+
+
+def build_perfinfo(win, opts):
+    app, root, body = _w7cfg_page(win, "性能信息和工具", "Windows 体验指数（WinSAT）与系统性能评估")
+    scores = app.save.get("wei_scores")
+    if not isinstance(scores, dict) or not scores:
+        scores = {"处理器": 6.9, "内存": 7.2, "图形": 6.8, "游戏图形": 6.6, "主硬盘": 7.1}
+    head = tk.Label(body, text="基本分数：%.1f" % min(7.9, min(scores.values())), bg="#F4F8FD", fg="#1F4FC0", font=F(14, True), anchor="w")
+    head.pack(fill="x", pady=(0, 6))
+    bars = {}
+    for k in ("处理器", "内存", "图形", "游戏图形", "主硬盘"):
+        row = tk.Frame(body, bg="#FFFFFF"); row.pack(fill="x", pady=2)
+        tk.Label(row, text=k, bg="#FFFFFF", fg="#333333", font=F(9), width=10, anchor="w").pack(side="left")
+        cv = tk.Canvas(row, height=16, bg="#E3ECF6", highlightthickness=0)
+        cv.pack(side="left", fill="x", expand=True, padx=6)
+        lb = tk.Label(row, text="%.1f" % float(scores.get(k, 6.0)), bg="#FFFFFF", fg="#1F4FC0", font=F(9, True), width=5)
+        lb.pack(side="right")
+        bars[k] = (cv, lb)
+    def render_pf():
+        for k, (cv, lb) in bars.items():
+            cv.delete("all")
+            v = float(scores.get(k, 6.0))
+            lb.configure(text="%.1f" % v)
+            w = max(120, cv.winfo_width())
+            cv.create_rectangle(0, 0, int(w * min(1.0, v / 8.0)), 16, fill="#2E8BDE", outline="")
+        head.configure(text="基本分数：%.1f" % min(7.9, min(scores.values())))
+    body.bind("<Configure>", lambda e: render_pf())
+    def run_wei():
+        import random
+        for k in scores:
+            scores[k] = round(random.uniform(6.2, 7.5), 1)
+        app.save["wei_scores"] = scores; app.persist(force=True)
+        render_pf(); app.notify("性能信息和工具", "Windows 体验指数评估完成")
+    row = tk.Frame(body, bg="#FFFFFF"); row.pack(side="bottom", fill="x", pady=4)
+    XPButton(row, "重新运行评估", command=run_wei, width=110, height=28).pack(side="left", padx=3)
+    XPButton(row, "查看详细信息", command=lambda: app.msgbox("性能详细信息", "处理器：4 核模拟 CPU\n内存：4.00 GB\n图形：WDDM 1.1 模拟适配器\n主硬盘：60 GB 模拟磁盘", "info"), width=110, height=28).pack(side="left", padx=3)
+    win.after(80, render_pf)
+
+
+def build_gadgets(win, opts):
+    app, root, body = _w7cfg_page(win, "桌面小工具", "选择要显示在桌面上的小工具")
+    vclock = tk.BooleanVar(value=bool(app.save.get("widget_clock", False)))
+    vcal = tk.BooleanVar(value=bool(app.save.get("widget_calendar", False)))
+    tk.Checkbutton(body, text="时钟小工具（显示当前时间，半透明）", variable=vclock, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x", pady=2)
+    tk.Checkbutton(body, text="日历小工具（显示今天日期与星期）", variable=vcal, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x", pady=2)
+    prev = tk.Label(body, text="预览：%s  %s" % (time.strftime("%H:%M"), time.strftime("%Y年%m月%d日 %A")), bg="#F4F8FD", fg="#1F4FC0", font=F(10, True), anchor="w")
+    prev.pack(fill="x", pady=10)
+    def apply_gd():
+        app.save["widget_clock"] = bool(vclock.get()); app.save["widget_calendar"] = bool(vcal.get()); app.persist(force=True)
+        win7_clock_widget(app, bool(vclock.get()))
+        app.notify("桌面小工具", "桌面小工具已更新")
+    XPButton(body, "确定", command=apply_gd, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
+    if vclock.get() and getattr(app, "_w7_clock_widget", None) is None:
+        win7_clock_widget(app, True)
+
+
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
     "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
@@ -19416,7 +19560,7 @@ APP_REG = {
     "calendar": dict(title="日历", icon="desktop", w=680, h=540, build=build_calendar, single=True),
     "game2048": dict(title="2048", icon="solitaire", w=440, h=520, build=build_game2048, single=True, resizable=False),
     "tetris": dict(title="俄罗斯方块", icon="solitaire", w=520, h=520, build=build_tetris, single=True, resizable=False),
-    "control": dict(title="控制面板", icon="control", w=800, h=620, build=build_control, single=True),
+    "control": dict(title="控制面板", icon="control", w=820, h=660, build=build_control, single=True),
     "sysinfo": dict(title="系统信息", icon="sysprops", w=620, h=460, build=build_sysinfo, single=True),
     "wuapp": dict(title="Windows Update", icon="windowsupdate", w=640, h=460, build=build_wuapp, single=True),
     "powercfg": dict(title="电源选项", icon="desktop", w=520, h=380, build=build_powercfg, single=True),
@@ -19435,6 +19579,10 @@ APP_REG = {
     "inetopts": dict(title="Internet 选项", icon="ie", w=560, h=440, build=build_inetopts, single=True),
     "diskmgmt": dict(title="磁盘管理", icon="computer", w=680, h=500, build=build_diskmgmt, single=True),
     "gpedit": dict(title="本地组策略编辑器", icon="control", w=620, h=400, build=build_gpedit, single=True),
+    "homegroup": dict(title="家庭组", icon="networkcenter", w=560, h=420, build=build_homegroup, single=True),
+    "winfeatures": dict(title="Windows 功能", icon="gear", w=560, h=420, build=build_winfeatures, single=True),
+    "perfinfo": dict(title="性能信息和工具", icon="perfmon", w=620, h=460, build=build_perfinfo, single=True),
+    "gadgets": dict(title="桌面小工具", icon="desktop", w=520, h=340, build=build_gadgets, single=True),
     "appcenter": dict(title="应用中心", icon="gear", w=780, h=540, build=build_appcenter, single=True),
     "appstore": dict(title="Win7 应用商店", icon="gear", w=960, h=610, build=build_appstore, single=True),
     "aihub": dict(title="AI 模型启动器", icon="wmp", w=980, h=660, build=build_aihub, single=True),
@@ -20712,6 +20860,11 @@ class XPApp:
             self.root.after(15, lambda i=idx + 1: self._run_runtime_steps_async(i))
 
     def _finish_boot_loading(self):
+        try:
+            if (self.save or {}).get("widget_clock"):
+                win7_clock_widget(self, True)
+        except Exception:
+            pass
         if not self.running:
             return
         self.boot_progress("启动完成", 1.0)

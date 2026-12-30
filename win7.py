@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.68"
+VERSION = "2.69"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22579,10 +22579,21 @@ class XPApp:
             except Exception:
                 pass
             fill()
+        def del_sel():
+            s = lb.curselection()
+            its = items()
+            if s and s[0] < len(its):
+                try:
+                    self.save["notifications"].remove(its[s[0]])
+                    self.persist(force=True)
+                except Exception:
+                    pass
+                fill()
         lb.bind("<<ListboxSelect>>", sel)
         bf = tk.Frame(fr, bg="#F4F7FB")
         bf.pack(fill="x", padx=12, pady=(0, 10))
         XPButton(bf, "清空全部", command=clear, width=90, height=26).pack(side="left")
+        XPButton(bf, "删除选中", command=del_sel, width=90, height=26).pack(side="left", padx=4)
         XPButton(bf, "关闭", command=w.close, width=80, height=26).pack(side="right")
         fill()
 

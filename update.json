@@ -1,15 +1,15 @@
 {
-  "version": "2.37",
+  "version": "2.38",
   "date": "2026-12-30",
-  "notes": "下载源选择改为“最新且最快优先”：更新清单与应用商店清单并发请求全部镜像，先按版本号/更新时间取最新内容，同版本再选延迟最低的源；应用商店应用与 AI 模型下载按最新清单的大小与 SHA256 过滤旧缓存源，再并行测速竞速下载；Windows 更新补丁多镜像并行测速，大小与 SHA256 校验通过才采用，旧缓存源自动淘汰；500MB 音效包先测速选最快源并支持失败回退。同步补齐 V2.36 补丁文件到 main 与 v2.36 标签。",
-  "size": 296179,
-  "sha256": "89dd762a9359d6a8c8bec39e21870263d4e5e5f843a9bbb9e2f808d591fb6cc5",
-  "asset": "updates/Win7-2.36-to-2.37-patch.zip",
+  "notes": "修复 AI 模型启动失败：AI 模型启动器点击“启动模型”时先检测 torch/transformers/tokenizers/numpy 等运行库，缺失或版本不兼容会在后台自动安装兼容组合（优先离线 wheels_extra，失败回退阿里云镜像与 PyPI 官方源），安装完成后自动加载模型；补齐兼容 wheels：transformers 4.44.2、tokenizers 0.19.1、huggingface_hub 0.25.2，解决原资源包 transformers 5.x 与 torch 2.1/numpy 2.x 冲突导致 PyTorch 被禁用的问题。",
+  "size": 12133366,
+  "sha256": "57fc2e27f7cda9b74e48f696afda82b80ec302910cb809f385e62e11baa37ac1",
+  "asset": "updates/Win7-2.37-to-2.38-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.37/updates/Win7-2.36-to-2.37-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.36-to-2.37-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.36-to-2.37-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.36-to-2.37-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.38/updates/Win7-2.37-to-2.38-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.37-to-2.38-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.37-to-2.38-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.37-to-2.38-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,

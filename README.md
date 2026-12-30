@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.37）
+# Windows 7 模拟器（独立云端版 · V2.38）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,12 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.38 更新（修复 AI 模型启动失败）
+
+- 修复「AI 模型启动器」点击“启动模型”无反应或提示缺少 torch/transformers 的问题：首次启动模型时自动检测 AI 运行库，缺失或版本不兼容会在后台自动安装兼容组合（Windows 离线 wheels_extra 优先，失败自动回退阿里云镜像与 PyPI 官方源），安装完成后自动继续加载模型。
+- 修复离线资源包中 transformers 5.x 与 torch 2.1、numpy 2.x、huggingface_hub 1.x/2.x 版本不兼容导致 PyTorch 被禁用的问题：内置 transformers 4.44.2、tokenizers 0.19.1、huggingface_hub 0.25.2、numpy 1.26.4 兼容 wheels，并在启动前校验版本组合。
+- 启动输出区实时显示“正在安装运行库 / 正在加载模型 / 已启动”，安装或启动失败时给出明确原因，不再无提示卡住。
 
 ## V2.37 更新（下载源最新+最快优先）
 

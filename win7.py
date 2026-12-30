@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.37"
+VERSION = "2.38"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6050,6 +6050,86 @@ def extra_libs_install(missing=None, status=None):
     except Exception:
         pass
     return (len(errors) == 0), "; ".join(errors), installed
+
+
+def _ver_tuple(s):
+    m = re.match(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?", str(s or ""))
+    if not m:
+        return (0, 0, 0)
+    return tuple(int(x or 0) for x in m.groups())
+
+
+def _pkg_version(name):
+    try:
+        from importlib import metadata
+        return metadata.version(name)
+    except Exception:
+        return ""
+
+
+def ai_runtime_status():
+    need = ("torch", "transformers", "tokenizers", "safetensors", "huggingface_hub", "numpy")
+    missing = [nm for nm in need if not _extra_mod_ok(nm)]
+    if missing:
+        return False, "缺少运行库：" + "、".join(missing)
+    tv = _ver_tuple(_pkg_version("torch"))
+    tfv = _ver_tuple(_pkg_version("transformers"))
+    tkv = _ver_tuple(_pkg_version("tokenizers"))
+    hv = _ver_tuple(_pkg_version("huggingface_hub"))
+    nv = _ver_tuple(_pkg_version("numpy"))
+    if tfv[0] >= 5 and tv < (2, 6):
+        return False, "transformers 版本过高，需要 PyTorch>=2.6（当前 torch %s）" % _pkg_version("torch")
+    if tfv[0] < 5 and hv[0] >= 1:
+        return False, "transformers 与 huggingface_hub 版本不兼容（hub %s）" % _pkg_version("huggingface_hub")
+    if tfv[0] >= 5 and tkv < (0, 22):
+        return False, "transformers 与 tokenizers 版本不兼容（tokenizers %s）" % _pkg_version("tokenizers")
+    if tfv[0] < 5 and tkv >= (0, 20):
+        return False, "transformers 与 tokenizers 版本不兼容（tokenizers %s）" % _pkg_version("tokenizers")
+    if tv < (2, 2) and nv[0] >= 2:
+        return False, "torch 与 numpy 2.x 不兼容（torch %s / numpy %s）" % (_pkg_version("torch"), _pkg_version("numpy"))
+    return True, ""
+
+
+def ai_runtime_install(status=None):
+    if not sys.platform.startswith("win"):
+        return False, "仅 Windows 自动安装", []
+    root_dir = os.path.dirname(os.path.abspath(__file__))
+    wheel_dirs = []
+    for d in (os.path.join(root_dir, "wheels_extra"), os.path.join(root_dir, "wheels")):
+        if os.path.isdir(d):
+            wheel_dirs.append(d)
+    if sys.version_info[:2] <= (3, 11):
+        pkgs = ["torch==2.1.0", "transformers==4.44.2", "tokenizers==0.19.1",
+                "huggingface_hub==0.25.2", "numpy==1.26.4", "safetensors>=0.4.1"]
+    else:
+        pkgs = ["torch>=2.6", "transformers", "tokenizers", "safetensors>=0.4.1",
+                "huggingface_hub>=0.23.2", "numpy<2"]
+    base = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "--upgrade"]
+    cmds = []
+    if wheel_dirs:
+        cmd = list(base) + ["--no-index"]
+        for d in wheel_dirs:
+            cmd += ["--find-links", d]
+        cmds.append(("离线安装", cmd + pkgs))
+    cmds.append(("阿里云镜像", list(base) + ["-i", "https://mirrors.aliyun.com/pypi/simple/"] + pkgs))
+    cmds.append(("PyPI 官方源", list(base) + ["-i", "https://pypi.org/simple/"] + pkgs))
+    last = ""
+    for label, cmd in cmds:
+        if status:
+            try:
+                status("AI 运行库：正在%s（首次约 1~3 分钟）..." % label)
+            except Exception:
+                pass
+        try:
+            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1800)
+            out = (r.stdout or b"").decode("utf-8", "replace").strip()
+            if r.returncode == 0:
+                return True, "", ["AI 运行库"]
+            lines = [x for x in out.splitlines() if x.strip()]
+            last = lines[-1] if lines else ("pip exit %s" % r.returncode)
+        except Exception as exc:
+            last = str(exc) or exc.__class__.__name__
+    return False, last, []
 
 
 def qtweb_install():
@@ -13198,6 +13278,14 @@ def build_aihub(win, opts):
 
         def work():
             try:
+                ok_lib, lib_msg = ai_runtime_status()
+                if not ok_lib:
+                    q.put(("status", "AI 运行库未就绪（%s），正在自动安装兼容版本..." % lib_msg))
+                    ok_i, msg_i, _inst = ai_runtime_install(lambda t: q.put(("status", t)))
+                    ok_lib, lib_msg = ai_runtime_status()
+                    if not ok_lib:
+                        raise RuntimeError("AI 运行库自动安装失败：%s（%s）" % ((msg_i or "未知错误"), lib_msg))
+                    q.put(("status", "AI 运行库已就绪，开始加载模型..."))
                 import torch
                 from transformers import AutoTokenizer
                 if mode == "audio":

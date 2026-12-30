@@ -1,15 +1,15 @@
 {
- "version": "2.47",
+ "version": "2.48",
  "date": "2026-12-30",
- "notes": "每次备份都包含图片：手动备份、关机自动备份与更新前备份均打包系统 assets 下的全部图片（png/jpg/jpeg/gif/bmp/ico/webp，跳过声音目录），即使跳过模型/应用商店/音效库大目录也会单独收集其中所有图片；系统完整性基线加入 assets 图片哈希，图片被修改/删除/新增会被判定为篡改并从最近关机自动备份恢复；系统备份与还原也会还原这些图片并刷新基线。",
- "size": 282447,
- "sha256": "e26a6336fa11df0934ec2a311e1b37f656780e6d622627e179fa373401923070",
- "asset": "updates/Win7-2.46-to-2.47-patch.zip",
+ "notes": "云端系统文件校验扩展到图片：每次开机除 5 个核心文件外，还读取当前版本标签下的 system_images.json，比对 assets 下全部图片（png/jpg/jpeg/gif/bmp/ico/webp）的 SHA256；本地缺失或被修改的图片从云端 v版本 标签多镜像下载并校验后覆盖，本地多出来不在云端清单里的图片自动移除；覆盖后刷新完整性基线，弹窗/通知汇总覆盖的系统文件数与图片数；仍只效验当前版本，断网或清单不存在静默跳过。",
+ "size": 283742,
+ "sha256": "37bdf6e4d52e2f4602cdddf3ef6144f428c8cee5003ded29ba37ab33fe28755e",
+ "asset": "updates/Win7-2.47-to-2.48-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.47/updates/Win7-2.46-to-2.47-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.46-to-2.47-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.46-to-2.47-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.46-to-2.47-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.48/updates/Win7-2.47-to-2.48-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.47-to-2.48-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.47-to-2.48-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.47-to-2.48-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.47",
+   "date": "2026-12-30",
+   "notes": "每次备份都包含图片：手动备份、关机自动备份与更新前备份均打包系统 assets 下的全部图片（png/jpg/jpeg/gif/bmp/ico/webp，跳过声音目录），即使跳过模型/应用商店/音效库大目录也会单独收集其中所有图片；系统完整性基线加入 assets 图片哈希，图片被修改/删除/新增会被判定为篡改并从最近关机自动备份恢复；系统备份与还原也会还原这些图片并刷新基线。"
+  },
   {
    "version": "2.46",
    "date": "2026-12-30",

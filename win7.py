@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.47"
+VERSION = "2.48"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22991,6 +22991,7 @@ def _win7_fetch_first(urls, timeout=5.0):
 
 
 def win7_cloud_sync():
+    import hashlib
     res = dict(checked=False, changed=[], failed=[], version="", msg="", reexec=False)
     try:
         _tag_cur = "v" + str(VERSION)
@@ -23055,13 +23056,86 @@ def win7_cloud_sync():
                 res["changed"].append(fn)
             except Exception:
                 res["failed"].append(fn)
-        if res["changed"]:
-            res["msg"] = "开机云端校验：本地 %d 个系统文件与云端不一致，已从云端覆盖：%s" % (len(res["changed"]), "、".join(res["changed"]))
+        # ---- 云端图片校验：system_images.json（当前版本标签）
+        img_changed = []
+        try:
+            _img_man_urls = [
+                "https://cdn.jsdelivr.net/gh/aohu20/win7@%s/system_images.json" % tag,
+                "https://raw.githubusercontent.com/aohu20/win7/%s/system_images.json" % tag,
+                "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/%s/system_images.json" % tag,
+            ]
+            _iu, _iraw = _win7_fetch_first(_img_man_urls, 5.0)
+            if _iraw:
+                _iman = json.loads(_iraw.decode("utf-8", "replace"))
+                _ifiles = _iman.get("files") if isinstance(_iman, dict) else None
+                if isinstance(_ifiles, dict) and str(_iman.get("version") or "") == str(VERSION):
+                    _base = os.path.join(appdir, "assets")
+                    _local_imgs = {}
+                    for _fp in win7_image_files():
+                        try:
+                            _local_imgs[os.path.relpath(_fp, _base).replace(os.sep, "/")] = _fp
+                        except Exception:
+                            pass
+                    _todo = []
+                    for _rel, _m in _ifiles.items():
+                        if not isinstance(_m, dict):
+                            continue
+                        _want = str(_m.get("sha256") or "").lower()
+                        if not _want:
+                            continue
+                        _fp = os.path.join(_base, *_rel.split("/"))
+                        if os.path.isfile(_fp) and win7_file_sha256(_fp) == _want:
+                            continue
+                        _todo.append((_rel, _fp, _want))
+                    for _rel, _fp in _local_imgs.items():
+                        if _rel not in _ifiles:
+                            try:
+                                os.remove(_fp)
+                                img_changed.append(_rel + "（移除多余图片）")
+                            except Exception:
+                                pass
+                    if _todo:
+                        import concurrent.futures as _cf
+                        def _fix_img(_item):
+                            _rel, _fp, _want = _item
+                            if any(q == ".." for q in _rel.split("/")) or os.path.isabs(_rel):
+                                return None
+                            _q = urllib.parse.quote(_rel)
+                            _urls = ["https://cdn.jsdelivr.net/gh/aohu20/win7@%s/assets/%s" % (tag, _q),
+                                     "https://raw.githubusercontent.com/aohu20/win7/%s/assets/%s" % (tag, _q),
+                                     "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/%s/assets/%s" % (tag, _q)]
+                            _du, _data = _win7_fetch_first(_urls, 9.0)
+                            if not _data:
+                                return None
+                            if hashlib.sha256(_data).hexdigest().lower() != _want:
+                                return None
+                            try:
+                                os.makedirs(os.path.dirname(_fp), exist_ok=True)
+                                _tmp = _fp + ".cloudtmp"
+                                with open(_tmp, "wb") as _fh:
+                                    _fh.write(_data)
+                                os.replace(_tmp, _fp)
+                                return _rel
+                            except Exception:
+                                return None
+                        with _cf.ThreadPoolExecutor(max_workers=4) as _ex:
+                            for _r in _ex.map(_fix_img, _todo):
+                                if _r:
+                                    img_changed.append(_r)
+                                else:
+                                    res["failed"].append("图片下载失败")
+                    res["images_changed"] = img_changed
+        except Exception:
+            pass
+        if res["changed"] or img_changed:
+            _p1 = ("系统文件 %d 个（%s）" % (len(res["changed"]), "、".join(res["changed"]))) if res["changed"] else ""
+            _p2 = ("图片 %d 张（%s%s）" % (len(img_changed), "、".join(img_changed[:6]), " 等" if len(img_changed) > 6 else "")) if img_changed else ""
+            res["msg"] = "开机云端校验：本地与云端不一致，已从云端覆盖：%s%s" % (_p1, ("；" if _p1 and _p2 else "") + _p2)
             res["reexec"] = "win7.py" in res["changed"]
             try:
                 with open(os.path.join(winxp_data_dir(), "云端覆盖提示.json"), "w", encoding="utf-8") as fh:
-                    json.dump(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), changed=res["changed"], failed=res["failed"],
-                                   version=ver, msg=res["msg"]), fh, ensure_ascii=False)
+                    json.dump(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), changed=res["changed"], failed=res["failed"][:20],
+                                   images_changed=(res.get("images_changed") or [])[:50], version=ver, msg=res["msg"]), fh, ensure_ascii=False)
             except Exception:
                 pass
             try:

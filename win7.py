@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.60"
+VERSION = "2.61"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -19341,11 +19341,22 @@ def build_taskbarset(win, opts):
     vmute = tk.BooleanVar(value=bool(app.save.get("notify_mute", False)))
     tk.Checkbutton(body, text="显示任务栏时钟", variable=vclock, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Checkbutton(body, text="静音通知气泡（仍记录到操作中心）", variable=vmute, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
+    tk.Label(body, text="跳转列表固定程序", bg="#FFFFFF", fg="#163A70", font=F(9, True), anchor="w").pack(fill="x", pady=(6, 0))
+    _pins_now = list(app.save.get("pinned_apps") or ["ie", "wmp", "notepad", "explorer", "cmd", "control"])
+    _pin_vars = []
+    _pin_row = tk.Frame(body, bg="#FFFFFF"); _pin_row.pack(fill="x")
+    for _aid in ("ie", "wmp", "notepad", "explorer", "cmd", "control", "calc", "paint"):
+        _v = tk.BooleanVar(value=_aid in _pins_now)
+        _nm = str(APP_REG.get(_aid, {}).get("title") or _aid).replace("Microsoft ", "").replace("Windows ", "")[:8]
+        tk.Checkbutton(_pin_row, text=_nm, variable=_v, bg="#FFFFFF", font=F(8), anchor="w").pack(side="left", padx=1)
+        _pin_vars.append((_aid, _v))
     tk.Checkbutton(body, text="使用 24 小时制", variable=v24, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     tk.Checkbutton(body, text="显示秒数", variable=vsec, bg="#FFFFFF", font=F(9), anchor="w").pack(fill="x")
     def apply_tb():
         app.save["clock_24h"] = bool(v24.get()); app.save["clock_seconds"] = bool(vsec.get()); app.save["taskbar_clock"] = bool(vclock.get())
-        app.save["notify_mute"] = bool(vmute.get()); app.persist(force=True); app.notify("任务栏", "任务栏设置已应用")
+        app.save["notify_mute"] = bool(vmute.get())
+        app.save["pinned_apps"] = [aid for aid, v in _pin_vars if v.get()] or ["ie", "wmp", "notepad", "explorer", "cmd", "control"]
+        app.persist(force=True); app.notify("任务栏", "任务栏设置已应用")
     XPButton(body, "应用", command=apply_tb, width=80, height=28).pack(side="bottom", anchor="e", pady=4)
 
 

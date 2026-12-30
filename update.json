@@ -1,15 +1,15 @@
 {
- "version": "2.60",
+ "version": "2.61",
  "date": "2026-12-30",
- "notes": "任务栏属性新增“静音通知气泡”开关：开启后不再弹出右下角气泡，但通知仍记录到操作中心历史。",
- "size": 301276,
- "sha256": "6ffb541e1d82bf0920b09bb75a717b620868c8109d71e526550fd14ae83a7948",
- "asset": "updates/Win7-2.59-to-2.60-patch.zip",
+ "notes": "任务栏和开始菜单属性新增“跳转列表固定程序”勾选：可自定义任务栏跳转列表里固定的应用（IE/WMP/记事本/资源管理器/CMD/控制面板/计算器/画图）。",
+ "size": 301665,
+ "sha256": "4ed7b6855aa76d19274a499751dd8648aea966b5151f6330aadab096b31fb737",
+ "asset": "updates/Win7-2.60-to-2.61-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.60/updates/Win7-2.59-to-2.60-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.59-to-2.60-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.59-to-2.60-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.59-to-2.60-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.61/updates/Win7-2.60-to-2.61-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.60-to-2.61-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.60-to-2.61-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.60-to-2.61-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.60",
+   "date": "2026-12-30",
+   "notes": "任务栏属性新增“静音通知气泡”开关：开启后不再弹出右下角气泡，但通知仍记录到操作中心历史。"
+  },
   {
    "version": "2.59",
    "date": "2026-12-30",

@@ -1,2 +1,2 @@
-欢迎使用 Windows 7 独立版 V2.77！
-Windows Update 支持清空历史。
+欢迎使用 Windows 7 独立版 V2.78！
+记事本状态栏新增字符数统计。

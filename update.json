@@ -1,15 +1,15 @@
 {
- "version": "2.77",
+ "version": "2.78",
  "date": "2026-12-30",
- "notes": "Windows Update 页面新增“清空历史”按钮，清空后保存并即时刷新列表。",
- "size": 305559,
- "sha256": "57a4ac3990701d6dc9e4e2b06b7cd68ebceaff35a1c909a8b06f065d70e4bcc3",
- "asset": "updates/Win7-2.76-to-2.77-patch.zip",
+ "notes": "记事本状态栏新增实时字符数统计，输入、删除、移动光标时同步更新“第 X 行，第 Y 列 | 字符数：N”。",
+ "size": 305773,
+ "sha256": "76253601a4aee99383f1de91184f8d6d8a2a925f0338d4ccc87dfbcd396affdb",
+ "asset": "updates/Win7-2.77-to-2.78-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.77/updates/Win7-2.76-to-2.77-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.76-to-2.77-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.76-to-2.77-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.76-to-2.77-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.78/updates/Win7-2.77-to-2.78-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.77-to-2.78-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.77-to-2.78-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.77-to-2.78-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.77",
+   "date": "2026-12-30",
+   "notes": "Windows Update 页面新增“清空历史”按钮，清空后保存并即时刷新列表。"
+  },
   {
    "version": "2.76",
    "date": "2026-12-30",

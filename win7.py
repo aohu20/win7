@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.77"
+VERSION = "2.78"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -3974,12 +3974,13 @@ def build_notepad(win, opts):
 
     def cursor_pos(e=None):
         ln, col = text.index("insert").split(".")
-        stat_lbl.configure(text="第 %d 行，第 %d 列" % (int(ln), int(col) + 1))
+        stat_lbl.configure(text="第 %d 行，第 %d 列  |  字符数：%d" % (int(ln), int(col) + 1, len(text.get("1.0", "end-1c"))))
 
     def on_mod(e=None):
         if text.edit_modified():
             st["dirty"] = True
             text.edit_modified(False)
+            cursor_pos()
 
     def text_right(e):
         rx = e.x_root - app.root.winfo_rootx()

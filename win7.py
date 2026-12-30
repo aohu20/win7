@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.64"
+VERSION = "2.65"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5569,8 +5569,23 @@ def build_cmd(win, opts):
         if cmd == "shutdown":
             app.show_shutdown_dialog()
             return None
-        if cmd == "systeminfo" or cmd == "ver":
-            pass
+        if cmd == "ver":
+            out("")
+            out("Microsoft Windows [版本 6.1.7601]")
+            out("")
+            return None
+        if cmd == "whoami":
+            out("win7-pc\\administrator")
+            return None
+        if cmd == "hostname":
+            out("WIN7-PC")
+            return None
+        if cmd == "date":
+            out("当前日期: %s" % time.strftime("%Y/%m/%d"))
+            return None
+        if cmd == "time":
+            out("当前时间: %s" % time.strftime("%H:%M:%S.00"))
+            return None
         if cmd in app_open:
             app.open_app(app_open[cmd])
             return None

@@ -1,15 +1,15 @@
 {
- "version": "2.64",
+ "version": "2.65",
  "date": "2026-12-30",
- "notes": "Windows 搜索增强：同时搜索内置应用与应用商店已安装应用，匹配结果优先显示最近使用程序，输入框按 Down 进入结果列表、Enter 直接打开。",
- "size": 302554,
- "sha256": "624b558f505be1358e6ed30f54333918287122b5844b09aab661a879fd3c9345",
- "asset": "updates/Win7-2.63-to-2.64-patch.zip",
+ "notes": "命令提示符补齐基础命令：ver 输出版本号、whoami、hostname、date、time；修复原 ver 分支为空的问题。",
+ "size": 302734,
+ "sha256": "39d70e5491f7d37e4164951c13c1be05b13d93655513eb49f89dc3be29b1df28",
+ "asset": "updates/Win7-2.64-to-2.65-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.64/updates/Win7-2.63-to-2.64-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.63-to-2.64-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.63-to-2.64-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.63-to-2.64-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.65/updates/Win7-2.64-to-2.65-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.64-to-2.65-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.64-to-2.65-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.64-to-2.65-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.64",
+   "date": "2026-12-30",
+   "notes": "Windows 搜索增强：同时搜索内置应用与应用商店已安装应用，匹配结果优先显示最近使用程序，输入框按 Down 进入结果列表、Enter 直接打开。"
+  },
   {
    "version": "2.63",
    "date": "2026-12-30",

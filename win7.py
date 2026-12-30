@@ -24,7 +24,7 @@ import urllib.request
 from html.parser import HTMLParser
 from tkinter import font as tkfont
 
-VERSION = "2.39"
+VERSION = "2.40"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6116,7 +6116,8 @@ def _ai_file_ok(path, size, sha):
 def _ai_wheel_urls(name):
     enc = urllib.parse.quote(name)
     base = "https://github.com/aohu20/win7/releases/download/v2.38/"
-    return ["https://ghfast.top/" + base + enc, base + enc]
+    return ["https://ghproxy.net/" + base + enc, "https://gh-proxy.com/" + base + enc,
+            "https://ghfast.top/" + base + enc, base + enc]
 
 
 def ai_runtime_fetch_wheels(status=None):

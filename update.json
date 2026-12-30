@@ -1,15 +1,15 @@
 {
-  "version": "2.39",
+  "version": "2.40",
   "date": "2026-12-30",
-  "notes": "AI 运行库下载提速：缺失的兼容 wheels 改为 ghfast.top 与 GitHub Release 双源并行测速，选最快源后 4 线程 HTTP Range 分片下载，失败只重下分片，合并后校验大小与 SHA256，再离线安装；启动输出区实时显示组件名、百分比与 MB 进度；仅加速下载失败时才回退阿里云镜像与 PyPI 官方源。",
-  "size": 12135014,
-  "sha256": "c78f4b367cc7d2c67430fab6b4ce326a1bfcce15089f2fe30573b4e1a6dca809",
-  "asset": "updates/Win7-2.38-to-2.39-patch.zip",
+  "notes": "AI 运行库下载加速源扩充为 ghproxy.net、gh-proxy.com、ghfast.top 与 GitHub 直连四路并发测速，自动选择最快且支持 Range 分片的源，单源故障自动切换；保持 4 线程分片下载、分片重试、SHA256 校验与离线安装。",
+  "size": 251492,
+  "sha256": "b33ee511a8a0476ae9b9837f3da62b4c24a07f65d319bddf52ecef25b147b5f6",
+  "asset": "updates/Win7-2.39-to-2.40-patch.zip",
   "urls": [
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.39/updates/Win7-2.38-to-2.39-patch.zip",
-    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.38-to-2.39-patch.zip",
-    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.38-to-2.39-patch.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.38-to-2.39-patch.zip"
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.40/updates/Win7-2.39-to-2.40-patch.zip",
+    "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.39-to-2.40-patch.zip",
+    "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.39-to-2.40-patch.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.39-to-2.40-patch.zip"
   ],
   "full_asset": "Win7-2.1-part1.zip",
   "full_size": 10964529373,
@@ -52,6 +52,11 @@
     }
   ],
   "history": [
+    {
+      "version": "2.39",
+      "date": "2026-12-30",
+      "notes": "AI 运行库下载提速：缺失的兼容 wheels 改为 ghfast.top 与 GitHub Release 双源并行测速，选最快源后 4 线程 HTTP Range 分片下载，失败只重下分片，合并后校验大小与 SHA256，再离线安装；启动输出区实时显示组件名、百分比与 MB 进度；仅加速下载失败时才回退阿里云镜像与 PyPI 官方源。"
+    },
     {
       "version": "2.38",
       "date": "2026-12-30",

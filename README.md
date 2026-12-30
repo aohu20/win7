@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V2.39）
+# Windows 7 模拟器（独立云端版 · V2.40）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,11 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V2.40 更新（加速源扩充）
+
+- AI 运行库下载源扩充为 `ghproxy.net`、`gh-proxy.com`、`ghfast.top` 与 GitHub 直连四路并发测速，自动选最快且支持 Range 分片的源，单源故障自动切换。
+- 其余下载加速逻辑与 V2.39 一致：4 线程分片、失败只重下分片、合并校验大小与 SHA256。
 
 ## V2.39 更新（AI 运行库下载提速）
 

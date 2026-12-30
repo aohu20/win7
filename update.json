@@ -1,15 +1,15 @@
 {
- "version": "2.63",
+ "version": "2.64",
  "date": "2026-12-30",
- "notes": "桌面日历小工具支持鼠标拖动，位置自动保存并随启动恢复。",
- "size": 302149,
- "sha256": "c9a69efd5eb5d3f046923196d58e3e733e557fe5e1a981e2b9a08c7134d89443",
- "asset": "updates/Win7-2.62-to-2.63-patch.zip",
+ "notes": "Windows 搜索增强：同时搜索内置应用与应用商店已安装应用，匹配结果优先显示最近使用程序，输入框按 Down 进入结果列表、Enter 直接打开。",
+ "size": 302554,
+ "sha256": "624b558f505be1358e6ed30f54333918287122b5844b09aab661a879fd3c9345",
+ "asset": "updates/Win7-2.63-to-2.64-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.63/updates/Win7-2.62-to-2.63-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.62-to-2.63-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.62-to-2.63-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.62-to-2.63-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.64/updates/Win7-2.63-to-2.64-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.63-to-2.64-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.63-to-2.64-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.63-to-2.64-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.63",
+   "date": "2026-12-30",
+   "notes": "桌面日历小工具支持鼠标拖动，位置自动保存并随启动恢复。"
+  },
   {
    "version": "2.62",
    "date": "2026-12-30",

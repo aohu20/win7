@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.63"
+VERSION = "2.64"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -17396,8 +17396,15 @@ def build_wsearch(win, opts):
         lb.delete(0, "end"); results.clear()
         if not q:
             status.configure(text="输入关键词开始搜索"); return
-        for aid, d in APP_REG.items():
-            t = str(d.get("title") or "")
+        _rows = [(str(d.get("title") or aid), aid) for aid, d in APP_REG.items()]
+        try:
+            for _sid, _meta in win7_store_installed().items():
+                _rows.append((str(_meta.get("name") or _sid), "__store__" + _sid))
+        except Exception:
+            pass
+        _recent = [x for x in (app.save.get("recent_apps") or []) if isinstance(x, str)]
+        _rows.sort(key=lambda r: (0 if q in r[0].lower() or q in r[1].lower() else 1, _recent.index(r[1]) if r[1] in _recent else 99))
+        for t, aid in _rows:
             if q in t.lower() or q in aid.lower():
                 results.append(("app", aid, t)); lb.insert("end", "[程序] " + t)
         for n, p in w7_tool_files(app):
@@ -17408,7 +17415,14 @@ def build_wsearch(win, opts):
         s = lb.curselection()
         if not s: return
         kind, target, _n = results[s[0]]
-        if kind == "app": app.open_app(target)
+        if kind == "app":
+            if target.startswith("__store__"):
+                try:
+                    win7_store_launch(app, win7_store_installed().get(target[len("__store__"):]))
+                except Exception:
+                    pass
+            else:
+                app.open_app(target)
         else:
             ext = os.path.splitext(target)[1].lower()
             if ext in W7_IMAGE_EXT:
@@ -17418,7 +17432,9 @@ def build_wsearch(win, opts):
             else:
                 app.open_app("notepad", path=target)
     ent.bind("<Return>", search)
+    ent.bind("<Down>", lambda e: (lb.focus_set(), lb.selection_set(0)) if results else None)
     lb.bind("<Double-Button-1>", open_sel)
+    lb.bind("<Return>", open_sel)
     XPButton(top, "搜索", command=search, width=64, height=25).pack(side="left", padx=2)
     enter_help = tk.Label(body, text="可搜索：记事本、画图、控制面板、磁盘清理，以及模拟器中的文档、图片、音乐和视频", bg="#F3F6FA", fg="#6B7C90", font=F(8), anchor="w")
     enter_help.pack(fill="x", pady=(4, 0))

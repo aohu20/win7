@@ -1,15 +1,15 @@
 {
- "version": "2.74",
+ "version": "2.75",
  "date": "2026-12-30",
- "notes": "系统信息补充显示区域格式、屏幕保护类型与等待时间，均读取控制面板当前设置。",
- "size": 304959,
- "sha256": "d72fb62ef1f4932e0b8ce12e71aa02de8195945660bf3b227928c024400c80ef",
- "asset": "updates/Win7-2.73-to-2.74-patch.zip",
+ "notes": "资源管理器的“我的文档/我的图片/我的音乐”也接入隐藏属性过滤：隐藏文件与点文件在未开启“显示隐藏文件”时不再显示。",
+ "size": 305220,
+ "sha256": "aac3354ba2e2d1ab6dcee913559bd1b2ef5852743f24885c34aa60ea3d1b909c",
+ "asset": "updates/Win7-2.74-to-2.75-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.74/updates/Win7-2.73-to-2.74-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.73-to-2.74-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.73-to-2.74-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.73-to-2.74-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.75/updates/Win7-2.74-to-2.75-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.74-to-2.75-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.74-to-2.75-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.74-to-2.75-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.74",
+   "date": "2026-12-30",
+   "notes": "系统信息补充显示区域格式、屏幕保护类型与等待时间，均读取控制面板当前设置。"
+  },
   {
    "version": "2.73",
    "date": "2026-12-30",

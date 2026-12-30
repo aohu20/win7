@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.74"
+VERSION = "2.75"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5757,8 +5757,14 @@ def build_explorer(win, opts):
                 items = [dict(type="empty", label="此文件夹为空。")]
         elif k == "mydocs":
             try:
+                _sv = app.save or {}
+                _hid = [os.path.abspath(x) for x in (_sv.get("file_hidden") or [])]
                 for n in sorted(os.listdir(app.doc_dir())):
                     p = os.path.join(app.doc_dir(), n)
+                    if n.startswith(".") and not _sv.get("show_hidden", False):
+                        continue
+                    if os.path.abspath(p) in _hid and not _sv.get("show_hidden", False):
+                        continue
                     if os.path.isfile(p):
                         items.append(dict(type="item", label=n, icon="txt", detail=p, fs=p,
                                           action=lambda pp=p: app.open_app("notepad", path=pp)))
@@ -5766,8 +5772,14 @@ def build_explorer(win, opts):
                 pass
         elif k == "mypics":
             try:
+                _sv = app.save or {}
+                _hid = [os.path.abspath(x) for x in (_sv.get("file_hidden") or [])]
                 for n in sorted(os.listdir(app.pics_dir())):
                     p = os.path.join(app.pics_dir(), n)
+                    if n.startswith(".") and not _sv.get("show_hidden", False):
+                        continue
+                    if os.path.abspath(p) in _hid and not _sv.get("show_hidden", False):
+                        continue
                     if os.path.isfile(p):
                         items.append(dict(type="item", label=n, icon="pics", detail=p, fs=p,
                                           action=lambda pp=p: app.open_app("imageviewer", path=pp, force_new=True)))
@@ -5775,8 +5787,14 @@ def build_explorer(win, opts):
                 pass
         elif k == "mymusic":
             try:
+                _sv = app.save or {}
+                _hid = [os.path.abspath(x) for x in (_sv.get("file_hidden") or [])]
                 for n in sorted(os.listdir(app.music_dir())):
                     p = os.path.join(app.music_dir(), n)
+                    if n.startswith(".") and not _sv.get("show_hidden", False):
+                        continue
+                    if os.path.abspath(p) in _hid and not _sv.get("show_hidden", False):
+                        continue
                     if os.path.isfile(p):
                         items.append(dict(type="item", label=n, icon="media", detail=p + "\n双击用 Windows Media Player 播放", fs=p,
                                           action=lambda pp=p: app.open_app("wmp", path=pp, force_new=True)))

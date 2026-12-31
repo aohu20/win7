@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.93"
+VERSION = "2.94"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2025,6 +2025,16 @@ class Taskbar:
         _jump = []
         for _aid in _pins:
             _jump.append(dict(label=str(APP_REG[_aid].get("title") or _aid), icon=str(APP_REG[_aid].get("icon") or "gear"), cmd=lambda a=_aid: app.open_app(a)))
+        try:
+            _rdocs = [p for p in (app.save.get("recent_docs") or []) if os.path.exists(p)][:6]
+        except Exception:
+            _rdocs = []
+        if _rdocs:
+            _jump.append(dict(sep=True))
+            _jump.append(dict(label="最近使用的文档", cmd=lambda: None))
+            for _p in _rdocs:
+                _jump.append(dict(label=os.path.basename(_p)[:26], icon="txt",
+                                  cmd=lambda pp=_p: app.open_app("notepad", path=pp) if pp.lower().endswith((".txt", ".md", ".log", ".ini")) else app.open_app("imageviewer", path=pp, force_new=True)))
         if _rec:
             _jump.append(dict(sep=True))
             _jump.append(dict(label="最近使用的程序", cmd=lambda: None))
@@ -2742,7 +2752,7 @@ class Win7StartMenu:
             hits.append((8, y, L - 6, y + h, dict(kind=kind, label=label, icon=icon, cb=cb)))
             y += h
         hits.append((10, H - 54, L - 10, H - 18, dict(kind="allprog", label="所有程序", icon="run", sub=self._all_programs)))
-        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="search", cb=lambda: win7_start_search(self.app))))
+        hits.append((10, H - 96, L - 10, H - 62, dict(kind="search", label="搜索程序和文件", icon="search", cb=lambda: self.show_inline_search(""))))
         y = 80
         for kind, label, icon, cb in self._right:
             hits.append((L + 4, y, W - 8, y + 32, dict(kind=kind, label=label, icon=icon, cb=cb)))
@@ -2767,7 +2777,7 @@ class Win7StartMenu:
         self.c.bind("<Button-1>", self._click)
         self.c.bind("<Leave>", self._leave)
         self.c.bind("<Escape>", lambda e: self.hide())
-        self.c.bind("<KeyPress>", lambda e: (win7_start_search(self.app) if (e.char and e.char.isprintable() and e.char.strip()) else None))
+        self.c.bind("<KeyPress>", lambda e: (self.show_inline_search(e.char) if (e.char and e.char.isprintable() and e.char.strip()) else None))
         try:
             self.c.focus_set()
         except Exception:
@@ -2783,11 +2793,97 @@ class Win7StartMenu:
         app.raise_chrome()
         play_sound("start")
 
+    def show_inline_search(self, initial=""):
+        app = self.app
+        if self.c is None:
+            return
+        try:
+            if getattr(self, "_sframe", None) is not None:
+                self._sframe.destroy()
+        except Exception:
+            pass
+        fr = tk.Frame(app.root, bg="#FFFFFF", highlightbackground="#3C7FE0", highlightthickness=2)
+        fr.place(x=self.x + 8, y=self.y + self.H - 136, width=self.W - 16, height=128)
+        self._sframe = fr
+        ent = tk.Entry(fr, font=F(10), bg="#FFFFFF", relief="flat", highlightthickness=1, highlightbackground="#B8CCE0")
+        ent.pack(fill="x", padx=4, pady=(4, 2))
+        if initial:
+            ent.insert(0, initial)
+        lb = tk.Listbox(fr, font=F(9), bg="#FFFFFF", selectbackground="#316AC5", selectforeground="#FFFFFF",
+                        highlightthickness=0, activestyle="none", height=5)
+        lb.pack(fill="both", expand=True, padx=4, pady=(0, 4))
+        rows = []
+        try:
+            for aid, meta in APP_REG.items():
+                rows.append(("程序", str(meta.get("title") or aid), lambda a=aid: app.open_app(a)))
+        except Exception:
+            pass
+        try:
+            for pth in (app.save.get("recent_docs") or [])[:8]:
+                if os.path.isfile(pth):
+                    nm0 = os.path.basename(pth)
+                    rows.append(("最近", nm0, lambda pp=pth: app.open_app("notepad" if pp.lower().endswith((".txt", ".md", ".log", ".ini")) else "imageviewer", path=pp, force_new=True)))
+        except Exception:
+            pass
+        try:
+            for _root, _dirs, _fs in os.walk(app.doc_dir()):
+                for fn in _fs[:120]:
+                    fp = os.path.join(_root, fn)
+                    rows.append(("文件", fn, lambda pp=fp: app.open_app("notepad", path=pp)))
+        except Exception:
+            pass
+        cur_rows = []
+
+        def refresh(*_):
+            q = ent.get().strip().lower()
+            lb.delete(0, "end"); cur_rows.clear()
+            for cat, label, fn in rows:
+                if q and q not in label.lower() and q not in cat:
+                    continue
+                if any(x[1] == label and x[0] == cat for x in cur_rows):
+                    continue
+                cur_rows.append((cat, label, fn))
+                lb.insert("end", "[%s]  %s" % (cat, label))
+                if len(cur_rows) >= 60:
+                    break
+            if cur_rows:
+                lb.selection_set(0)
+
+        def open_sel(e=None):
+            sel = lb.curselection()
+            if not sel or not cur_rows:
+                return "break"
+            fn = cur_rows[sel[0]][2]
+            try:
+                fr.destroy()
+            except Exception:
+                pass
+            self._sframe = None
+            self.hide()
+            app.root.after(10, fn)
+            return "break"
+
+        ent.bind("<KeyRelease>", refresh)
+        ent.bind("<Return>", open_sel)
+        ent.bind("<Down>", lambda e: (lb.focus_set(), lb.selection_set(0)))
+        lb.bind("<Return>", open_sel)
+        lb.bind("<Double-Button-1>", open_sel)
+        fr.bind("<Escape>", lambda e: (fr.destroy(), setattr(self, "_sframe", None)))
+        ent.bind("<Escape>", lambda e: (fr.destroy(), setattr(self, "_sframe", None)))
+        refresh()
+        ent.focus_set()
+
     def hide(self):
         if not self.visible:
             return
         self.visible = False
         self._close_sub()
+        try:
+            if getattr(self, "_sframe", None) is not None:
+                self._sframe.destroy()
+        except Exception:
+            pass
+        self._sframe = None
         if self._sub_after:
             try:
                 self.app.root.after_cancel(self._sub_after)
@@ -4182,6 +4278,10 @@ def build_notepad(win, opts):
             st["path"] = path
             st["dirty"] = False
             update_title()
+            try:
+                app.add_recent_doc(path)
+            except Exception:
+                pass
             return True
         msgbox(app, "记事本", "无法保存文件：\n" + path, "error")
         return False
@@ -17457,7 +17557,24 @@ def build_eventviewer(win, opts):
                ("警告", "系统", "网络适配器协商速率 100 Mbps"), ("信息", "系统", "Windows Update 自动检查已启用")):
         events.append(it)
     shown = []
+    def reload_events():
+        events.clear()
+        try:
+            if os.path.isfile(logp):
+                for ln in open(logp, "r", encoding="utf-8", errors="ignore").read().splitlines()[-40:]:
+                    lvl = "错误" if ("错误" in ln or "Error" in ln or "异常" in ln) else ("警告" if ("警告" in ln or "超时" in ln) else "信息")
+                    events.append((lvl, "系统", ln[:240]))
+        except Exception:
+            pass
+        try:
+            for _ev in reversed((app.save.get("eventlog") or [])[-120:]):
+                _t = str(_ev.get("time", "")); _src = str(_ev.get("source", "系统")); _msg = str(_ev.get("msg", ""))
+                _lvl = "错误" if ("失败" in _msg or "错误" in _msg) else ("警告" if "警告" in _msg else "信息")
+                events.append((_lvl, _src, (_t + " " + _msg)[:240]))
+        except Exception:
+            pass
     def fill():
+        reload_events()
         lb.delete(0, "end"); shown.clear()
         f = filter_var.get()
         for lvl, src, msg in events:
@@ -17466,6 +17583,17 @@ def build_eventviewer(win, opts):
             lb.insert("end", "[%s] %s  %s" % (lvl, src, msg[:60]))
         if shown:
             lb.selection_set(0); show(0)
+        status.configure(text="事件查看器 · 共 %d 条事件" % len(shown))
+    def export_log():
+        try:
+            outp = os.path.join(app.doc_dir(), "事件日志_%s.txt" % time.strftime("%Y%m%d_%H%M%S"))
+            with open(outp, "w", encoding="utf-8") as fh:
+                for lvl, src, msg in shown:
+                    fh.write("[%s] %s  %s\n" % (lvl, src, msg))
+            status.configure(text="已导出：" + outp)
+            msgbox(app, "事件查看器", "已导出 %d 条事件到：\n%s" % (len(shown), outp), "info")
+        except Exception as exc:
+            msgbox(app, "事件查看器", "导出失败：" + str(exc), "error")
     def show(i):
         if i < 0 or i >= len(shown): return
         lvl, src, msg = shown[i]
@@ -17473,6 +17601,7 @@ def build_eventviewer(win, opts):
         detail.insert("end", "级别：%s\\n来源：%s\\n记录时间：%s\\n\\n%s\\n" % (lvl, src, time.strftime("%Y-%m-%d %H:%M:%S"), msg))
     lb.bind("<<ListboxSelect>>", lambda e: show(lb.curselection()[0] if lb.curselection() else -1))
     XPButton(top, "刷新", command=fill, width=52, height=22).pack(side="right", padx=2)
+    XPButton(top, "导出", command=export_log, width=52, height=22).pack(side="right", padx=2)
     fill()
     status.configure(text="事件查看器 · 共 %d 条事件" % len(events))
 
@@ -23174,12 +23303,12 @@ class XPApp:
         # clickable user items redrawn with filled transparent-ish rect
         for i, u in enumerate(users):
             cx = x0 + i * 220
-            c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="#1B3A5C", outline="#5FA5E8", width=1)
+            rid = c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="#1B3A5C", outline="#5FA5E8", width=1)
             c.create_oval(cx - 30, 140, cx + 30, 200, fill="#EAF4FF", outline="#7FB0E0")
             c.create_oval(cx - 15, 150, cx + 15, 180, fill="#7FA6CC", outline="")
             c.create_text(cx, 222, text=str(u.get("name") or "用户"), fill="#FFFFFF", font=F(10, True))
             c.create_text(cx, 246, text=str(u.get("type") or "管理员") + ("  🔒" if u.get("pw") else ""), fill="#BFD8F2", font=F(8))
-            c.tag_bind(c.find_all()[-3], "<Button-1>", lambda e, uu=u: choose(uu))
+            c.tag_bind(rid, "<Button-1>", lambda e, uu=u: choose(uu))
         c.bind("<Escape>", close)
         c.bind("<Button-1>", lambda e: None)
         c.focus_set()
@@ -23574,6 +23703,18 @@ class XPApp:
         c.bind("<Button-1>", click)
 
     # ---- windows
+    def add_recent_doc(self, path):
+        try:
+            p = os.path.abspath(str(path or ""))
+            if not p or not os.path.exists(p):
+                return
+            lst = [x for x in (self.save.get("recent_docs") or []) if x != p]
+            lst.insert(0, p)
+            self.save["recent_docs"] = lst[:12]
+            self.persist()
+        except Exception:
+            pass
+
     def open_app(self, app_id, **opts):
         d = APP_REG[app_id]
         _pol = (self.save or {}).get("gpedit") or {}
@@ -23639,6 +23780,8 @@ class XPApp:
             pass
         try:
             self.log_event("应用程序", "打开程序：%s" % str(d.get("title") or app_id))
+            if opts.get("path") and os.path.exists(str(opts.get("path"))):
+                self.add_recent_doc(opts.get("path"))
         except Exception:
             pass
         return win

@@ -1,15 +1,15 @@
 {
- "version": "2.93",
+ "version": "2.94",
  "date": "2026-12-30",
- "notes": "任务栏缩略图新增“关闭”与“桌面预览”按钮（Aero Peek 临时隐藏窗口）；窗口打开增加滑入动画并可在设置中关闭；开始菜单电源菜单新增“切换用户”，支持选择账户与密码验证。",
- "size": 318897,
- "sha256": "8cf1514964cef0445c2844d9b8eb7da84cbc024af821a732c8cf1df5ba028af7",
- "asset": "updates/Win7-2.92-to-2.93-patch.zip",
+ "notes": "修复切换用户界面头像点击区域；开始菜单新增内联即时搜索（程序/最近文档/我的文档文件实时过滤并回车打开）；跳转列表显示最近使用的文档；事件查看器刷新时重新加载日志并支持导出文本。",
+ "size": 320558,
+ "sha256": "1652dfd1ab828b7257922e714aab8cd84b3e34ae46788bcad577d1e3b3f0eee0",
+ "asset": "updates/Win7-2.93-to-2.94-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.93/updates/Win7-2.92-to-2.93-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.92-to-2.93-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.92-to-2.93-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.92-to-2.93-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.94/updates/Win7-2.93-to-2.94-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.93-to-2.94-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.93-to-2.94-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.93-to-2.94-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.93",
+   "date": "2026-12-30",
+   "notes": "任务栏缩略图新增“关闭”与“桌面预览”按钮（Aero Peek 临时隐藏窗口）；窗口打开增加滑入动画并可在设置中关闭；开始菜单电源菜单新增“切换用户”，支持选择账户与密码验证。"
+  },
   {
    "version": "2.92",
    "date": "2026-12-30",

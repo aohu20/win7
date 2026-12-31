@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.42"
+VERSION = "3.43"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22561,6 +22561,58 @@ def backup_dir():
     return d
 
 
+BACKUP_MAX_COUNT = 10
+BACKUP_MAX_TOTAL_BYTES = 1024 * 1024 * 1024
+
+
+def backup_enforce_limits(protect=None):
+    removed = []
+    try:
+        d = backup_dir()
+        items = []
+        for nm in os.listdir(d):
+            if not nm.lower().endswith(".zip"):
+                continue
+            fp = os.path.join(d, nm)
+            try:
+                if not os.path.isfile(fp):
+                    continue
+                meta = _backup_meta_read(fp) or {}
+                kind = backup_kind_from_meta(meta)
+                limit = backup_retention_seconds(kind)
+                try:
+                    ts = float(meta.get("ts") or os.path.getmtime(fp))
+                    exp = float(meta.get("expires_ts") or 0) or (ts + limit)
+                except Exception:
+                    exp = os.path.getmtime(fp) + limit
+                items.append({"nm": nm, "fp": fp, "exp": exp, "size": os.path.getsize(fp), "mtime": os.path.getmtime(fp)})
+            except Exception:
+                pass
+        def _drop(pick):
+            items.sort(key=lambda x: (x["exp"], x["mtime"]))
+            for it in items:
+                if it["nm"] == protect:
+                    continue
+                try:
+                    os.remove(it["fp"])
+                    removed.append(it["nm"])
+                    items.remove(it)
+                    return True
+                except Exception:
+                    items.remove(it)
+                    return True
+            return False
+        while len(items) > BACKUP_MAX_COUNT:
+            if not _drop(None):
+                break
+        while sum(x["size"] for x in items) > BACKUP_MAX_TOTAL_BYTES and len(items) > 1:
+            if not _drop(None):
+                break
+    except Exception:
+        pass
+    return removed
+
+
 def backup_purge_expired(now=None):
     """Delete expired backups according to each backup kind's retention."""
     now = time.time() if now is None else now
@@ -22584,6 +22636,10 @@ def backup_purge_expired(now=None):
                 removed.append(nm)
         except Exception:
             pass
+    try:
+        removed.extend(backup_enforce_limits())
+    except Exception:
+        pass
     return removed
 
 
@@ -22766,6 +22822,10 @@ def _backup_create_inner(app=None, note="", purge=True, skip_heavy=False, kind="
                             pass
         size = os.path.getsize(tmp)
         os.replace(tmp, path)
+        try:
+            backup_enforce_limits(protect=name)
+        except Exception:
+            pass
     except Exception as exc:
         try:
             if os.path.exists(tmp):

@@ -1,15 +1,15 @@
 {
- "version": "3.42",
+ "version": "3.43",
  "date": "2026-12-30",
- "notes": "修复崩溃上报：等待云端 HTTP 200 校验并读取通知 ID，确认成功/失败后再等 3 秒自动重启（原 3.41 仅版本号无实际改动，此处补齐）；修复关机卡死与显示异常：关机备份与挂起更新改到后台线程执行并轮询完成，不再阻塞界面；使用下载素材时不再叠加旧光晕和徽标，重启直接 restart_self 不再停在启动屏。",
- "size": 357893,
- "sha256": "127f05e8a94f23024d4af6813a92307c91bb85d4d5b7f3020bfcbedfa9e282d0",
- "asset": "updates/Win7-3.41-to-3.42-patch.zip",
+ "notes": "备份存储新增容量限制：最多保留 10 个备份且总体积不超过 1GB（1024MB），超出后按“最快过期优先”（到期时间最早，其次创建时间最早）依次删除旧备份；新建/列出备份时自动清理，并保护刚创建的新备份不被误删。",
+ "size": 358674,
+ "sha256": "604b6f3ebf008e5af37eae3f889931330ceca9762568d77445a6d7cdacc2083a",
+ "asset": "updates/Win7-3.42-to-3.43-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.42/updates/Win7-3.41-to-3.42-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.41-to-3.42-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.41-to-3.42-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.41-to-3.42-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.43/updates/Win7-3.42-to-3.43-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.42-to-3.43-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.42-to-3.43-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.42-to-3.43-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.42",
+   "date": "2026-12-30",
+   "notes": "修复崩溃上报：等待云端 HTTP 200 校验并读取通知 ID，确认成功/失败后再等 3 秒自动重启（原 3.41 仅版本号无实际改动，此处补齐）；修复关机卡死与显示异常：关机备份与挂起更新改到后台线程执行并轮询完成，不再阻塞界面；使用下载素材时不再叠加旧光晕和徽标，重启直接 restart_self 不再停在启动屏。"
+  },
   {
    "version": "3.41",
    "date": "2026-12-30",

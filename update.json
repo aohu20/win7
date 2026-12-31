@@ -1,15 +1,15 @@
 {
- "version": "3.56",
+ "version": "3.57",
  "date": "2026-12-30",
- "notes": "文件夹图标统一为 Windows 7 风格：当素材缺失时 draw_icon 的 folder 兜底绘制从带白色纸张的 XP 样式改为 Win7 扁平黄色文件夹（无白纸）；更新补丁同步携带 assets/icons7 下 folder/folderopen/newfolder 全尺寸 PNG，确保本机完整显示 Win7 文件夹图标。",
- "size": 959499,
- "sha256": "599d6b8673775ef753025c281a7c26bd10d16a5d1c32106665f26b46639514e7",
- "asset": "updates/Win7-3.55-to-3.56-patch.zip",
+ "notes": "win7.py 文件夹图标兜底绘制修正为 Win7 扁平黄色文件夹（去除白纸），此前 V3.56 仅升级版本与补丁素材；补丁携带 folder/folderopen/newfolder 全尺寸 PNG。",
+ "size": 959656,
+ "sha256": "5a2b6daac92f6f0f4dd36271855f0c54f325c1a94cd3b046638e5bd174010427",
+ "asset": "updates/Win7-3.56-to-3.57-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.56/updates/Win7-3.55-to-3.56-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.55-to-3.56-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.55-to-3.56-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.55-to-3.56-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.57/updates/Win7-3.56-to-3.57-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.56-to-3.57-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.56-to-3.57-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.56-to-3.57-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.56",
+   "date": "2026-12-30",
+   "notes": "文件夹图标统一为 Windows 7 风格：当素材缺失时 draw_icon 的 folder 兜底绘制从带白色纸张的 XP 样式改为 Win7 扁平黄色文件夹（无白纸）；更新补丁同步携带 assets/icons7 下 folder/folderopen/newfolder 全尺寸 PNG，确保本机完整显示 Win7 文件夹图标。"
+  },
   {
    "version": "3.55",
    "date": "2026-12-30",

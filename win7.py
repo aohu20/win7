@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.56"
+VERSION = "3.57"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -618,12 +618,12 @@ def draw_icon(c, x, y, s, kind, tags=()):
         rect(8, 41, 32, 45, "#B9C0C7", "#8A9098")
 
     elif kind == "folder":
-        poly([(3, 10), (17, 10), (21, 15), (45, 15), (45, 41), (3, 41)], "#E0A100", "#A67600")
-        rect(14, 5, 35, 23, "#FFFFFF", "#8A8A8A")
-        line(17, 10, 31, 10, "#9BB4D4")
-        line(17, 14, 31, 14, "#9BB4D4")
-        rect(3, 20, 45, 41, "#FFD45E", "#C08A00")
-        rect(5, 22, 43, 24, "#FFE99E")
+        poly([(4, 9), (16, 9), (20, 13), (43, 13), (43, 40), (4, 40)], "#C9951E", "#8A6A12")
+        rect(6, 11, 40, 17, "#F0C24A")
+        rect(6, 16, 42, 40, "#F7D45A", "#B88914")
+        rect(8, 18, 40, 24, "#FFE58C")
+        rect(8, 25, 40, 38, "#F2C94C")
+        line(8, 25, 40, 25, "#E0B23E")
 
     elif kind == "docs":
         poly([(3, 10), (17, 10), (21, 15), (45, 15), (45, 41), (3, 41)], "#E0A100", "#A67600")

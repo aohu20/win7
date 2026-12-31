@@ -1,15 +1,15 @@
 {
- "version": "3.12",
+ "version": "3.13",
  "date": "2026-12-30",
- "notes": "新增“画图（打开图片/编辑/另存 JPEG/透明通道）”、“计算器（长度/重量单位换算、日期差与工作日、日期加减天数）”、“记事本（多标签页、30 秒自动保存草稿、异常退出恢复、启动恢复标签页）”。",
- "size": 344635,
- "sha256": "eb7a67f75a4dbe42949237f09f9bb9cc4bb1b6e3bf521f00c57ba91f751e7977",
- "asset": "updates/Win7-3.11-to-3.12-patch.zip",
+ "notes": "新增“媒体播放器（0.5/1.5/2.0 倍速、SRT 字幕自动加载与描边）”、“IE（多标签、收藏夹 HTML 导入导出、下载队列暂停继续与断点续传）”、“事件查看器（清空日志、最近 1 小时/24 小时/仅警告错误筛选、导出 CSV）”。",
+ "size": 345627,
+ "sha256": "5315a443a561548faa4eb25a019b6125cee373b89c5646d23f7edc4688594dd0",
+ "asset": "updates/Win7-3.12-to-3.13-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.12/updates/Win7-3.11-to-3.12-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.11-to-3.12-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.11-to-3.12-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.11-to-3.12-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.13/updates/Win7-3.12-to-3.13-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.12-to-3.13-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.12-to-3.13-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.12-to-3.13-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.12",
+   "date": "2026-12-30",
+   "notes": "新增“画图（打开图片/编辑/另存 JPEG/透明通道）”、“计算器（长度/重量单位换算、日期差与工作日、日期加减天数）”、“记事本（多标签页、30 秒自动保存草稿、异常退出恢复、启动恢复标签页）”。"
+  },
   {
    "version": "3.11",
    "date": "2026-12-30",

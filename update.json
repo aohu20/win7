@@ -1,15 +1,15 @@
 {
- "version": "3.40",
+ "version": "3.41",
  "date": "2026-12-30",
- "notes": "新增真实崩溃处理：未捕获异常（主线程、子线程、Tk 回调）弹出标准蓝屏界面（STOP: 0x000000EA + 异常摘要），自动生成崩溃报告保存到 诊断/crash_时间.txt，后台线程上传云端 ntfy 主题 aohu20-win7-crash，6 秒后自动重启程序；safe_mode 与截图模式不触发。",
- "size": 356593,
- "sha256": "7078b469ec210a6114cd9a35f91013e75d4370d5719d09b88c6c06472832278f",
- "asset": "updates/Win7-3.39-to-3.40-patch.zip",
+ "notes": "修复崩溃上报流程：等待云端 HTTP 200 校验成功（读取通知 ID）或失败/超时后再显示结果，并固定等待 3 秒才自动重启；修复关机卡死与显示异常：关机备份/挂起更新改到后台线程执行并轮询完成，不再阻塞界面导致卡死，使用下载素材时不再叠加旧的图形和徽标，重启直接执行 restart_self，避免 show_boot(None) 停在启动屏。",
+ "size": 357119,
+ "sha256": "ef58ce8c21d782eeb24cee4581feb399270a9ceb67c39e4844e469d2f73219a1",
+ "asset": "updates/Win7-3.40-to-3.41-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.40/updates/Win7-3.39-to-3.40-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.39-to-3.40-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.39-to-3.40-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.39-to-3.40-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.41/updates/Win7-3.40-to-3.41-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.40-to-3.41-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.40-to-3.41-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.40-to-3.41-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.40",
+   "date": "2026-12-30",
+   "notes": "新增真实崩溃处理：未捕获异常（主线程、子线程、Tk 回调）弹出标准蓝屏界面（STOP: 0x000000EA + 异常摘要），自动生成崩溃报告保存到 诊断/crash_时间.txt，后台线程上传云端 ntfy 主题 aohu20-win7-crash，6 秒后自动重启程序；safe_mode 与截图模式不触发。"
+  },
   {
    "version": "3.39",
    "date": "2026-12-30",

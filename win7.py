@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.59"
+VERSION = "3.60"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2254,6 +2254,12 @@ class Taskbar:
     def _tick(self):
         if not self.app.running:
             return
+        try:
+            if self.app.root.state() == "iconic":
+                self._tick_id = self.app.root.after(2000, self._tick)
+                return
+        except Exception:
+            pass
         _sv = getattr(self.app, "save", {}) or {}
         if _sv.get("clock_seconds"):
             t = time.strftime("%H:%M:%S" if _sv.get("clock_24h", True) else "%I:%M:%S %p")
@@ -3581,6 +3587,8 @@ class Desktop:
         self.show_icons = True
         self._pos = {}
         self._slideshow_id = None
+        self._wall_key = None
+        self._reload_job = None
         self.draw_wallpaper()
         self.reload_icons()
         self.restart_slideshow()
@@ -3615,9 +3623,13 @@ class Desktop:
         self._slideshow_id = self.app.root.after(interval * 1000, step)
 
     def draw_wallpaper(self):
+        key = (self.wallpaper, int(self.app.W), int(self.app.H))
+        if self._wall_key == key and self.c.find_withtag("wall"):
+            return
         self.c.delete("wall")
         draw_wallpaper(self.c, self.app.W, self.app.H, self.wallpaper)
         self.c.tag_lower("wall")
+        self._wall_key = key
 
     def _defs(self):
         app = self.app
@@ -3733,7 +3745,18 @@ class Desktop:
             return sorted(icons, key=tkey)
         return icons
 
-    def reload_icons(self):
+    def reload_icons(self, _now=False):
+        if not _now and self.icons:
+            try:
+                if self._reload_job is None:
+                    self._reload_job = self.app.root.after(20, self._run_reload_icons)
+                return
+            except Exception:
+                pass
+        self._run_reload_icons()
+
+    def _run_reload_icons(self):
+        self._reload_job = None
         cw, ch, sz = self._grid_metrics()
         rows = self._grid_rows()
         icons = self._sort_icons(self._defs())
@@ -4096,8 +4119,8 @@ class Desktop:
 
     def set_wallpaper(self, kind):
         self.wallpaper = kind
+        self._wall_key = None
         self.draw_wallpaper()
-        self.redraw_icons()
         self.app.persist()
 
 # ---------------------------------------------------------------- shared helpers
@@ -23668,33 +23691,16 @@ class XPApp:
             path = ""
         try:
             W, H = self.W, self.H
-            c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2A7A")
+            c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#000000")
             c.place(x=0, y=0, width=W, height=H)
             top_widget(c)
             _bs = asset_photo(c, "img/bsod_win7.jpg", W, H)
             if _bs is not None:
                 c.create_image(0, 0, anchor="nw", image=_bs)
-            else:
-                c.create_rectangle(0, 0, W, H, fill="#0A2A7A", outline="")
-                en = ("A problem has been detected and Windows has been shut down to prevent damage to your computer.\n\n"
-                      "The system encountered an unexpected error: %s: %s\n\n"
-                      "Technical information:\n\n*** STOP: 0x000000EA (0x%08X, 0x00000000, 0x00000000, 0x00000000)" % (
-                          getattr(exc_type, "__name__", "Exception"), str(exc)[:120], (abs(hash(str(exc))) & 0xFFFFFFFF)))
-                if path:
-                    en += "\n本地报告：" + path
-                c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
-            _stid = None
-            if _bs is None:
-                _stid = c.create_text(int(W * 0.02), H - 24, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(9))
             _t0 = time.time()
             def _wait_crash():
                 st = WIN7_CRASH_STATE
                 if st.get("done") or time.time() - _t0 > 12:
-                    ok = bool(st.get("ok"))
-                    msg = ("崩溃报告已上传并校验成功（%s），正在重新启动…" % st.get("detail", "")) if ok else ("崩溃报告上传未确认（%s），本地已保存，正在重新启动…" % (st.get("detail") or "超时"))
-                    try:
-                        if _stid is not None: c.itemconfigure(_stid, text=msg)
-                    except Exception: pass
                     self.root.after(0, lambda: self._crash_reboot())
                     return
                 try: self.root.after(200, _wait_crash)
@@ -25054,64 +25060,19 @@ class XPApp:
         except Exception:
             _u = {"name": "Administrator", "pw": ""}
         W, H = self.W, self.H
-        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2342")
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#000000")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c); self._login_c = c
         _lg = asset_photo(c, "img/login_win7.jpg", W, H)
         if _lg is not None:
             c.create_image(0, 0, anchor="nw", image=_lg)
-            def _asset_login(e=None):
-                if self._login_c is not c: return
-                c.destroy(); self._login_c = None
-                self.log_event("系统", "用户 %s 登录成功" % _u.get("name"))
-                self.notify("欢迎", "欢迎回来，%s" % _u.get("name"))
-                self.raise_chrome(); self.bring_self_to_front()
-            c.bind("<Button-1>", _asset_login); c.bind("<Return>", _asset_login); c.focus_set()
-            return
-        else:
-            draw_dark_wallpaper(c, W, H, "win7", tint="#0B2B55", alpha=0.8, bright=0.85)
-        c.create_oval(W // 2 - 46, H // 2 - 150, W // 2 + 46, H // 2 - 58, fill="#2E74C8", outline="#CFE8FF", width=2)
-        c.create_oval(W // 2 - 20, H // 2 - 130, W // 2 + 20, H // 2 - 90, fill="#EAF4FF", outline="")
-        c.create_text(W // 2, H // 2 - 32, text=str(_u.get("name") or "Administrator"), fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
-        pw = str(_u.get("pw") or "")
-        msg_id = c.create_text(W // 2, H // 2 + 96, text="", fill="#FFD2C8", font=F(9))
-        ent = None
-        if pw:
-            c.create_text(W // 2, H // 2 - 4, text="输入密码登录", fill="#E6F2FF", font=F(10))
-            c.create_rectangle(W // 2 - 140, H // 2 + 18, W // 2 + 140, H // 2 + 50, fill="#FFFFFF", outline="#BFE0FF")
-            ent = tk.Entry(c, font=F(12), bg="#FFFFFF", fg="#111111", bd=0, highlightthickness=0, show="●")
-            ent.place(x=W // 2 - 134, y=H // 2 + 22, width=268, height=24)
-        else:
-            c.create_text(W // 2, H // 2 - 2, text="按 Enter 或单击登录", fill="#E6F2FF", font=F(11))
-        def finish():
-            if self._login_c is not c:
-                return
-            try:
-                if ent is not None:
-                    ent.destroy()
-            except Exception:
-                pass
+        def _asset_login(e=None):
+            if self._login_c is not c: return
             c.destroy(); self._login_c = None
             self.log_event("系统", "用户 %s 登录成功" % _u.get("name"))
             self.notify("欢迎", "欢迎回来，%s" % _u.get("name"))
             self.raise_chrome(); self.bring_self_to_front()
-        def attempt(e=None):
-            if pw:
-                if ent is not None and ent.get() == pw:
-                    finish()
-                else:
-                    try:
-                        c.itemconfigure(msg_id, text="密码不正确，请重试。")
-                        ent.delete(0, "end"); ent.focus_set()
-                    except Exception:
-                        pass
-            else:
-                finish()
-        if pw:
-            c.bind("<Return>", attempt); ent.bind("<Return>", attempt)
-            c.after(100, lambda: (ent.focus_set() if ent is not None and ent.winfo_exists() else None))
-        else:
-            c.bind("<Button-1>", attempt); c.bind("<Return>", attempt); c.focus_set()
+        c.bind("<Button-1>", _asset_login); c.bind("<Return>", _asset_login); c.focus_set()
 
     def switch_user(self):
         try:
@@ -25126,66 +25087,27 @@ class XPApp:
         except Exception:
             users = [{"name": "Administrator", "pw": ""}]
         W, H = self.W, self.H
-        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#12253D")
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#000000")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         _im = asset_photo(c, "img/switch_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-            def _asset_close(e=None):
-                c.destroy(); self.raise_chrome(); self.bring_self_to_front()
-            def _asset_pick(e=None):
-                u = users[0] if users else {"name": "Administrator", "pw": ""}
-                _pw = str(u.get("pw") or "")
-                if _pw:
-                    def _ok(vals):
-                        if (vals[0] if vals else "") == _pw:
-                            _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
-                        else:
-                            self.msgbox("切换用户", "密码不正确。", "error")
-                    win7_prompt(self, "切换用户", [("密码:", "")], _ok)
-                else:
-                    _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
-            c.bind("<Button-1>", _asset_pick); c.bind("<Return>", _asset_pick); c.bind("<Escape>", _asset_close); c.focus_set()
-            return
-        else:
-            draw_dark_wallpaper(c, W, H, "win7", tint="#0A2342", alpha=0.85, bright=0.7)
-        c.create_text(W // 2, 54, text="选择要切换的用户", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
-        x0 = W // 2 - len(users) * 110 + 110
-        for i, u in enumerate(users):
-            cx = x0 + i * 220
-            c.create_oval(cx - 44, 130, cx + 44, 218, fill="#2E74C8", outline="#CFE8FF", width=2)
-            c.create_oval(cx - 18, 154, cx + 18, 190, fill="#EAF4FF", outline="")
-            c.create_text(cx, 236, text=str(u.get("name") or "用户"), fill="#FFFFFF", font=F(11, True))
-            c.create_text(cx, 258, text=str(u.get("type") or "管理员"), fill="#BFD8F2", font=F(8))
-            c.tag_bind(c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="", outline="", width=1), "<Button-1>", lambda e, uu=u: choose(uu))
-            # rectangle transparent doesn't catch events; add big invisible oval instead
-        c.create_text(W // 2, H - 60, text="单击用户头像切换 · 按 Esc 取消", fill="#CFE6FF", font=F(9))
-        def close(e=None):
+        def _asset_close(e=None):
             c.destroy(); self.raise_chrome(); self.bring_self_to_front()
-        def choose(u):
-            pw = str(u.get("pw") or "")
-            if pw:
-                def ok(vals):
-                    if (vals[0] if vals else "") == pw:
-                        close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+        def _asset_pick(e=None):
+            u = users[0] if users else {"name": "Administrator", "pw": ""}
+            _pw = str(u.get("pw") or "")
+            if _pw:
+                def _ok(vals):
+                    if (vals[0] if vals else "") == _pw:
+                        _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
                     else:
                         self.msgbox("切换用户", "密码不正确。", "error")
-                win7_prompt(self, "切换用户", [("密码:", "")], ok)
+                win7_prompt(self, "切换用户", [("密码:", "")], _ok)
             else:
-                close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
-        # clickable user items redrawn with filled transparent-ish rect
-        for i, u in enumerate(users):
-            cx = x0 + i * 220
-            rid = c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="#1B3A5C", outline="#5FA5E8", width=1)
-            c.create_oval(cx - 30, 140, cx + 30, 200, fill="#EAF4FF", outline="#7FB0E0")
-            c.create_oval(cx - 15, 150, cx + 15, 180, fill="#7FA6CC", outline="")
-            c.create_text(cx, 222, text=str(u.get("name") or "用户"), fill="#FFFFFF", font=F(10, True))
-            c.create_text(cx, 246, text=str(u.get("type") or "管理员") + ("  🔒" if u.get("pw") else ""), fill="#BFD8F2", font=F(8))
-            c.tag_bind(rid, "<Button-1>", lambda e, uu=u: choose(uu))
-        c.bind("<Escape>", close)
-        c.bind("<Button-1>", lambda e: None)
-        c.focus_set()
+                _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+        c.bind("<Button-1>", _asset_pick); c.bind("<Return>", _asset_pick); c.bind("<Escape>", _asset_close); c.focus_set()
 
     def lock_screen(self):
         if getattr(self, "_lock_c", None) is not None:
@@ -25198,96 +25120,33 @@ class XPApp:
             pass
         self.log_event("安全", "工作站已锁定")
         W, H = self.W, self.H
-        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2342")
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#000000")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         self._lock_c = c
         _im = asset_photo(c, "img/lock_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-            _pw0 = ""
-            try:
-                _up, _ud = w7_tool_store(self, "用户账户", {})
-                _us = (_ud or {}).get("users") or []
-                if _us and isinstance(_us[0], dict): _pw0 = str(_us[0].get("pw") or "")
-            except Exception: pass
-            def _asset_unlock(e=None):
-                def _done():
-                    if self._lock_c is not c: return
-                    c.destroy(); self._lock_c = None
-                    self.log_event("安全", "工作站已解锁")
-                    self.raise_chrome(); self.bring_self_to_front()
-                if not _pw0:
-                    _done(); return
-                def _ok(vals):
-                    if (vals[0] if vals else "") == _pw0: _done()
-                    else: self.msgbox("解锁", "密码不正确。", "error")
-                win7_prompt(self, "解锁", [("密码:", "")], _ok)
-            c.bind("<Button-1>", _asset_unlock); c.bind("<Return>", _asset_unlock); c.focus_set()
-            return
-        else:
-            draw_dark_wallpaper(c, W, H, "win7", tint="#061C38", alpha=0.78, bright=0.8)
-        draw_user(c, W // 2 - 44, H // 2 - 150, 88)
-        c.create_text(W // 2, H // 2 - 42, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
-        c.create_text(W // 2, H // 2 - 14, text=time.strftime("%H:%M  %Y-%m-%d"), fill="#CFE6FF", font=F(11))
-        pw = ""
+        _pw0 = ""
         try:
             _up, _ud = w7_tool_store(self, "用户账户", {})
             _us = (_ud or {}).get("users") or []
-            if _us and isinstance(_us[0], dict):
-                pw = str(_us[0].get("pw") or "")
+            if _us and isinstance(_us[0], dict): _pw0 = str(_us[0].get("pw") or "")
         except Exception:
-            pw = ""
-        pw_entry = None
-        msg_id = None
-        if pw:
-            c.create_text(W // 2, H // 2 + 26, text="输入密码解锁", fill="#E6F2FF", font=F(11))
-            c.create_rectangle(W // 2 - 150, H // 2 + 52, W // 2 + 150, H // 2 + 86, fill="#FFFFFF", outline="#BFE0FF")
-            pw_entry = tk.Entry(c, font=F(12), bg="#FFFFFF", fg="#111111", bd=0, highlightthickness=0, show="●")
-            pw_entry.place(x=W // 2 - 144, y=H // 2 + 56, width=288, height=26)
-            msg_id = c.create_text(W // 2, H // 2 + 104, text="", fill="#FFD2C8", font=F(9))
-            c.create_polygon(W // 2 - 80, H // 2 + 124, W // 2 + 80, H // 2 + 124, W // 2 + 90, H // 2 + 160, W // 2 - 90, H // 2 + 160,
-                             fill="#2E7CD6", outline="#BFE0FF", width=2, smooth=True)
-            c.create_text(W // 2, H // 2 + 142, text="解 锁", fill="#FFFFFF", font=F(11, True))
-        else:
-            c.create_text(W // 2, H // 2 + 30, text="已锁定 · 单击或按 Enter 解锁", fill="#E6F2FF", font=F(11))
-            c.create_polygon(W // 2 - 80, H // 2 + 62, W // 2 + 80, H // 2 + 62, W // 2 + 90, H // 2 + 100, W // 2 - 90, H // 2 + 100,
-                             fill="#2E7CD6", outline="#BFE0FF", width=2, smooth=True)
-            c.create_text(W // 2, H // 2 + 81, text="解 锁", fill="#FFFFFF", font=F(11, True))
-
-        def do_unlock(e=None):
-            if self._lock_c is not c:
-                return
-            if pw:
-                got = pw_entry.get() if pw_entry is not None else ""
-                if got != pw:
-                    try:
-                        c.itemconfigure(msg_id, text="密码不正确，请重试。")
-                        pw_entry.delete(0, "end")
-                        pw_entry.focus_set()
-                    except Exception:
-                        pass
-                    return
-            try:
-                if pw_entry is not None:
-                    pw_entry.destroy()
-            except Exception:
-                pass
-            c.destroy()
-            self._lock_c = None
-            self.log_event("安全", "工作站已解锁")
-            self.raise_chrome(); self.bring_self_to_front()
-
-        if pw:
-            c.bind("<Button-1>", lambda e: (pw_entry.focus_set() if pw_entry is not None else None))
-            c.bind("<Return>", do_unlock)
-            if pw_entry is not None:
-                pw_entry.bind("<Return>", do_unlock)
-            c.after(80, lambda: (pw_entry.focus_set() if pw_entry is not None and pw_entry.winfo_exists() else None))
-        else:
-            c.bind("<Button-1>", do_unlock)
-            c.bind("<Return>", do_unlock)
-            c.focus_set()
+            pass
+        def _asset_unlock(e=None):
+            def _done():
+                if self._lock_c is not c: return
+                c.destroy(); self._lock_c = None
+                self.log_event("安全", "工作站已解锁")
+                self.raise_chrome(); self.bring_self_to_front()
+            if not _pw0:
+                _done(); return
+            def _ok(vals):
+                if (vals[0] if vals else "") == _pw0: _done()
+                else: self.msgbox("解锁", "密码不正确。", "error")
+            win7_prompt(self, "解锁", [("密码:", "")], _ok)
+        c.bind("<Button-1>", _asset_unlock); c.bind("<Return>", _asset_unlock); c.focus_set()
 
     def alt_tab_cycle(self):
         wins = [w for w in self.mgr.wins if w.alive and w.state != "min"]
@@ -25882,51 +25741,18 @@ class XPApp:
         top_widget(c)
         self._welcome = c
         play_sound("logoff")
-        bg_kind = "win7hd12" if os.path.isfile(os.path.join(assets_root(), "wallpaper", "win7hd12.jpg")) else "win7"
-        if not draw_dark_wallpaper(c, W, H, bg_kind, tint="#061C38", alpha=0.72, bright=0.86):
-            c.create_rectangle(0, 0, W, H, fill="#0A2342", outline="")
-        for y in range(H):
-            c.create_line(0, y, W, y, fill=grad_color([(0.0, "#071C36"), (0.55, "#0B2748"), (1.0, "#04101F")], y / float(max(1, H - 1))),
-                          stipple="gray25")
-        top_widget(c)
-        try:
-            self.root.after(40, lambda: self._welcome is c and top_widget(c))
-        except Exception:
-            pass
-        draw_win7_flag(c, 44, 42, 38)
-        c.create_text(74, 34, text="Windows 7 Ultimate", anchor="w", fill="#FFFFFF", font=(UI_FONT, 17, "bold"))
-        c.create_text(74, 56, text="独立云端版 · Build 7601: Service Pack 1", anchor="w", fill="#CFE6FF", font=F(9))
-        cx, cy = W // 2, int(H * 0.42)
-        c.create_rectangle(cx - 130, cy - 118, cx + 130, cy + 42, fill="#102F54", outline="#9CC9F5", width=2)
-        draw_user(c, cx - 40, cy - 100, 80)
-        c.create_text(cx, cy + 8, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 20, "bold"))
-        c.create_text(cx, cy + 30, text="管理员账户", fill="#BFD8F2", font=F(8))
-        c.create_text(cx, cy + 68, text="要开始，请单击此处登录", fill="#E6F2FF", font=F(11))
-        c.create_polygon(rr_points(cx - 58, cy + 92, cx + 58, cy + 124, 10, 4), fill="#2E7CD6", outline="#BFE0FF",
-                         width=2, smooth=True)
-        c.create_text(cx, cy + 108, text="登 录", fill="#FFFFFF", font=F(10, True))
-        c.create_line(0, H - 76, W, H - 76, fill="#6FA3D8")
-        c.create_text(28, H - 40, text="轻松访问", anchor="w", fill="#DCEBFF", font=F(9))
-        c.create_text(W - 28, H - 40, text="Windows 7 · 独立云端版 V2.31", anchor="e", fill="#BFD8F2", font=F(8))
-
+        _bg = asset_photo(c, "img/welcome_win7.jpg", W, H) or asset_photo(c, "img/switch_win7.jpg", W, H)
+        if _bg is not None:
+            c.create_image(0, 0, anchor="nw", image=_bg)
         def login(e=None):
             if self._welcome is not c:
                 return
             play_sound("logon")
             c.delete("all")
-            _im = asset_photo(c, "img/welcome_win7.jpg", W, H)
-            if _im is not None:
-                c.create_image(0, 0, anchor="nw", image=_im)
-            else:
-                for y in range(H):
-                    c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
-                                                              y / float(H - 1)))
-                draw_win7_flag(c, W // 2, H // 2 - 52, 112, glow=True)
-                top_widget(c)
-                c.create_text(W // 2, H // 2 + 44, text="欢迎", fill="#FFFFFF", font=(UI_FONT, 24))
-                c.create_text(W // 2, H // 2 + 80, text="正在准备桌面...", fill="#BFD8F2", font=F(10))
+            _w = asset_photo(c, "img/welcome_win7.jpg", W, H)
+            if _w is not None:
+                c.create_image(0, 0, anchor="nw", image=_w)
             self.root.after(900, self._finish_login)
-
         c.bind("<Button-1>", login)
         c.bind("<Return>", login)
         c.focus_set()
@@ -25962,155 +25788,73 @@ class XPApp:
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         self._shutdown_c = c
-        c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-        pw, ph = 446, 306
-        px = (W - pw) // 2
-        py = (H - ph) // 2 - 10
         _sdw, _sdh = 620, 349
         _sd = asset_photo(c, "img/shutdown_dialog.jpg", _sdw, _sdh)
-        if _sd is not None:
-            _cy = int(H * 0.44)
-            c.create_image(W // 2, _cy, image=_sd)
-            _dx = W // 2 - _sdw // 2
-            _dy = _cy - _sdh // 2
-            _sx = _sdw / 508.0
-            _sy = _sdh / 286.0
-            _rows = [(167, 180, "cancel"), (182, 194, "cancel"), (196, 207, "restart"),
-                     (209, 220, "standby"), (222, 233, "standby"), (235, 245, "off")]
-            _hits = []
-            for _y0, _y1, _key in _rows:
-                _hits.append((_dx + int(88 * _sx), _dy + int(_y0 * _sy), _dx + int(405 * _sx), _dy + int(_y1 * _sy), _key))
-            _hl = c.create_rectangle(0, 0, 0, 0, fill="#3B9CFF", stipple="gray25", outline="#FFFFFF", width=2, state="hidden")
-            _hover = {"row": None}
-            def _row_at(e):
-                for _i, (_x0, _y0, _x1, _y1, _k) in enumerate(_hits):
-                    if _x0 <= e.x <= _x1 and _y0 <= e.y <= _y1:
-                        return _i
-                return None
-            def _on_move(e):
-                i = _row_at(e)
-                if i == _hover["row"]:
-                    return
-                _hover["row"] = i
-                if i is None:
-                    c.itemconfigure(_hl, state="hidden")
-                else:
-                    x0, y0, x1, y1, _k = _hits[i]
-                    c.coords(_hl, x0, y0, x1, y1)
-                    c.itemconfigure(_hl, state="normal", fill="#3B9CFF", stipple="gray25", outline="#FFFFFF")
-                    c.tag_raise(_hl)
-            def _on_leave(e=None):
-                _hover["row"] = None
+        c.bind("<Escape>", lambda e: self.cancel_shutdown())
+        if _sd is None:
+            return
+        _cy = int(H * 0.44)
+        c.create_image(W // 2, _cy, image=_sd)
+        _dx = W // 2 - _sdw // 2
+        _dy = _cy - _sdh // 2
+        _sx = _sdw / 508.0
+        _sy = _sdh / 286.0
+        _rows = [(167, 180, "cancel"), (182, 194, "cancel"), (196, 207, "restart"),
+                 (209, 220, "standby"), (222, 233, "standby"), (235, 245, "off")]
+        _hits = []
+        for _y0, _y1, _key in _rows:
+            _hits.append((_dx + int(88 * _sx), _dy + int(_y0 * _sy), _dx + int(405 * _sx), _dy + int(_y1 * _sy), _key))
+        _hl = c.create_rectangle(0, 0, 0, 0, fill="#3B9CFF", stipple="gray25", outline="#FFFFFF", width=2, state="hidden")
+        _hover = {"row": None}
+        def _row_at(e):
+            for _i, (_x0, _y0, _x1, _y1, _k) in enumerate(_hits):
+                if _x0 <= e.x <= _x1 and _y0 <= e.y <= _y1:
+                    return _i
+            return None
+        def _on_move(e):
+            i = _row_at(e)
+            if i == _hover["row"]:
+                return
+            _hover["row"] = i
+            if i is None:
                 c.itemconfigure(_hl, state="hidden")
-            def _do_key(key):
-                if key == "cancel":
-                    self.cancel_shutdown()
-                elif key == "standby":
-                    self.do_standby()
-                elif key == "off":
-                    self.power_off(False)
-                elif key == "restart":
-                    self.power_off(True)
-            def _on_press(e):
-                i = _row_at(e)
-                if i is None:
-                    return
+            else:
                 x0, y0, x1, y1, _k = _hits[i]
                 c.coords(_hl, x0, y0, x1, y1)
-                c.itemconfigure(_hl, state="normal", fill="#FFD54A", stipple="gray50", outline="#FFFFFF")
+                c.itemconfigure(_hl, state="normal", fill="#3B9CFF", stipple="gray25", outline="#FFFFFF")
                 c.tag_raise(_hl)
-                c._pressed = _k
-            def _on_release(e):
-                k = getattr(c, "_pressed", None)
-                c._pressed = None
-                if k is not None:
-                    try: self.root.after(40, lambda kk=k: _do_key(kk))
-                    except Exception: _do_key(k)
-            c.bind("<Motion>", _on_move)
-            c.bind("<Leave>", _on_leave)
-            c.bind("<ButtonPress-1>", _on_press)
-            c.bind("<ButtonRelease-1>", _on_release)
-            c.bind("<Escape>", lambda e: self.cancel_shutdown())
-            c.configure(cursor="hand2")
-            return
-            return
-        if _sd is None:
-            _alt = asset_photo(c, "img/boot_win7.jpg", W, H)
-            if _alt is not None:
-                c.create_image(0, 0, anchor="nw", image=_alt)
-                c._hits = [(W // 2 - 160, H // 2 - 40, W // 2 + 160, H // 2 + 10, "off"),
-                           (W // 2 - 160, H // 2 + 10, W // 2 + 160, H // 2 + 60, "restart"),
-                           (W // 2 - 160, H // 2 + 60, W // 2 + 160, H // 2 + 110, "standby")]
-                def _alt_click(e):
-                    for x0, y0, x1, y1, key in c._hits:
-                        if x0 <= e.x <= x1 and y0 <= e.y <= y1:
-                            if key == "off": self.power_off(False)
-                            elif key == "restart": self.power_off(True)
-                            elif key == "standby": self.do_standby()
-                            return
-                    self.cancel_shutdown()
-                c.bind("<Button-1>", _alt_click); c.bind("<Escape>", lambda e: self.cancel_shutdown()); return
-        if _sd is not None:
-            c.create_image(W // 2, int(H * 0.40), image=_sd)
-            pw, ph = _sdw, 260
-            px = (W - pw) // 2
-            py = int(H * 0.40) + _sdh // 2 + 14
-            ys = py + 44
-        else:
-            grad_round(c, px, py, px + pw, py + 48, 9, [(0.0, "#5A9EF9"), (0.4, "#2E74EA"), (1.0, "#1B58D2")],
-                       outline="#7FB2FF")
-            grad_round(c, px, py + 40, px + pw, py + ph, 7, [(0.0, "#3F80DE"), (0.25, "#2F69CC"), (1.0, "#153D8A")],
-                       outline="#0E2F6E")
-            c.create_text(px + 18, py + 24, text="关闭 Windows", anchor="w", fill="#FFFFFF", font=F(13, True))
-            ys = py + 138
-        opts = [("standby", "待机(S)", "#E8A31E", "#FFD36A", px + 86),
-                ("off", "关闭计算机(U)", "#D94436", "#FF8A78", px + 223),
-                ("restart", "重新启动(R)", "#3FA83A", "#8FE07F", px + 360)]
-        c._hits = []
-        r = 29
-        for key, label, col, light, cx in opts:
-            c.create_oval(cx - r - 3, ys - r - 3, cx + r + 3, ys + r + 3, fill="#C8C8C8", outline="#6E6E6E")
-            c.create_oval(cx - r, ys - r, cx + r, ys + r, fill=col, outline="")
-            c.create_oval(cx - r + 4, ys - r + 3, cx + r - 8, ys - 2, fill=light, outline="")
-            if key == "standby":
-                c.create_oval(cx - 12, ys - 12, cx + 10, ys + 10, fill="#FFFFFF", outline="")
-                c.create_oval(cx - 4, ys - 15, cx + 16, ys + 5, fill=col, outline="")
+        def _on_leave(e=None):
+            _hover["row"] = None
+            c.itemconfigure(_hl, state="hidden")
+        def _do_key(key):
+            if key == "cancel":
+                self.cancel_shutdown()
+            elif key == "standby":
+                self.do_standby()
             elif key == "off":
-                c.create_arc(cx - 12, ys - 10, cx + 12, ys + 12, start=-60, extent=300, style="arc",
-                             outline="#FFFFFF", width=3)
-                c.create_line(cx, ys - 14, cx, ys - 1, fill="#FFFFFF", width=3)
-            else:
-                c.create_arc(cx - 12, ys - 12, cx + 12, ys + 12, start=40, extent=270, style="arc",
-                             outline="#FFFFFF", width=3)
-                c.create_polygon(cx + 1, ys - 15, cx + 11, ys - 12, cx + 2, ys - 5, fill="#FFFFFF")
-            c.create_text(cx, ys + r + 22, text=label, fill="#FFFFFF", font=F(9))
-            c._hits.append((cx - r - 4, ys - r - 4, cx + r + 4, ys + r + 30, key))
-        cb = XPButton(c, "取消", command=self.cancel_shutdown, width=76)
-        c.create_window(px + pw - 96, py + ph - 38, window=cb, anchor="nw")
-        try:
-            pm = winxp_pending_update()
-        except Exception:
-            pm = None
-        if pm:
-            c.create_text(px + 18, py + ph - 26, text="\u5173\u95ed\u6216\u91cd\u65b0\u542f\u52a8\u65f6\u5c06\u5b89\u88c5\u5df2\u4e0b\u8f7d\u7684\u66f4\u65b0 %s" % pm.get("version"),
-                          anchor="w", fill="#D6E6FF", font=F(8))
-        c._hits.append((px + pw - 98, py + ph - 40, px + pw - 18, py + ph - 12, "cancel"))
-
-        def on_click(e):
-            for x0, y0, x1, y1, key in reversed(c._hits):
-                if x0 <= e.x <= x1 and y0 <= e.y <= y1:
-                    if key == "cancel":
-                        self.cancel_shutdown()
-                    elif key == "standby":
-                        self.do_standby()
-                    elif key == "off":
-                        self.power_off(False)
-                    elif key == "restart":
-                        self.power_off(True)
-                    return
-
-        c.bind("<Button-1>", on_click)
-        c.bind("<Escape>", lambda e: self.cancel_shutdown())
+                self.power_off(False)
+            elif key == "restart":
+                self.power_off(True)
+        def _on_press(e):
+            i = _row_at(e)
+            if i is None:
+                return
+            x0, y0, x1, y1, _k = _hits[i]
+            c.coords(_hl, x0, y0, x1, y1)
+            c.itemconfigure(_hl, state="normal", fill="#FFD54A", stipple="gray50", outline="#FFFFFF")
+            c.tag_raise(_hl)
+            c._pressed = _k
+        def _on_release(e):
+            k = getattr(c, "_pressed", None)
+            c._pressed = None
+            if k is not None:
+                try: self.root.after(40, lambda kk=k: _do_key(kk))
+                except Exception: _do_key(k)
+        c.bind("<Motion>", _on_move)
+        c.bind("<Leave>", _on_leave)
+        c.bind("<ButtonPress-1>", _on_press)
+        c.bind("<ButtonRelease-1>", _on_release)
+        c.configure(cursor="hand2")
 
     def cancel_shutdown(self):
         if self._shutdown_c is not None:
@@ -26130,10 +25874,6 @@ class XPApp:
         if _sb is not None:
             c.create_image(0, 0, anchor="nw", image=_sb)
             c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray75")
-        else:
-            c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-            c.create_text(W // 2, H // 2 - 10, text="正在待机...", fill="#FFFFFF", font=F(15))
-            c.create_text(W // 2, H // 2 + 30, text="单击或按任意键恢复", fill="#888888", font=F(9))
         c.unbind("<Button-1>")
         c.unbind("<Escape>")
 
@@ -26165,38 +25905,16 @@ class XPApp:
         top_widget(c)
         self._power_c = c
         play_sound("shutdown")
-        stops = [(0.0, "#12335C"), (0.45, "#0A1E38"), (1.0, "#020812")]
         _im = asset_photo(c, "img/shutdown_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-        else:
-            for y in range(H):
-                c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
-        cx = W // 2
-        if _im is None:
-            for k in range(14):
-                t = k / 13.0
-                rr = 132 - 90 * t
-                col = lerp("#061426", "#195A9E", t)
-                c.create_oval(cx - rr, H // 2 - 70 - int(rr * 0.72), cx + rr, H // 2 - 70 + int(rr * 0.72),
-                              fill=col, outline="")
-            draw_win7_flag(c, cx, H // 2 - 70, 128)
         pending = None
         try:
             pending = winxp_pending_update()
         except Exception:
             pending = None
-        if _im is None:
-            if pending:
-                c.create_text(cx, H // 2 + 46, text="\u6b63\u5728\u5b89\u88c5\u66f4\u65b0\uff0c\u8bf7\u52ff\u5173\u95ed\u8ba1\u7b97\u673a...",
-                              fill="#FFFFFF", font=F(13))
-            else:
-                c.create_text(cx, H // 2 + 46, text="Windows 正在关机..." if not restart else "Windows 正在重新启动...",
-                              fill="#FFFFFF", font=F(13))
-
+        cx = W // 2
         _prog = None
-        if _im is None:
-            _prog = c.create_text(cx, H - 40, text="正在关闭后台服务并备份…", fill="#BFD8F2", font=F(9))
         _res = {"done": False, "applied": False}
         def _do_backup_async():
             try:
@@ -26636,152 +26354,58 @@ class XPApp:
         top_widget(c)
         if loading:
             dur = None
-        self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style, loading=bool(loading))
+        self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style, loading=bool(loading), prog_fill=None, prog_text=None)
         cx, cy = W // 2, H // 2
         if style == "win7":
-            _bh = H
-            _bw = max(1, int(H * 4.0 / 3.0))
-            _bg = asset_photo(c, "img/boot_win7.jpg", _bw, _bh) if not loading else None
-            if _bg is None and loading:
-                _lbw = max(1, int(H * 456.0 / 811.0))
-                _lbg = asset_photo(c, "img/boot_loading_win7.jpg", _lbw, H)
-                if _lbg is not None:
-                    c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-                    c.create_image(cx, 0, anchor="n", image=_lbg)
-                    def ticklb():
-                        if self._boot is None or self._boot.get("c") is not c:
-                            return
-                        self.root.after(50, ticklb)
-                    ticklb(); return c
-            if _bg is not None:
-                c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-                c.create_image(cx, 0, anchor="n", image=_bg)
-                if loading:
-                    py = H - 92
-                    c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
-                    fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
-                    status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
-                    self._boot["prog_fill"] = fill_id; self._boot["prog_text"] = status_id
-                    self._boot["prog_x"] = (cx - 150, cx + 150); self._boot["prog_y"] = (py, py + 4)
-                def tickbg():
-                    if self._boot is None or self._boot.get("c") is not c:
-                        return
-                    el = time.time() - self._boot["t0"]
-                    if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
-                        then_fn = self._boot.get("then")
-                        self.cancel_boot()
-                        try: self.bring_self_to_front()
-                        except Exception: pass
-                        if then_fn: then_fn()
-                        return
-                    self.root.after(50, tickbg)
-                tickbg()
-                return c
-            c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-            fs = int(round(min(190, max(120, H * 0.22))))
-            fcy = int(H * 0.45)
-            rings = []
-            for k in range(18):
-                t = k / 17.0
-                rr = fs * (1.42 - 0.88 * t)
-                col = lerp("#02050A", "#123E72", t * 0.9)
-                rings.append((c.create_oval(cx - rr, fcy - rr * 0.72, cx + rr, fcy + rr * 0.72,
-                                            fill=col, outline=""), t, rr))
-            c.create_text(cx, int(H * 0.30), text="正在启动 Windows", fill="#F4F9FF", font=("DejaVu Sans", 25))
-            c.create_oval(cx - fs * 0.58, fcy - fs * 0.42, cx + fs * 0.58, fcy + fs * 0.42,
-                          fill="#0E355F", outline="")
-            draw_win7_flag(c, cx, fcy, fs, tags=("bootflag",))
-            sparks = []
-            for k in range(10):
-                ang = k * math.pi / 5.0
-                rr = fs * (0.56 + 0.035 * (k % 3))
-                sx, sy = cx + rr * math.cos(ang), fcy + rr * 0.62 * math.sin(ang)
-                sid = c.create_oval(sx - 2, sy - 2, sx + 2, sy + 2, fill="#D6EEFF", outline="")
-                sparks.append((sid, ang, rr, k))
-            dots = [c.create_oval(cx - 28 + i * 24, int(H * 0.655) - 4, cx - 20 + i * 24, int(H * 0.655) + 4,
-                                  fill="#3A83D6", outline="") for i in range(3)]
             if loading:
-                py = H - 98
-                c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
-                fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
-                status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
-                self._boot["prog_fill"] = fill_id
-                self._boot["prog_text"] = status_id
-                self._boot["prog_x"] = (cx - 150, cx + 150)
-                self._boot["prog_y"] = (py, py + 4)
-            c.create_text(cx, H - 62, text="版权所有 © 2009 Microsoft Corporation", fill="#7F98B5", font=F(9))
-            c.create_text(cx, H - 40, text="Windows 7 Ultimate · 独立云端版 V%s · Python · tkinter" % VERSION, fill="#4F6B8A", font=F(8))
-
-            def tick7():
-                if self._boot is None or self._boot.get("c") is not c:
-                    return
-                el = time.time() - self._boot["t0"]
-                pulse = 0.5 + 0.5 * math.sin(el * 4.2)
-                for i, (gid, t, rr) in enumerate(rings):
-                    try:
-                        col = lerp("#02050A", "#123E72", t * (0.72 + 0.28 * pulse))
-                        c.itemconfigure(gid, fill=col)
-                    except Exception:
-                        pass
-                for sid, ang, rr, k in sparks:
-                    aa = ang + el * 0.55 * (1 if k % 2 == 0 else -1)
-                    sx, sy = cx + rr * math.cos(aa), fcy + rr * 0.62 * math.sin(aa)
-                    c.coords(sid, sx - 2, sy - 2, sx + 2, sy + 2)
-                for i, did in enumerate(dots):
-                    c.itemconfigure(did, fill="#C8E9FF" if int(el * 4) % 3 == i else "#2E6DB5")
-                if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
-                    then_fn = self._boot.get("then")
-                    self.cancel_boot()
-                    try:
-                        self.bring_self_to_front()
-                    except Exception:
-                        pass
-                    if then_fn:
-                        then_fn()
-                    return
-                self.root.after(50, tick7)
-
-            tick7()
-            return c
-        lw = int(min(620, max(320, W * 0.58)))
-        lh = int(round(lw * 349.0 / 571.0))
-        lg = asset_photo(c, "img/boot_logo.jpg", lw, lh)
-        if lg is not None:
-            c.create_image(cx, cy - 24, image=lg)
+                _lbw = max(1, int(H * 456.0 / 811.0))
+                _img = asset_photo(c, "img/boot_loading_win7.jpg", _lbw, H)
+                if _img is None:
+                    _bw = max(1, int(H * 4.0 / 3.0))
+                    _img = asset_photo(c, "img/boot_win7.jpg", _bw, H)
+                if _img is not None:
+                    c.create_image(cx, 0, anchor="n", image=_img)
+            elif dur is not None:
+                _bh = H
+                _bw = max(1, int(H * 4.0 / 3.0))
+                _img = asset_photo(c, "img/boot_win7.jpg", _bw, _bh)
+                if _img is not None:
+                    c.create_image(cx, 0, anchor="n", image=_img)
         else:
-            draw_flag(c, cx - 132, cy - 112, 54)
-            c.create_text(cx - 64, cy - 98, text="Microsoft®", anchor="w", fill="#DADADA", font=("DejaVu Sans", 11))
-            c.create_text(cx - 66, cy - 70, text="Windows", anchor="w", fill="#FFFFFF", font=("DejaVu Sans", 32, "bold italic"))
-            c.create_text(cx - 62, cy - 32, text="xp", anchor="w", fill="#F28C1E", font=("DejaVu Sans", 15, "bold italic"))
-            c.create_text(cx - 124, cy + 2, text="Professional", anchor="w", fill="#C8C8C8", font=("DejaVu Sans", 11))
-        bw, bh = 150, 12
-        bx, by = cx - bw // 2, H - 100
-        c.create_rectangle(bx, by, bx + bw, by + bh, outline="#8A8A8A", fill="#0A0A0A")
-        blocks = [c.create_rectangle(bx + 2, by + 2, bx + 13, by + bh - 2, fill="#2E70D8", outline="") for _ in range(3)]
-        c.create_text(cx, H - 64, text="版权所有 © Microsoft Corporation", fill="#9A9A9A", font=F(9))
-        c.create_text(cx, H - 42, text="Python · tkinter 复刻版", fill="#6E6E6E", font=F(8))
+            lw = int(min(620, max(320, W * 0.58)))
+            lh = int(round(lw * 349.0 / 571.0))
+            lg = asset_photo(c, "img/boot_logo.jpg", lw, lh)
+            if lg is not None:
+                c.create_image(cx, cy - 24, image=lg)
 
-        def tick():
+        def _finish():
             if self._boot is None or self._boot.get("c") is not c:
                 return
-            el = time.time() - self._boot["t0"]
-            pos = (el * 0.14) % 1.0
-            for i, bid in enumerate(blocks):
-                x0 = bx + 2 + ((pos + i * 0.13) % 1.0) * (bw - 18)
-                c.coords(bid, x0, by + 2, x0 + 11, by + bh - 2)
-            if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
-                then_fn = self._boot.get("then")
-                self.cancel_boot()
-                try:
-                    self.bring_self_to_front()
-                except Exception:
-                    pass
-                if then_fn:
-                    then_fn()
-                return
-            self.root.after(40, tick)
+            then_fn = self._boot.get("then")
+            self.cancel_boot()
+            try:
+                self.bring_self_to_front()
+            except Exception:
+                pass
+            if then_fn:
+                then_fn()
 
-        tick()
+        def _tick():
+            if self._boot is None or self._boot.get("c") is not c:
+                return
+            dur_ms = self._boot.get("dur")
+            if dur_ms is not None and (time.time() - self._boot["t0"]) * 1000 >= dur_ms:
+                _finish()
+                return
+            try:
+                self.root.after(80, _tick)
+            except Exception:
+                pass
+
+        try:
+            self.root.after(80, _tick)
+        except Exception:
+            pass
         return c
 
     def boot_progress(self, text=None, frac=None):

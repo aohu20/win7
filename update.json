@@ -1,15 +1,15 @@
 {
- "version": "3.59",
+ "version": "3.60",
  "date": "2026-12-30",
- "notes": "移除 V3.58 新增的自绘中文动态字幕与动画覆盖层（涉及登录、切换用户、锁屏、欢迎、关机选择、关机/重启、启动加载页），下载素材页面恢复纯素材显示；同时修复关机/重启资产分支中 pending 变量未定义导致的崩溃隐患，并移除关机素材页上的自绘进度文字。",
- "size": 960318,
- "sha256": "8cbc0b69e8f4ba0976097d02eac56cb7fc2d02c2a57ffb6d14a6f3a0b4e82664",
- "asset": "updates/Win7-3.58-to-3.59-patch.zip",
+ "notes": "性能优化 + 移除兜底自绘：桌面壁纸按(壁纸,宽,高)缓存并跳过重复重绘；reload_icons 30ms 级去抖合并重复刷新；切换壁纸不再重画桌面图标；任务栏时钟在窗口最小化时降频到 2 秒；开机动画帧间隔改为 80ms。全屏系统页移除兜底自绘：启动/加载、登录、切换用户、锁屏、注销欢迎、关机选择、关机/重启、待机、蓝屏在素材缺失时只显示黑屏，不再绘制自绘界面；注销欢迎页改为下载素材显示。",
+ "size": 955653,
+ "sha256": "6b7cb393c8bf0bd28136b1959c37724dad4794985990eb6df2bd575dd7c0c0d6",
+ "asset": "updates/Win7-3.59-to-3.60-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.59/updates/Win7-3.58-to-3.59-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.58-to-3.59-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.58-to-3.59-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.58-to-3.59-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.60/updates/Win7-3.59-to-3.60-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.59-to-3.60-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.59-to-3.60-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.59-to-3.60-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.59",
+   "date": "2026-12-30",
+   "notes": "移除 V3.58 新增的自绘中文动态字幕与动画覆盖层（涉及登录、切换用户、锁屏、欢迎、关机选择、关机/重启、启动加载页），下载素材页面恢复纯素材显示；同时修复关机/重启资产分支中 pending 变量未定义导致的崩溃隐患，并移除关机素材页上的自绘进度文字。"
+  },
   {
    "version": "3.58",
    "date": "2026-12-30",

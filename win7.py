@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.90"
+VERSION = "2.91"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -9949,7 +9949,8 @@ def build_wmp(win, opts):
         add_media(opts["path"])
 
     st = dict(playing=False, idx=0, t=0.0, dur=0.0, gen=0, W=526, backend=None, backend_path="",
-              status="选择音频并点击播放；视频会用系统播放器或内置可选内核打开", video_label="", video_kernel=False)
+              status="选择音频并点击播放；视频会用系统播放器或内置可选内核打开", video_label="", video_kernel=False,
+              loop=False, shuffle=False)
     win.content.configure(bg="#1B1B1B")
     W = 526
     top = tk.Frame(win.content, bg="#2A2A2A", height=26)
@@ -10047,7 +10048,7 @@ def build_wmp(win, opts):
         c.create_rectangle(93, cy - 6, 107, cy + 2, fill="#DDDDDD", outline="")
         c.create_polygon(144, cy, 136, cy - 6, 136, cy + 6, fill="#DDDDDD")
         c.create_rectangle(145, cy - 6, 147, cy + 6, fill="#DDDDDD", outline="")
-        sx0, sx1, sy = 172, W - 104, cy + 4
+        sx0, sx1, sy = 172, W - 180, cy + 4
         c.create_line(sx0, sy, sx1, sy, fill="#555555", width=3)
         frac = min(1.0, st["t"] / st["dur"]) if st["dur"] > 0 else 0.0
         kx = sx0 + (sx1 - sx0) * frac
@@ -10057,7 +10058,9 @@ def build_wmp(win, opts):
                       fill="#AAAAAA", font=F(8))
         c.create_text(sx1, 10, text=fmt_time(st["dur"]) if st["dur"] > 0 else "--:--", anchor="e",
                       fill="#AAAAAA", font=F(8))
-        c.create_text(W - 10, cy, text="🔊", anchor="e", fill="#CCCCCC", font=("DejaVu Sans", 11))
+        c.create_text(W - 92, cy, text=("循环:开" if st.get("loop") else "循环:关"), anchor="e", fill="#F28C1E" if st.get("loop") else "#999999", font=F(8), tags=("loopb",))
+        c.create_text(W - 40, cy, text=("随机:开" if st.get("shuffle") else "随机:关"), anchor="e", fill="#F28C1E" if st.get("shuffle") else "#999999", font=F(8), tags=("shufb",))
+        c.create_text(W - 6, cy, text="🔊", anchor="e", fill="#CCCCCC", font=("DejaVu Sans", 11))
 
     def status_msg(msg):
         st["status"] = str(msg or "")
@@ -10169,7 +10172,12 @@ def build_wmp(win, opts):
     def next_track():
         if not playlist:
             return
-        ni = (st["idx"] + 1) % len(playlist)
+        if st.get("shuffle") and len(playlist) > 1:
+            ni = st["idx"]
+            while ni == st["idx"]:
+                ni = random.randrange(len(playlist))
+        else:
+            ni = (st["idx"] + 1) % len(playlist)
         if playlist[ni][2] == "video":
             select_index(ni, False)
         else:
@@ -10186,6 +10194,10 @@ def build_wmp(win, opts):
 
     def ctrl_click(e):
         x, y = e.x, e.y
+        if 6 < y < 48 and W - 132 <= x < W - 58:
+            st["loop"] = not st.get("loop"); draw_ctrl(); status_msg("循环播放：" + ("开" if st["loop"] else "关")); return
+        if 6 < y < 48 and W - 58 <= x < W - 2:
+            st["shuffle"] = not st.get("shuffle"); draw_ctrl(); status_msg("随机播放：" + ("开" if st["shuffle"] else "关")); return
         if 6 < y < 48:
             if 14 <= x < 44:
                 prev_track()
@@ -10199,7 +10211,7 @@ def build_wmp(win, opts):
             if 122 <= x < 152:
                 next_track()
                 return
-        sx0, sx1 = 172, W - 104
+        sx0, sx1 = 172, W - 180
         if sx0 - 4 <= x <= sx1 + 4 and 8 <= y <= 48:
             if st["dur"] <= 0:
                 return
@@ -10283,7 +10295,10 @@ def build_wmp(win, opts):
                 if b.is_done():
                     st["playing"] = False
                     if playlist and (st["dur"] <= 0 or st["t"] >= st["dur"] - 0.6):
-                        next_track()
+                        if st.get("loop"):
+                            play_index(st["idx"])
+                        else:
+                            next_track()
                     else:
                         status_msg("播放结束")
             except Exception:

@@ -1,15 +1,15 @@
 {
- "version": "2.90",
+ "version": "2.91",
  "date": "2026-12-30",
- "notes": "压缩管理器新增“解压到...”指定文件夹与“添加到压缩包”功能：可自定义我的文档内的解压目录，并将我的文档中其他文件追加进选中的 ZIP。",
- "size": 315431,
- "sha256": "bd343cef317ceb5669c0b34614c0ede3d79c57af99a0d45fbc547cab365b4c62",
- "asset": "updates/Win7-2.89-to-2.90-patch.zip",
+ "notes": "Windows Media Player 控制栏新增“循环播放”与“随机播放”开关：循环开启时当前曲目结束后自动重播，随机开启时下一首从播放列表随机选择；进度条为按钮让出空间并支持拖动跳转。",
+ "size": 315929,
+ "sha256": "e993e407fe0357c269d0bdb6fa6797e37c181f52eae3b69931a25e400df3dfee",
+ "asset": "updates/Win7-2.90-to-2.91-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.90/updates/Win7-2.89-to-2.90-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.89-to-2.90-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.89-to-2.90-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.89-to-2.90-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.91/updates/Win7-2.90-to-2.91-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.90-to-2.91-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.90-to-2.91-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.90-to-2.91-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.90",
+   "date": "2026-12-30",
+   "notes": "压缩管理器新增“解压到...”指定文件夹与“添加到压缩包”功能：可自定义我的文档内的解压目录，并将我的文档中其他文件追加进选中的 ZIP。"
+  },
   {
    "version": "2.89",
    "date": "2026-12-30",

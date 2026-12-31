@@ -1,15 +1,15 @@
 {
- "version": "2.98",
+ "version": "2.99",
  "date": "2026-12-30",
- "notes": "新增“个性化”控制面板：主题包可同时切换壁纸、声音方案、指针与显示风格；支持默认/大号/黑色/精确鼠标指针方案；支持高对比度边框与 100%/125%/150% DPI 缩放并持久化。",
- "size": 327280,
- "sha256": "7a2396ee0e77dc4817c3f6dbead0c1691b52f41e8e48a57b32b67fbba19eaafb",
- "asset": "updates/Win7-2.97-to-2.98-patch.zip",
+ "notes": "UAC 权限确认新增全屏半透明变暗遮罩；开机加载完成后进入登录界面（有密码需输入密码，无密码单击/回车登录，可在个性化关闭）；通知气泡新增“打开/忽略”动作按钮。",
+ "size": 328584,
+ "sha256": "a6835b9c1e9f4f7e9049acca2e5761ead1d4c67290757d98541da6a9043b6957",
+ "asset": "updates/Win7-2.98-to-2.99-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.98/updates/Win7-2.97-to-2.98-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.97-to-2.98-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.97-to-2.98-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.97-to-2.98-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.99/updates/Win7-2.98-to-2.99-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.98-to-2.99-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.98-to-2.99-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.98-to-2.99-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.98",
+   "date": "2026-12-30",
+   "notes": "新增“个性化”控制面板：主题包可同时切换壁纸、声音方案、指针与显示风格；支持默认/大号/黑色/精确鼠标指针方案；支持高对比度边框与 100%/125%/150% DPI 缩放并持久化。"
+  },
   {
    "version": "2.97",
    "date": "2026-12-30",

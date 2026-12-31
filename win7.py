@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.98"
+VERSION = "2.99"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -471,8 +471,25 @@ def win7_uac(app, action, target, on_ok):
         app.log_event("安全", "用户账户控制：允许 %s：%s" % (action, target))
     except Exception:
         pass
+    ov = None
+    try:
+        ov = tk.Canvas(app.root, width=app.W, height=app.H, highlightthickness=0, bd=0, bg="#000000")
+        ov.place(x=0, y=0, width=app.W, height=app.H)
+        ov.create_rectangle(0, 0, app.W, app.H, fill="#000000", outline="", stipple="gray50")
+        ov.lift()
+        app.root.update_idletasks()
+    except Exception:
+        ov = None
+    def _uac_done(r):
+        try:
+            if ov is not None:
+                ov.destroy()
+        except Exception:
+            pass
+        if r:
+            on_ok()
     msgbox(app, "用户账户控制", "你要允许此程序对你的计算机进行更改吗？\n\n程序：%s\n操作：%s\n\n发布者：Microsoft Windows / aohu20\n文件来源：本机模拟系统" % (str(target)[:60], action),
-           "question", buttons=[("是", True, True), ("否", False, False)], on_result=lambda r: on_ok() if r else None)
+           "question", buttons=[("是", True, True), ("否", False, False)], on_result=_uac_done)
 
 
 def draw_msg_icon(c, x, y, s, kind, tags=()):
@@ -10978,11 +10995,14 @@ def build_personalization(win, opts):
 
     hcv = tk.BooleanVar(value=bool((app.save or {}).get("high_contrast")))
     tk.Checkbutton(t3, text="启用高对比度（黑色背景 + 黄色边框）", variable=hcv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(14, 6))
+    blv = tk.BooleanVar(value=bool((app.save or {}).get("boot_login", True)))
+    tk.Checkbutton(t3, text="开机显示登录界面", variable=blv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(2, 2))
     tk.Label(t3, text="界面缩放比例（DPI）：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(8, 2))
     dv = tk.StringVar(value=str(int((app.save or {}).get("ui_scale") or 100)) + "%")
     tk.OptionMenu(t3, dv, "100%", "125%", "150%").pack(anchor="w", padx=24)
     def apply_disp():
         app.save["high_contrast"] = bool(hcv.get())
+        app.save["boot_login"] = bool(blv.get())
         try:
             app.save["ui_scale"] = int(str(dv.get()).replace("%", ""))
         except Exception:
@@ -22322,6 +22342,10 @@ class XPApp:
                 win7_log_exc("startup", *sys.exc_info())
             except Exception:
                 pass
+        try:
+            self.root.after(350, self.show_login_gate)
+        except Exception:
+            pass
 
     def _schedule_auto_services(self):
         if self.safe_mode:
@@ -22730,7 +22754,7 @@ class XPApp:
         except Exception:
             pass
 
-    def notify(self, title, text, ms=8000):
+    def notify(self, title, text, ms=8000, actions=None):
         try:
             hl = self.save.setdefault("notifications", [])
             hl.append(dict(time=time.strftime("%m-%d %H:%M:%S"), title=str(title)[:80], text=str(text)[:300]))
@@ -22740,7 +22764,7 @@ class XPApp:
         if (self.save or {}).get("notify_mute"):
             return
         try:
-            tw, th = 300, 92
+            tw, th = 310, 112
             x = self.root.winfo_rootx() + max(0, self.W - tw - 12)
             y = self.root.winfo_rooty() + max(0, self.H - TASKBAR_H - th - 12)
             top = tk.Toplevel(self.root)
@@ -22753,8 +22777,39 @@ class XPApp:
             c = tk.Canvas(top, width=tw, height=th, highlightthickness=1, highlightbackground="#8C8F94", bg="#FFFFE1", bd=0)
             c.pack()
             c.create_text(12, 10, text=title, anchor="nw", fill="#000000", font=F(9, True))
-            c.create_text(12, 32, text=text, anchor="nw", fill="#333333", font=F(8), width=tw - 24)
-            top.bind("<Button-1>", lambda e, t=top: self._close_notify(t))
+            c.create_text(12, 30, text=text, anchor="nw", fill="#333333", font=F(8), width=tw - 24)
+            c.create_line(8, 72, tw - 8, 72, fill="#D0C99A")
+            acts = list(actions or [])
+            if not acts:
+                acts = [("打开", lambda: self.show_notification_center()), ("忽略", lambda: None)]
+            acts = acts[:2]
+            bw = (tw - 20) // len(acts)
+            for i, (lab, cb) in enumerate(acts):
+                x0 = 8 + i * bw; x1 = x0 + bw - 4
+                c.create_rectangle(x0, 78, x1, 103, fill="#E9E2B8", outline="#A79F73")
+                c.create_text((x0 + x1) // 2, 90, text=str(lab), fill="#222222", font=F(8, True))
+                c._hits.append((x0, 78, x1, 103, cb))
+            def nclick(e):
+                for x0, y0, x1, y1, cb in c._hits:
+                    if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                        self._close_notify(top)
+                        try:
+                            if cb:
+                                cb()
+                        except Exception:
+                            pass
+                        return
+                self._close_notify(top)
+            c._hits = []
+            c.create_line(8, 72, tw - 8, 72, fill="#D0C99A")
+            acts_btn = acts
+            # redraw buttons after initializing hits
+            for i, (lab, cb) in enumerate(acts_btn):
+                x0 = 8 + i * bw; x1 = x0 + bw - 4
+                c.create_rectangle(x0, 78, x1, 103, fill="#E9E2B8", outline="#A79F73")
+                c.create_text((x0 + x1) // 2, 90, text=str(lab), fill="#222222", font=F(8, True))
+                c._hits.append((x0, 78, x1, 103, cb))
+            c.bind("<Button-1>", nclick)
             play_sound("balloon")
             self.root.after(ms, lambda t=top: self._close_notify(t))
         except Exception:
@@ -23659,6 +23714,68 @@ class XPApp:
         msgbox(self, "自动播放", "可移动磁盘 (F:)\n\n选择要对 U 盘执行的操作：", "info",
                buttons=[("打开文件夹", "open", True), ("不执行操作", "none", False)],
                on_result=lambda r: self.open_app("mycomputer") if r == "open" else None)
+
+    def show_login_gate(self):
+        if not getattr(self, "running", False) or getattr(self, "safe_mode", False):
+            return
+        if not bool((self.save or {}).get("boot_login", True)):
+            return
+        if getattr(self, "_login_c", None) is not None:
+            return
+        try:
+            _p, _d = w7_tool_store(self, "用户账户", {})
+            _us = (_d or {}).get("users") or [{"name": "Administrator", "pw": ""}]
+            _cur = str((self.save or {}).get("current_user") or "Administrator")
+            _u = next((x for x in _us if str(x.get("name")) == _cur), _us[0])
+        except Exception:
+            _u = {"name": "Administrator", "pw": ""}
+        W, H = self.W, self.H
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2342")
+        c.place(x=0, y=0, width=W, height=H)
+        top_widget(c); self._login_c = c
+        draw_dark_wallpaper(c, W, H, "win7", tint="#0B2B55", alpha=0.8, bright=0.85)
+        c.create_oval(W // 2 - 46, H // 2 - 150, W // 2 + 46, H // 2 - 58, fill="#2E74C8", outline="#CFE8FF", width=2)
+        c.create_oval(W // 2 - 20, H // 2 - 130, W // 2 + 20, H // 2 - 90, fill="#EAF4FF", outline="")
+        c.create_text(W // 2, H // 2 - 32, text=str(_u.get("name") or "Administrator"), fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
+        pw = str(_u.get("pw") or "")
+        msg_id = c.create_text(W // 2, H // 2 + 96, text="", fill="#FFD2C8", font=F(9))
+        ent = None
+        if pw:
+            c.create_text(W // 2, H // 2 - 4, text="输入密码登录", fill="#E6F2FF", font=F(10))
+            c.create_rectangle(W // 2 - 140, H // 2 + 18, W // 2 + 140, H // 2 + 50, fill="#FFFFFF", outline="#BFE0FF")
+            ent = tk.Entry(c, font=F(12), bg="#FFFFFF", fg="#111111", bd=0, highlightthickness=0, show="●")
+            ent.place(x=W // 2 - 134, y=H // 2 + 22, width=268, height=24)
+        else:
+            c.create_text(W // 2, H // 2 - 2, text="按 Enter 或单击登录", fill="#E6F2FF", font=F(11))
+        def finish():
+            if self._login_c is not c:
+                return
+            try:
+                if ent is not None:
+                    ent.destroy()
+            except Exception:
+                pass
+            c.destroy(); self._login_c = None
+            self.log_event("系统", "用户 %s 登录成功" % _u.get("name"))
+            self.notify("欢迎", "欢迎回来，%s" % _u.get("name"))
+            self.raise_chrome(); self.bring_self_to_front()
+        def attempt(e=None):
+            if pw:
+                if ent is not None and ent.get() == pw:
+                    finish()
+                else:
+                    try:
+                        c.itemconfigure(msg_id, text="密码不正确，请重试。")
+                        ent.delete(0, "end"); ent.focus_set()
+                    except Exception:
+                        pass
+            else:
+                finish()
+        if pw:
+            c.bind("<Return>", attempt); ent.bind("<Return>", attempt)
+            c.after(100, lambda: (ent.focus_set() if ent is not None and ent.winfo_exists() else None))
+        else:
+            c.bind("<Button-1>", attempt); c.bind("<Return>", attempt); c.focus_set()
 
     def switch_user(self):
         try:

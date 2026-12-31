@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.25"
+VERSION = "3.26"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -14766,6 +14766,7 @@ def build_control(win, opts):
         ("媒体播放器（倍速/字幕）", "wmp", "0.5–2.0 倍速播放与 SRT 字幕", lambda: app.open_app("wmpplus")),
         ("文件历史与还原点", "backup", "自动保留文件历史版本并还原", lambda: app.open_app("filehist")),
         ("文件历史版本浏览", "backup", "浏览我的文档/桌面旧版本并一键还原", lambda: app.open_app("filehistreal")),
+        ("文档名称搜索", "search", "文档名称搜索", lambda: app.open_app("docsearch")),
         ("文件夹占用统计", "computer", "文件夹占用统计", lambda: app.open_app("spacedisk")),
         ("文档编码转UTF-8", "notepad", "文档编码转UTF-8", lambda: app.open_app("encfix")),
         ("图片批量转JPEG", "imageviewer", "图片批量转JPEG", lambda: app.open_app("imgbatch")),
@@ -21997,6 +21998,7 @@ APP_REG = {
     "imgbatch": dict(title="图片批量转JPEG", icon="imageviewer", w=560, h=380, build=_w7_utility_builder("image", "图片批量转JPEG"), single=True, resizable=False),
     "encfix": dict(title="文档编码转UTF-8", icon="notepad", w=560, h=380, build=_w7_utility_builder("enc", "文档编码转UTF-8"), single=True, resizable=False),
     "spacedisk": dict(title="文件夹占用统计", icon="computer", w=560, h=380, build=_w7_utility_builder("space", "文件夹占用统计"), single=True, resizable=False),
+    "docsearch": dict(title="文档名称搜索", icon="search", w=560, h=380, build=_w7_utility_builder("search", "文档名称搜索"), single=True, resizable=False),
     "filehistreal": dict(title="文件历史版本", icon="backup", w=640, h=420, build=build_filehistory, single=True, resizable=False),
     "paintplus": dict(title="画图（图片编辑）", icon="paint", w=560, h=380, build=_w7_simple_tool("画图 · 打开图片", "paint", "paintplus", [("open_png", "启动时打开图片库最近图片", True), ("jpeg_save", "允许另存为 JPEG", True), ("keep_alpha", "保留透明通道", False)]), single=True, resizable=False),
     "calcplus": dict(title="计算器（单位与日期）", icon="calc", w=580, h=380, build=_w7_simple_tool("计算器 · 单位换算与日期计算", "calc", "calcplus", [("unit_len", "启用长度换算（米/英尺/英里）", True), ("unit_weight", "启用重量换算（千克/磅）", True), ("date_diff", "启用日期差与工作日计算", True), ("date_add", "启用日期加减天数", True)]), single=True, resizable=False),

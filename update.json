@@ -1,15 +1,15 @@
 {
- "version": "3.25",
+ "version": "3.26",
  "date": "2026-12-30",
- "notes": "新增“快捷方式检查”：扫描我的文档中 .url 快捷方式并解析显示目标地址和是否有效。",
- "size": 352429,
- "sha256": "b59d366af327e68806eae2b6127d174f601c4b11b5ced6caf84f72507e2b2272",
- "asset": "updates/Win7-3.24-to-3.25-patch.zip",
+ "notes": "新增“文档名称搜索”：在文档/桌面/图片中按关键词搜索文件名并显示所在位置。",
+ "size": 352597,
+ "sha256": "d843d1db330aaa25e42552860fc900bf8eda9f8993f44e4f42e314b6fde9eac6",
+ "asset": "updates/Win7-3.25-to-3.26-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.25/updates/Win7-3.24-to-3.25-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.24-to-3.25-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.24-to-3.25-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.24-to-3.25-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.26/updates/Win7-3.25-to-3.26-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.25-to-3.26-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.25-to-3.26-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.25-to-3.26-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.25",
+   "date": "2026-12-30",
+   "notes": "新增“快捷方式检查”：扫描我的文档中 .url 快捷方式并解析显示目标地址和是否有效。"
+  },
   {
    "version": "3.24",
    "date": "2026-12-30",

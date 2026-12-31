@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.09"
+VERSION = "3.10"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1388,8 +1388,12 @@ class XPWindow:
         for x in range(0, 4):
             c.create_line(x, 0, x, H, fill=grad_color(edge, x / 4.0), tags=("frame",))
             c.create_line(W - 1 - x, 0, W - 1 - x, H, fill=grad_color(edge, x / 4.0), tags=("frame",))
-        tstops = [(0.0, "#F2F8FE"), (0.45, "#D4E5F8"), (1.0, "#B4CFEA")] if act else \
-                 [(0.0, "#FBFDFF"), (0.45, "#E8EFF7"), (1.0, "#D3DEEA")]
+        _ac = {"蓝": ("#D8ECFF", "#9CC8F5", "#5D9BE0"), "绿": ("#E0F5DF", "#A8DCA6", "#5FAE5C"), "紫": ("#EBE2FA", "#C6B3EB", "#8F73C8"), "橙": ("#FFE9D2", "#F5C28C", "#D98A3C")}.get(str((self.app.save or {}).get("accent_color") or ""), None)
+        if _ac and act:
+            tstops = [(0.0, _ac[0]), (0.45, _ac[1]), (1.0, _ac[2])]
+        else:
+            tstops = [(0.0, "#F2F8FE"), (0.45, "#D4E5F8"), (1.0, "#B4CFEA")] if act else \
+                     [(0.0, "#FBFDFF"), (0.45, "#E8EFF7"), (1.0, "#D3DEEA")]
         c.create_rectangle(4, 4, W - 4, TH, fill="#D4E5F8", outline="", tags=("frame",))
         for y in range(3, TH):
             col = grad_color(tstops, (y - 3) / float(max(1, TH - 4)))
@@ -3913,6 +3917,20 @@ class Desktop:
         self.align_grid = not self.align_grid
         self.reload_icons()
 
+    def toggle_monitor2(self):
+        w = getattr(self, "_mon2", None)
+        if w is not None:
+            try: w.destroy()
+            except Exception: pass
+            self._mon2 = None; return
+        t = tk.Toplevel(self.app.root); t.title("显示器 2（扩展桌面）"); t.geometry("420x270+%d+%d" % (self.app.root.winfo_rootx() + 80, self.app.root.winfo_rooty() + 80))
+        c = tk.Canvas(t, bg="#0B3D63", highlightthickness=0); c.pack(fill="both", expand=True)
+        c.create_rectangle(0, 210, 420, 270, fill="#16304A", outline="")
+        c.create_text(20, 20, text="显示器 2 · 扩展桌面", anchor="nw", fill="#FFFFFF", font=F(12, True))
+        c.create_text(20, 48, text="主屏：1280 × 800    副屏：1024 × 768\n窗口可拖到副屏区域显示", anchor="nw", fill="#B9D7F2", font=F(9))
+        c.create_text(400, 18, text=time.strftime("%H:%M:%S"), anchor="ne", fill="#FFFFFF", font=F(10))
+        self._mon2 = t
+        self.app.notify("显示", "已连接第二台显示器（扩展模式）")
     def toggle_show_icons(self):
         self.show_icons = not self.show_icons
         self.selected = None
@@ -3979,6 +3997,7 @@ class Desktop:
                 dict(sep=True),
                 dict(label="屏幕分辨率(C)", icon="display", cmd=lambda: self.app.open_app("display")),
                 dict(label="个性化(R)", icon="display", cmd=lambda: self.app.open_app("personalization")),
+                dict(label="连接/断开第二显示器", icon="display", cmd=self.toggle_monitor2),
             ]
         self.app.show_menu(items, rx, ry)
 
@@ -11446,6 +11465,12 @@ def build_personalization(win, opts):
 
     hcv = tk.BooleanVar(value=bool((app.save or {}).get("high_contrast")))
     tk.Checkbutton(t3, text="启用高对比度（黑色背景 + 黄色边框）", variable=hcv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(14, 6))
+    tk.Label(t3, text="窗口边框颜色（Aero）：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(8, 0))
+    acv = tk.StringVar(value=str((app.save or {}).get("accent_color") or "蓝"))
+    tk.OptionMenu(t3, acv, "蓝", "绿", "紫", "橙").pack(anchor="w", padx=24)
+    tk.Label(t3, text="空闲自动锁定：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(6, 0))
+    alv = tk.StringVar(value=str(int((app.save or {}).get("auto_lock_min") or 0)) + " 分钟")
+    tk.OptionMenu(t3, alv, "0 分钟", "1 分钟", "5 分钟", "10 分钟").pack(anchor="w", padx=24)
     blv = tk.BooleanVar(value=bool((app.save or {}).get("boot_login", True)))
     tk.Checkbutton(t3, text="开机显示登录界面", variable=blv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(2, 2))
     tk.Label(t3, text="界面缩放比例（DPI）：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(8, 2))
@@ -11454,6 +11479,9 @@ def build_personalization(win, opts):
     def apply_disp():
         app.save["high_contrast"] = bool(hcv.get())
         app.save["boot_login"] = bool(blv.get())
+        app.save["accent_color"] = acv.get()
+        try: app.save["auto_lock_min"] = int(str(alv.get()).split()[0])
+        except Exception: app.save["auto_lock_min"] = 0
         try:
             app.save["ui_scale"] = int(str(dv.get()).replace("%", ""))
         except Exception:
@@ -22981,6 +23009,10 @@ class XPApp:
             except Exception:
                 pass
         try:
+            self._last_activity = time.time()
+            self.root.bind_all("<Any-KeyPress>", self._idle_mark, add="+")
+            self.root.bind_all("<Any-Button>", self._idle_mark, add="+")
+            self.root.after(5000, self._idle_tick)
             self.root.after(350, self.show_login_gate)
         except Exception:
             pass
@@ -24358,6 +24390,22 @@ class XPApp:
         msgbox(self, "自动播放", "可移动磁盘 (F:)\n\n选择要对 U 盘执行的操作：", "info",
                buttons=[("打开文件夹", "open", True), ("不执行操作", "none", False)],
                on_result=lambda r: self.open_app("mycomputer") if r == "open" else None)
+
+    def _idle_mark(self, e=None):
+        self._last_activity = time.time()
+
+    def _idle_tick(self):
+        if not getattr(self, "running", False) or getattr(self, "safe_mode", False):
+            return
+        try:
+            mins = int((self.save or {}).get("auto_lock_min") or 0)
+            if mins > 0 and getattr(self, "_lock_c", None) is None and getattr(self, "_login_c", None) is None:
+                if time.time() - getattr(self, "_last_activity", time.time()) >= mins * 60:
+                    self._last_activity = time.time(); self.lock_screen()
+        except Exception:
+            pass
+        try: self.root.after(5000, self._idle_tick)
+        except Exception: pass
 
     def show_login_gate(self):
         if not getattr(self, "running", False) or getattr(self, "safe_mode", False):

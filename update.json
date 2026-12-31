@@ -1,15 +1,15 @@
 {
- "version": "3.09",
+ "version": "3.10",
  "date": "2026-12-30",
- "notes": "新增设备管理器增强（启用/禁用设备、更新驱动、扫描硬件改动）；新增“服务与防火墙规则”（网络/打印/更新/防火墙服务启停，停用网络服务后浏览器/网络中心不可用，停用打印服务后打印机队列不可用；支持添加/删除阻止规则）。",
- "size": 340735,
- "sha256": "41315ee6bd4436c254ae041ef2ca217d60d6fad0843276233233a029809bfa90",
- "asset": "updates/Win7-3.08-to-3.09-patch.zip",
+ "notes": "个性化新增 Aero 窗口边框颜色（蓝/绿/紫/橙）与空闲自动锁定（1/5/10 分钟）；桌面右键新增连接/断开第二显示器（扩展桌面）；窗口标题栏随主题颜色联动。",
+ "size": 341812,
+ "sha256": "08275b66982f3be3a952cba2e7039308bf652227e0ddb66e2a7f083d1ac11daa",
+ "asset": "updates/Win7-3.09-to-3.10-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.09/updates/Win7-3.08-to-3.09-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.08-to-3.09-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.08-to-3.09-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.08-to-3.09-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.10/updates/Win7-3.09-to-3.10-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.09-to-3.10-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.09-to-3.10-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.09-to-3.10-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.09",
+   "date": "2026-12-30",
+   "notes": "新增设备管理器增强（启用/禁用设备、更新驱动、扫描硬件改动）；新增“服务与防火墙规则”（网络/打印/更新/防火墙服务启停，停用网络服务后浏览器/网络中心不可用，停用打印服务后打印机队列不可用；支持添加/删除阻止规则）。"
+  },
   {
    "version": "3.08",
    "date": "2026-12-30",

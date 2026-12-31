@@ -1,15 +1,15 @@
 {
- "version": "3.23",
+ "version": "3.24",
  "date": "2026-12-30",
- "notes": "新增“文档字数统计”：统计我的文档中 TXT 的字符数、行数与段落数。",
- "size": 352152,
- "sha256": "d2815ce5e33f42a35fe6b17c0151817904a183eac05406d1b91af7d1c259ce8b",
- "asset": "updates/Win7-3.22-to-3.23-patch.zip",
+ "notes": "新增“文件夹占用统计”：统计我的文档、桌面、图片目录的磁盘占用与合计。",
+ "size": 352293,
+ "sha256": "5a196d9893e60d8f1a060a981773dfcdbf4b0ee5fc686f00ec9e4d7974d8d313",
+ "asset": "updates/Win7-3.23-to-3.24-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.23/updates/Win7-3.22-to-3.23-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.22-to-3.23-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.22-to-3.23-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.22-to-3.23-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.24/updates/Win7-3.23-to-3.24-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.23-to-3.24-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.23-to-3.24-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.23-to-3.24-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.23",
+   "date": "2026-12-30",
+   "notes": "新增“文档字数统计”：统计我的文档中 TXT 的字符数、行数与段落数。"
+  },
   {
    "version": "3.22",
    "date": "2026-12-30",

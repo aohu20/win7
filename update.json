@@ -1,15 +1,15 @@
 {
- "version": "3.38",
+ "version": "3.39",
  "date": "2026-12-30",
- "notes": "关机/重新启动过渡画面改用独立的下载素材 assets/img/power_win7.jpg（800×600 实拍 Win7 启动/关机画面）并加重度暗化遮罩。",
- "size": 354790,
- "sha256": "e485413d4b832e5ac84f426ec421b0ecdec3bbc0ffa180a27a6006f3b2a19b18",
- "asset": "updates/Win7-3.37-to-3.38-patch.zip",
+ "notes": "启动加载阶段改用独立的下载素材 assets/img/boot_loading_win7.jpg（竖版黑底“正在启动 Windows”实拍图 456×811），进度条与“正在启动...”文字照常叠加，素材缺失回退原启动图。",
+ "size": 355071,
+ "sha256": "a0467894ecf20db8383614e911eb73d4c7987b5155742e1ff89204b4a28d04fe",
+ "asset": "updates/Win7-3.38-to-3.39-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.38/updates/Win7-3.37-to-3.38-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.37-to-3.38-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.37-to-3.38-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.37-to-3.38-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.39/updates/Win7-3.38-to-3.39-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.38-to-3.39-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.38-to-3.39-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.38-to-3.39-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.38",
+   "date": "2026-12-30",
+   "notes": "关机/重新启动过渡画面改用独立的下载素材 assets/img/power_win7.jpg（800×600 实拍 Win7 启动/关机画面）并加重度暗化遮罩。"
+  },
   {
    "version": "3.37",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.38"
+VERSION = "3.39"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -26291,7 +26291,24 @@ class XPApp:
         if style == "win7":
             _bh = H
             _bw = max(1, int(H * 4.0 / 3.0))
-            _bg = asset_photo(c, "img/boot_win7.jpg", _bw, _bh)
+            _bg = asset_photo(c, "img/boot_win7.jpg", _bw, _bh) if not loading else None
+            if _bg is None and loading:
+                _lbw = max(1, int(H * 456.0 / 811.0))
+                _lbg = asset_photo(c, "img/boot_loading_win7.jpg", _lbw, H)
+                if _lbg is not None:
+                    c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
+                    c.create_image(cx, 0, anchor="n", image=_lbg)
+                    py = H - 92
+                    c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
+                    fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
+                    status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
+                    self._boot["prog_fill"] = fill_id; self._boot["prog_text"] = status_id
+                    self._boot["prog_x"] = (cx - 150, cx + 150); self._boot["prog_y"] = (py, py + 4)
+                    def ticklb():
+                        if self._boot is None or self._boot.get("c") is not c:
+                            return
+                        self.root.after(50, ticklb)
+                    ticklb(); return c
             if _bg is not None:
                 c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
                 c.create_image(cx, 0, anchor="n", image=_bg)

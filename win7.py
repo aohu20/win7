@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.95"
+VERSION = "2.96"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6171,6 +6171,21 @@ def build_explorer(win, opts):
                 dict(type="item", label="CD 驱动器 (E:)", icon="cd", detail="CD 驱动器",
                      action=lambda: app.msgbox("CD 驱动器 (E:)", "请将磁盘插入驱动器 E:。", "error")),
             ]
+            for _md in (app.save.get("mapped_drives") or []):
+                _dr = str(_md.get("drive") or "Z:")
+                _share = str(_md.get("share") or "")
+                if _md is (app.save.get("mapped_drives") or [])[0] or True:
+                    pass
+            if app.save.get("mapped_drives"):
+                items.append(dict(type="header", label="网络驱动器"))
+                for _md in app.save.get("mapped_drives") or []:
+                    _dr = str(_md.get("drive") or "Z:")
+                    _share = str(_md.get("share") or "")
+                    if _dr not in app.vfs:
+                        app.vfs[_dr] = {"共享文档.txt": "来自 %s 的共享文件" % _share, "公共资料": {"说明.txt": "网络共享文件夹"}}
+                    items.append(dict(type="item", label="%s (%s)" % (_share.split("\\")[-1] or "网络共享", _dr), icon="networkcenter",
+                                      detail="网络驱动器 %s\n共享路径: %s" % (_dr, _share),
+                                      open_view=dict(kind="drive", path=[_dr])))
         elif k == "drive":
             node = vfs_get(view["path"])
             if isinstance(node, dict):
@@ -6292,6 +6307,8 @@ def build_explorer(win, opts):
                          dict(label="大小", checked=(st["sort_key"] == "size"), cmd=lambda: (st.__setitem__("sort_key", "size"), navigate(st["view"], push=False))),
                          dict(label="修改日期", checked=(st["sort_key"] == "date"), cmd=lambda: (st.__setitem__("sort_key", "date"), navigate(st["view"], push=False))),
                      ])]),
+        ("工具(T)", [dict(label="映射网络驱动器...", icon="networkcenter", cmd=lambda: map_drive()),
+                     dict(label="断开网络驱动器...", icon="networkcenter", cmd=lambda: unmap_drive())]),
         ("收藏(A)", [dict(label="我的文档", icon="docs", cmd=lambda: navigate(dict(kind="mydocs"))),
                      dict(label="我的电脑", icon="computer", cmd=lambda: navigate(dict(kind="mycomputer")))]),
         ("帮助(H)", [dict(label="关于 Windows", cmd=lambda: app.open_app("sysprops"))]),
@@ -6623,6 +6640,7 @@ def build_explorer(win, opts):
                 its.append(dict(label="复制", shortcut="Ctrl+C", cmd=lambda: do_copy(False)))
                 its.append(dict(label="剪切", shortcut="Ctrl+X", cmd=lambda: do_copy(True)))
                 its.append(dict(label="全选", shortcut="Ctrl+A", cmd=lambda: (st.__setitem__("multi", seq_items()), st.__setitem__("sel", seq_items()[-1] if seq_items() else None), draw_list())))
+                its.extend(send_to_menu(it))
                 its.append(dict(label="重命名", shortcut="F2", cmd=lambda: do_rename()))
                 its.append(dict(label="删除", cmd=lambda: do_delete()))
                 if os.path.isfile(it["fs"]) and it["fs"].lower().endswith(".zip"):
@@ -6653,7 +6671,41 @@ def build_explorer(win, opts):
             ]
             app.show_menu(its0, rx, ry)
 
+    drag_state = {"start": None, "item": None}
+    def on_drag_start(e):
+        it = hit_item(e.x, e.y)
+        if it and it.get("fs") and os.path.isfile(it["fs"]):
+            drag_state["start"] = (e.x, e.y); drag_state["item"] = it
+    def on_drag_release(e):
+        it0 = drag_state.get("item")
+        if not it0:
+            return
+        dst = hit_item(e.x, e.y)
+        drag_state["start"] = None; drag_state["item"] = None
+        if dst is it0 or dst is None:
+            return
+        if dst.get("open_view") and dst["open_view"].get("kind") == "drive":
+            path = dst["open_view"].get("path") or []
+            node = vfs_get(path)
+            if isinstance(node, dict):
+                nm = os.path.basename(it0["fs"])
+                node[nm] = "（拖入的文件）%s" % nm
+                try:
+                    app.dl_files.append(dict(name=nm, path=path, size=os.path.getsize(it0["fs"]), url="", time=time.strftime("%Y-%m-%d %H:%M:%S")))
+                except Exception:
+                    pass
+                stat_lbl.configure(text="已拖放到：%s" % dst["label"])
+                play_sound("ding")
+                navigate(st["view"], push=False)
+        elif dst.get("fs") and os.path.isdir(dst["fs"]):
+            try:
+                shutil.copy2(it0["fs"], os.path.join(dst["fs"], os.path.basename(it0["fs"])))
+                stat_lbl.configure(text="已复制到文件夹：%s" % dst["label"])
+            except Exception as exc:
+                app.msgbox("拖放失败", str(exc), "error")
     lc.bind("<Button-1>", on_lc_click)
+    lc.bind("<B1-Motion>", on_drag_start, add="+")
+    lc.bind("<ButtonRelease-1>", on_drag_release, add="+")
     lc.bind("<Delete>", on_lc_key)
     lc.bind("<Control-a>", on_lc_key)
     lc.bind("<Double-Button-1>", on_lc_dbl)
@@ -7135,6 +7187,86 @@ def build_explorer(win, opts):
         app.desktop.reload_icons()
         if okn == 0:
             app.msgbox("回收站", "没有可自动还原的项目（仅记录文件名的旧条目无法自动还原）。", "info")
+
+    def map_drive():
+        def ok(vals):
+            share = ((vals[0] if vals else "") or "").strip()
+            if not share:
+                return
+            if not (share.startswith("\\") or share.startswith("//")):
+                share = "\\" + share
+            used = set(str(x.get("drive")) for x in (app.save.get("mapped_drives") or []))
+            letter = "Z:"
+            for ch in "ZYXWVUTSRQPONMLKJIHGFED":
+                if ch + ":" not in used:
+                    letter = ch + ":"; break
+            app.save.setdefault("mapped_drives", []).append(dict(drive=letter, share=share))
+            app.vfs[letter] = {"共享文档.txt": "来自 %s 的共享文件" % share, "公共资料": {"说明.txt": "网络共享文件夹"}}
+            app.persist(force=True)
+            app.log_event("网络", "已映射网络驱动器 %s -> %s" % (letter, share))
+            navigate(dict(kind="drive", path=[letter]))
+        win7_prompt(app, "映射网络驱动器", [("共享路径 (如 \\server\share):", "\\server\share")], ok)
+
+    def unmap_drive():
+        mds = app.save.get("mapped_drives") or []
+        if not mds:
+            app.msgbox("断开网络驱动器", "当前没有已映射的网络驱动器。", "info")
+            return
+        d = tk.Toplevel(win); d.title("断开网络驱动器"); d.geometry("360x240"); d.configure(bg="#ECE9D8")
+        lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=10, pady=10)
+        for md in mds:
+            lb.insert("end", "%s  ->  %s" % (md.get("drive"), md.get("share")))
+        def drop():
+            sel = lb.curselection()
+            if not sel:
+                return
+            md = mds.pop(sel[0])
+            app.vfs.pop(md.get("drive"), None)
+            app.save["mapped_drives"] = mds
+            app.persist(force=True)
+            app.log_event("网络", "已断开网络驱动器 %s" % md.get("drive"))
+            d.destroy(); navigate(dict(kind="mycomputer"), push=False)
+        bf = tk.Frame(d, bg="#ECE9D8"); bf.pack(fill="x", padx=10, pady=(0, 8))
+        XPButton(bf, "断开", command=drop, width=72).pack(side="left")
+        XPButton(bf, "取消", command=d.destroy, width=72).pack(side="right")
+
+    def send_to_menu(it):
+        pth = it.get("fs")
+        if not pth or not os.path.isfile(pth):
+            return []
+        nm = os.path.basename(pth)
+        def to_desktop():
+            try:
+                dst = os.path.join(app.desk_dir(), nm)
+                shutil.copy2(pth, dst)
+                app.notify("发送到", "已发送到桌面：%s" % nm)
+            except Exception as exc:
+                app.msgbox("发送到", "发送失败：%s" % exc, "error")
+        def to_docs():
+            try:
+                dst = os.path.join(app.doc_dir(), nm)
+                if os.path.abspath(dst) != os.path.abspath(pth):
+                    shutil.copy2(pth, dst)
+                app.notify("发送到", "已发送到我的文档：%s" % nm)
+            except Exception as exc:
+                app.msgbox("发送到", "发送失败：%s" % exc, "error")
+        def to_zip():
+            import zipfile
+            try:
+                zp = os.path.join(app.doc_dir(), os.path.splitext(nm)[0] + ".zip")
+                with zipfile.ZipFile(zp, "a", zipfile.ZIP_DEFLATED) as z:
+                    z.write(pth, nm)
+                app.notify("发送到", "已压缩到：%s" % os.path.basename(zp))
+            except Exception as exc:
+                app.msgbox("发送到", "压缩失败：%s" % exc, "error")
+        def to_mail():
+            app.notify("发送到", "已将 %s 作为附件添加到 Windows Live Messenger 邮件。" % nm)
+        return [dict(label="发送到", sub=[
+            dict(label="桌面快捷方式", icon="computer", cmd=to_desktop),
+            dict(label="我的文档", icon="docs", cmd=to_docs),
+            dict(label="压缩文件夹", icon="folder", cmd=to_zip),
+            dict(label="邮件收件人", icon="messenger", cmd=to_mail),
+        ])]
 
     def update_crumbs():
         for ch in crumbs.winfo_children():

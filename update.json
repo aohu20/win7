@@ -1,15 +1,15 @@
 {
- "version": "2.95",
+ "version": "2.96",
  "date": "2026-12-30",
- "notes": "资源管理器工具栏搜索可用（按文件名与文本内容递归搜索当前文件夹，虚拟磁盘按名称搜索）；地址栏下方新增可点击面包屑路径，工具栏右键显示后退历史；粘贴冲突新增“重命名”选项，多文件复制显示进度与自动副本命名。",
- "size": 322211,
- "sha256": "181ff120db457248be8fbc303fb7d83c36360f01dc6608fafcf9806e5607d783",
- "asset": "updates/Win7-2.94-to-2.95-patch.zip",
+ "notes": "资源管理器支持把文件拖到文件夹或虚拟目录实现复制/拖放；右键新增“发送到”（桌面、我的文档、压缩文件夹、邮件）；工具菜单新增映射与断开网络驱动器，映射后出现在“我的电脑”。",
+ "size": 324169,
+ "sha256": "0b861f1fd53a3d171bad64f9ea4c51969413b99991fa5c94578ff19207237d93",
+ "asset": "updates/Win7-2.95-to-2.96-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.95/updates/Win7-2.94-to-2.95-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.94-to-2.95-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.94-to-2.95-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.94-to-2.95-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.96/updates/Win7-2.95-to-2.96-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.95-to-2.96-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.95-to-2.96-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.95-to-2.96-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.95",
+   "date": "2026-12-30",
+   "notes": "资源管理器工具栏搜索可用（按文件名与文本内容递归搜索当前文件夹，虚拟磁盘按名称搜索）；地址栏下方新增可点击面包屑路径，工具栏右键显示后退历史；粘贴冲突新增“重命名”选项，多文件复制显示进度与自动副本命名。"
+  },
   {
    "version": "2.94",
    "date": "2026-12-30",

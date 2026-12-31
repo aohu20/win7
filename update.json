@@ -1,15 +1,15 @@
 {
- "version": "3.58",
+ "version": "3.59",
  "date": "2026-12-30",
- "notes": "下载素材页面增加中文提示与动画：新增 win7_animated_caption 动态省略号字幕；启动加载页加“正在启动 Windows”与移动光点，登录页、切换用户页、锁屏页、欢迎页、关机/重启页、关机选择页均叠加中文提示与动态效果，原有静态英文截图保留作背景。",
- "size": 960577,
- "sha256": "dd82982f4f89533a62b50618d0b8c4dc680138a1c5f26e8df4d375b32012d02b",
- "asset": "updates/Win7-3.57-to-3.58-patch.zip",
+ "notes": "移除 V3.58 新增的自绘中文动态字幕与动画覆盖层（涉及登录、切换用户、锁屏、欢迎、关机选择、关机/重启、启动加载页），下载素材页面恢复纯素材显示；同时修复关机/重启资产分支中 pending 变量未定义导致的崩溃隐患，并移除关机素材页上的自绘进度文字。",
+ "size": 960318,
+ "sha256": "8cbc0b69e8f4ba0976097d02eac56cb7fc2d02c2a57ffb6d14a6f3a0b4e82664",
+ "asset": "updates/Win7-3.58-to-3.59-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.58/updates/Win7-3.57-to-3.58-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.57-to-3.58-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.57-to-3.58-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.57-to-3.58-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.59/updates/Win7-3.58-to-3.59-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.58-to-3.59-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.58-to-3.59-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.58-to-3.59-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.58",
+   "date": "2026-12-30",
+   "notes": "下载素材页面增加中文提示与动画：新增 win7_animated_caption 动态省略号字幕；启动加载页加“正在启动 Windows”与移动光点，登录页、切换用户页、锁屏页、欢迎页、关机/重启页、关机选择页均叠加中文提示与动态效果，原有静态英文截图保留作背景。"
+  },
   {
    "version": "3.57",
    "date": "2026-12-30",

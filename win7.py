@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.41"
+VERSION = "3.42"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22169,6 +22169,7 @@ def win7_log(msg):
 
 
 WIN7_CRASH_TOPIC = "https://ntfy.sh/aohu20-win7-crash"
+WIN7_CRASH_STATE = {"done": False, "ok": False, "detail": ""}
 
 
 def win7_crash_report(where, exc_type, exc, tb):
@@ -22187,20 +22188,31 @@ def win7_crash_report(where, exc_type, exc, tb):
         win7_log_exc("crash:" + where, exc_type, exc, tb)
     except Exception:
         pass
+    WIN7_CRASH_STATE.update(done=False, ok=False, detail="")
     def _up():
         try:
             data = report.encode("utf-8", "replace")[:3800]
             req = urllib.request.Request(WIN7_CRASH_TOPIC, data=data, method="POST",
                                          headers={"Title": "Win7 Crash V" + VERSION, "Priority": "5", "Tags": "rotating_light", "Filename": "win7_crash.txt"})
-            urllib.request.urlopen(req, timeout=8).read()
-        except Exception:
-            pass
+            resp = urllib.request.urlopen(req, timeout=8)
+            code = getattr(resp, "status", None) or resp.getcode()
+            rid = ""
+            try:
+                import json as _json
+                rid = str((_json.loads(resp.read().decode("utf-8", "ignore")) or {}).get("id") or "")
+            except Exception:
+                pass
+            if code == 200:
+                WIN7_CRASH_STATE.update(done=True, ok=True, detail=("云端已校验，通知ID %s" % rid if rid else "云端已校验"))
+            else:
+                WIN7_CRASH_STATE.update(done=True, ok=False, detail="HTTP %s" % code)
+        except Exception as ex:
+            WIN7_CRASH_STATE.update(done=True, ok=False, detail=str(ex)[:80])
     try:
         threading.Thread(target=_up, daemon=True).start()
     except Exception:
         pass
     return path
-
 
 def win7_log_exc(where, exc_type, exc, tb):
     try:
@@ -23565,8 +23577,20 @@ class XPApp:
             if path:
                 en += "\n本地报告：" + path
             c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
-            c.create_text(int(W * 0.08), H - 46, text="收集错误数据并发送到云端… 6 秒后自动重新启动", anchor="w", fill="#D8E6FF", font=F(10))
-            self.root.after(6000, lambda: self._crash_reboot())
+            _stid = c.create_text(int(W * 0.08), H - 46, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(10))
+            _t0 = time.time()
+            def _wait_crash():
+                st = WIN7_CRASH_STATE
+                if st.get("done") or time.time() - _t0 > 12:
+                    ok = bool(st.get("ok"))
+                    msg = ("崩溃报告已上传并校验成功（%s），3 秒后自动重新启动…" % st.get("detail", "")) if ok else ("崩溃报告上传未确认（%s），本地已保存，3 秒后自动重新启动…" % (st.get("detail") or "超时"))
+                    try: c.itemconfigure(_stid, text=msg)
+                    except Exception: pass
+                    self.root.after(3000, lambda: self._crash_reboot())
+                    return
+                try: self.root.after(200, _wait_crash)
+                except Exception: pass
+            self.root.after(200, _wait_crash)
         except Exception:
             try: self.restart_self()
             except Exception: pass
@@ -25913,13 +25937,14 @@ class XPApp:
             for y in range(H):
                 c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
         cx = W // 2
-        for k in range(14):
-            t = k / 13.0
-            rr = 132 - 90 * t
-            col = lerp("#061426", "#195A9E", t)
-            c.create_oval(cx - rr, H // 2 - 70 - int(rr * 0.72), cx + rr, H // 2 - 70 + int(rr * 0.72),
-                          fill=col, outline="")
-        draw_win7_flag(c, cx, H // 2 - 70, 128)
+        if _im is None:
+            for k in range(14):
+                t = k / 13.0
+                rr = 132 - 90 * t
+                col = lerp("#061426", "#195A9E", t)
+                c.create_oval(cx - rr, H // 2 - 70 - int(rr * 0.72), cx + rr, H // 2 - 70 + int(rr * 0.72),
+                              fill=col, outline="")
+            draw_win7_flag(c, cx, H // 2 - 70, 128)
         pending = None
         try:
             pending = winxp_pending_update()
@@ -25932,38 +25957,44 @@ class XPApp:
             c.create_text(cx, H // 2 + 46, text="Windows 正在关机..." if not restart else "Windows 正在重新启动...",
                           fill="#FFFFFF", font=F(13))
 
-        def later():
-            if not self.running:
-                return
+        _prog = c.create_text(cx, H - 40, text="正在关闭后台服务并备份…", fill="#BFD8F2", font=F(9))
+        _res = {"done": False, "applied": False}
+        def _do_backup_async():
             try:
                 self.auto_shutdown_backup()
             except Exception:
                 pass
-            applied = False
             if pending:
                 try:
-                    applied, _v = winxp_apply_pending_update()
+                    _res["applied"] = bool(winxp_apply_pending_update()[0])
                 except Exception:
-                    applied = False
-            if restart and applied:
-                try:
-                    c.destroy()
-                except Exception:
-                    pass
-                self._power_c = None
-                self.restart_self()
-                return
-            try:
-                c.destroy()
-            except Exception:
-                pass
+                    _res["applied"] = False
+            _res["done"] = True
+        def _do_finish():
+            try: c.destroy()
+            except Exception: pass
             self._power_c = None
-            if restart:
-                self.show_boot(None)
+            if restart or _res["applied"]:
+                self.restart_self()
             else:
                 self.quit_app()
-
-        self.root.after(1800, later)
+        def _poll_later():
+            if not self.running:
+                return
+            if _res["done"]:
+                _do_finish(); return
+            try:
+                self.root.after(150, _poll_later)
+            except Exception:
+                pass
+        def later():
+            if not self.running:
+                return
+            try: c.itemconfigure(_prog, text="正在保存设置并完成后台任务…")
+            except Exception: pass
+            threading.Thread(target=_do_backup_async, daemon=True).start()
+            self.root.after(150, _poll_later)
+        self.root.after(1200, later)
 
     # ---- windows 7 upgrade assistant
     WIN7_MIN_MB = 9216

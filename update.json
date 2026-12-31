@@ -1,15 +1,15 @@
 {
- "version": "3.41",
+ "version": "3.42",
  "date": "2026-12-30",
- "notes": "修复崩溃上报流程：等待云端 HTTP 200 校验成功（读取通知 ID）或失败/超时后再显示结果，并固定等待 3 秒才自动重启；修复关机卡死与显示异常：关机备份/挂起更新改到后台线程执行并轮询完成，不再阻塞界面导致卡死，使用下载素材时不再叠加旧的图形和徽标，重启直接执行 restart_self，避免 show_boot(None) 停在启动屏。",
- "size": 357119,
- "sha256": "ef58ce8c21d782eeb24cee4581feb399270a9ceb67c39e4844e469d2f73219a1",
- "asset": "updates/Win7-3.40-to-3.41-patch.zip",
+ "notes": "修复崩溃上报：等待云端 HTTP 200 校验并读取通知 ID，确认成功/失败后再等 3 秒自动重启（原 3.41 仅版本号无实际改动，此处补齐）；修复关机卡死与显示异常：关机备份与挂起更新改到后台线程执行并轮询完成，不再阻塞界面；使用下载素材时不再叠加旧光晕和徽标，重启直接 restart_self 不再停在启动屏。",
+ "size": 357893,
+ "sha256": "127f05e8a94f23024d4af6813a92307c91bb85d4d5b7f3020bfcbedfa9e282d0",
+ "asset": "updates/Win7-3.41-to-3.42-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.41/updates/Win7-3.40-to-3.41-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.40-to-3.41-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.40-to-3.41-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.40-to-3.41-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.42/updates/Win7-3.41-to-3.42-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.41-to-3.42-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.41-to-3.42-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.41-to-3.42-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.41",
+   "date": "2026-12-30",
+   "notes": "修复崩溃上报流程：等待云端 HTTP 200 校验成功（读取通知 ID）或失败/超时后再显示结果，并固定等待 3 秒才自动重启；修复关机卡死与显示异常：关机备份/挂起更新改到后台线程执行并轮询完成，不再阻塞界面导致卡死，使用下载素材时不再叠加旧的图形和徽标，重启直接执行 restart_self，避免 show_boot(None) 停在启动屏。"
+  },
   {
    "version": "3.40",
    "date": "2026-12-30",

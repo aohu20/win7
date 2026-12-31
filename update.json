@@ -1,15 +1,15 @@
 {
- "version": "3.18",
+ "version": "3.19",
  "date": "2026-12-30",
- "notes": "新增“批量重命名文档”工具：把我的文档中的文件按日期前缀+序号批量重命名，自动跳过重名，并列出改名结果。",
- "size": 351558,
- "sha256": "38eee946df8efdc47795924d516ab9f438b2c7baafc7ef65c61d6953b6870dac",
- "asset": "updates/Win7-3.17-to-3.18-patch.zip",
+ "notes": "新增“图片批量转JPEG”：把图片库中 PNG/BMP/GIF 批量转换为质量 90 的 JPEG 并列出结果。",
+ "size": 351705,
+ "sha256": "6c884f8b350858166518f359b1a74fad9f1f529a71e07ad25e2cdc6db0fd242a",
+ "asset": "updates/Win7-3.18-to-3.19-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.18/updates/Win7-3.17-to-3.18-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.17-to-3.18-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.17-to-3.18-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.17-to-3.18-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.19/updates/Win7-3.18-to-3.19-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.18-to-3.19-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.18-to-3.19-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.18-to-3.19-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.18",
+   "date": "2026-12-30",
+   "notes": "新增“批量重命名文档”工具：把我的文档中的文件按日期前缀+序号批量重命名，自动跳过重名，并列出改名结果。"
+  },
   {
    "version": "3.17",
    "date": "2026-12-30",

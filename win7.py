@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.18"
+VERSION = "3.19"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -14766,6 +14766,7 @@ def build_control(win, opts):
         ("媒体播放器（倍速/字幕）", "wmp", "0.5–2.0 倍速播放与 SRT 字幕", lambda: app.open_app("wmpplus")),
         ("文件历史与还原点", "backup", "自动保留文件历史版本并还原", lambda: app.open_app("filehist")),
         ("文件历史版本浏览", "backup", "浏览我的文档/桌面旧版本并一键还原", lambda: app.open_app("filehistreal")),
+        ("图片批量转JPEG", "imageviewer", "图片批量转JPEG", lambda: app.open_app("imgbatch")),
         ("批量重命名文档", "notepad", "批量重命名文档", lambda: app.open_app("batchrename")),
         ("任务计划与磁盘清理", "taskmgr", "定时备份、清理、更新与磁盘优化", lambda: app.open_app("taskplus")),
         ("IE（标签/下载队列）", "ie", "多标签、收藏夹导入导出、下载队列与断点续传", lambda: app.open_app("ieplus")),
@@ -21991,6 +21992,7 @@ APP_REG = {
     "ieplus": dict(title="IE（标签页与下载队列）", icon="ie", w=600, h=400, build=_w7_simple_tool("Internet Explorer · 标签与下载", "ie", "ieplus", [("tabs", "启用多标签页与标签恢复", True), ("fav_import", "支持收藏夹 HTML 导入", True), ("fav_export", "支持收藏夹 HTML 导出", True), ("dl_queue", "下载队列显示进度并可暂停继续", True), ("dl_resume", "支持断点续传下载", True)]), single=True, resizable=False),
     "evtplus": dict(title="事件查看器（清除与筛选）", icon="eventvwr", w=600, h=400, build=_w7_simple_tool("事件查看器 · 清除日志与时间筛选", "eventvwr", "evtplus", [("clear", "允许清空全部事件日志", True), ("filter_1h", "按最近 1 小时筛选", True), ("filter_24h", "按最近 24 小时筛选", True), ("filter_warn", "仅显示警告和错误", True), ("export", "导出筛选结果为 CSV", True)]), single=True, resizable=False),
     "batchrename": dict(title="批量重命名文档", icon="notepad", w=560, h=380, build=_w7_utility_builder("rename", "批量重命名文档"), single=True, resizable=False),
+    "imgbatch": dict(title="图片批量转JPEG", icon="imageviewer", w=560, h=380, build=_w7_utility_builder("image", "图片批量转JPEG"), single=True, resizable=False),
     "filehistreal": dict(title="文件历史版本", icon="backup", w=640, h=420, build=build_filehistory, single=True, resizable=False),
     "paintplus": dict(title="画图（图片编辑）", icon="paint", w=560, h=380, build=_w7_simple_tool("画图 · 打开图片", "paint", "paintplus", [("open_png", "启动时打开图片库最近图片", True), ("jpeg_save", "允许另存为 JPEG", True), ("keep_alpha", "保留透明通道", False)]), single=True, resizable=False),
     "calcplus": dict(title="计算器（单位与日期）", icon="calc", w=580, h=380, build=_w7_simple_tool("计算器 · 单位换算与日期计算", "calc", "calcplus", [("unit_len", "启用长度换算（米/英尺/英里）", True), ("unit_weight", "启用重量换算（千克/磅）", True), ("date_diff", "启用日期差与工作日计算", True), ("date_add", "启用日期加减天数", True)]), single=True, resizable=False),

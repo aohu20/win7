@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.14"
+VERSION = "3.15"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4391,6 +4391,36 @@ def build_notepad(win, opts):
         msgbox(app, "记事本", "无法保存文件：\n" + path, "error")
         return False
 
+    _draft_path = os.path.join(winxp_data_dir(), "Win7_Sim", "notepad_draft.txt")
+    def _draft_meta():
+        return _draft_path + ".meta"
+    def _save_draft():
+        try:
+            if st.get("dirty") and text.get("1.0", "end-1c").strip():
+                os.makedirs(os.path.dirname(_draft_path), exist_ok=True)
+                write_text_file(_draft_path, text.get("1.0", "end-1c"))
+                write_text_file(_draft_meta(), st.get("path") or "")
+        except Exception:
+            pass
+        try:
+            if win.alive: win.after(20000, _save_draft)
+        except Exception:
+            pass
+    def _try_recover():
+        try:
+            if st["path"] or not os.path.isfile(_draft_path): return
+            dt = read_text_file(_draft_path)
+            if not dt.strip(): return
+            def _rec(res):
+                if str(res).lower() in ("yes", "ok", "恢复", "1", "true"):
+                    text.insert("1.0", dt); st["dirty"] = True; cursor_pos()
+                    app.notify("记事本", "已恢复未保存的草稿")
+            msgbox(app, "记事本", "检测到上次未保存的草稿，是否恢复？\n（约 %d 个字符）" % len(dt), "question", buttons=[("恢复", "yes"), ("丢弃", "no")], on_result=_rec)
+        except Exception:
+            pass
+    win.after(120, _try_recover)
+    win.after(20000, _save_draft)
+
     def save_as(after=None):
         d = os.path.dirname(st["path"]) if st["path"] else app.doc_dir()
 
@@ -4975,6 +5005,36 @@ def build_calc(win, opts):
             else:
                 mk(lab).grid(row=r + 1, column=c, padx=1, pady=1)
 
+    def unit_conv():
+        def ok(vals):
+            try:
+                v = float(vals[0]); kind = vals[1] if len(vals) > 1 else "米→英尺"
+                tbl = {"米→英尺": v * 3.28084, "英尺→米": v / 3.28084, "千米→英里": v * 0.621371, "英里→千米": v / 0.621371,
+                       "千克→磅": v * 2.20462, "磅→千克": v / 2.20462, "厘米→英寸": v / 2.54, "英寸→厘米": v * 2.54}
+                if kind not in tbl: raise ValueError("不支持的单位")
+                st["disp"] = fmt(tbl[kind]); st["fresh"] = True; st["err"] = False; show()
+            except Exception:
+                error("单位换算输入无效。")
+        win7_prompt(app, "单位换算（数值与类型）", [("数值:", st["disp"]), ("类型:", "米→英尺")], ok)
+
+    def date_calc():
+        def ok(vals):
+            try:
+                s1 = vals[0].strip(); s2 = (vals[1] if len(vals) > 1 else "").strip()
+                d1 = time.mktime(time.strptime(s1, "%Y-%m-%d"))
+                if s2:
+                    d2 = time.mktime(time.strptime(s2, "%Y-%m-%d")); r = abs(int((d2 - d1) // 86400))
+                    st["disp"] = str(r)
+                else:
+                    days = int(vals[2] if len(vals) > 2 else 0)
+                    st["disp"] = time.strftime("%Y-%m-%d", time.localtime(d1 + days * 86400))
+                st["fresh"] = True; st["err"] = False; show()
+            except Exception:
+                error("日期格式应为 YYYY-MM-DD。")
+        win7_prompt(app, "日期计算（起始日期 / 可留空目标日期 / 加天数）", [("起始日期:", time.strftime("%Y-%m-%d")), ("目标日期(可空):", ""), ("加天数:", "7")], ok)
+    XPButton(sci, "单位换算", command=unit_conv, width=72, height=24, font=F(9, True), fg="#00008B").grid(row=2, column=0, columnspan=2, padx=1, pady=1)
+    XPButton(sci, "日期计算", command=date_calc, width=72, height=24, font=F(9, True), fg="#00008B").grid(row=2, column=2, columnspan=2, padx=1, pady=1)
+
     def on_key(e):
         ch = e.char
         if ch.isdigit():
@@ -5470,6 +5530,19 @@ def build_paint(win, opts):
         elif t == "rectfill":
             cv.create_rectangle(op["a"][0], op["a"][1], op["b"][0], op["b"][1], fill=op["col"], outline=op["col"], tags=("draw",))
 
+    _paint_bg = {"ph": None, "im": None}
+
+    def _paint_show_bg():
+        try:
+            if _paint_bg["im"] is not None:
+                from PIL import ImageTk
+                _paint_bg["ph"] = ImageTk.PhotoImage(_paint_bg["im"], master=cv)
+                cv.delete("bg")
+                cv.create_image(0, 0, anchor="nw", image=_paint_bg["ph"], tags=("bg",))
+                cv.tag_lower("bg")
+        except Exception:
+            pass
+
     def redraw_all():
         cv.delete("draw")
         for op in st["ops"]:
@@ -5665,6 +5738,8 @@ def build_paint(win, opts):
 
         def ok(path):
             img = Image.new("RGB", (CW, CH), "white")
+            if _paint_bg["im"] is not None:
+                img.paste(_paint_bg["im"].convert("RGB"), (0, 0))
             d = ImageDraw.Draw(img)
             for op in st["ops"]:
                 t = op["t"]
@@ -5693,10 +5768,61 @@ def build_paint(win, opts):
         file_dialog(app, "另存为", init_dir=app.pics_dir(), init_file="未命名.png", on_ok=ok, mode="save",
                     filter_ext=".png")
 
+    def open_image():
+        d = app.pics_dir()
+        files = []
+        try:
+            files = [f for f in sorted(os.listdir(d)) if os.path.splitext(f)[1].lower() in (".png", ".jpg", ".jpeg", ".bmp", ".gif")]
+        except Exception:
+            pass
+        if not files:
+            msgbox(app, "画图", "图片库中还没有可打开的图片。", "info"); return
+        idx = [0]
+        def ok_sel(vals):
+            try:
+                from PIL import Image
+                path = os.path.join(d, files[min(max(idx[0], 0), len(files) - 1)])
+                im = Image.open(path).convert("RGBA").resize((CW, CH))
+                _paint_bg["im"] = im; _paint_show_bg(); st["ops"] = []; st["redo"] = []; redraw_all()
+                app.notify("画图", "已打开图片：" + os.path.basename(path))
+            except Exception as ex:
+                msgbox(app, "画图", "打开失败：%s" % ex, "error")
+        def ask():
+            win7_prompt(app, "打开图片（图片库）", [("文件名:", files[0])], ok_sel)
+        ask()
+
+    def save_jpeg():
+        try:
+            from PIL import Image, ImageDraw
+        except Exception:
+            msgbox(app, "画图", "当前环境未安装 Pillow，无法导出 JPEG。", "error"); return
+        def ok(path):
+            img = Image.new("RGB", (CW, CH), "white")
+            if _paint_bg["im"] is not None:
+                img.paste(_paint_bg["im"].convert("RGB"), (0, 0))
+            d = ImageDraw.Draw(img)
+            for op in st["ops"]:
+                t = op["t"]
+                if t == "free":
+                    pts = op["pts"]; d.line([tuple(p) for p in pts], fill=op["col"], width=op["w"], joint="curve") if len(pts) > 1 else None
+                elif t == "line": d.line([op["a"], op["b"]], fill=op["col"], width=op["w"])
+                elif t == "rect": d.rectangle([op["a"], op["b"]], outline=op["col"], width=op["w"])
+                elif t == "oval": d.ellipse([op["a"], op["b"]], outline=op["col"], width=op["w"])
+                elif t == "text": d.text((op["a"][0], op["a"][1]), op.get("text", ""), fill=op["col"])
+            pth = path if os.path.splitext(path)[1].lower() in (".jpg", ".jpeg") else path + ".jpg"
+            try:
+                img.save(pth, "JPEG", quality=92)
+            except Exception as ex:
+                msgbox(app, "画图", "保存失败：%s" % ex, "error"); return
+            msgbox(app, "画图", "JPEG 已保存到：\n" + pth, "info")
+        file_dialog(app, "另存为 JPEG", init_dir=app.pics_dir(), init_file="未命名.jpg", on_ok=ok, mode="save", filter_ext=".jpg")
+
     MenuBar(win.content, win, [
         ("文件", lambda: [
             dict(label="新建", shortcut="Ctrl+N", cmd=clear_all),
+            dict(label="打开图片...", shortcut="Ctrl+O", cmd=open_image),
             dict(label="另存为 PNG...", shortcut="Ctrl+S", cmd=do_save),
+            dict(label="另存为 JPEG...", cmd=save_jpeg),
             dict(sep=True),
             dict(label="退出", cmd=win.close),
         ]),
@@ -11323,10 +11449,6 @@ def build_sniapp(win, opts):
     XPButton(bar, "撤销", command=lambda: cv.delete("mark"), width=60, height=24).pack(side="left", padx=3)
     XPButton(bar, "裁剪", command=lambda: (cv.delete("all"), cv.create_rectangle(30, 30, 380, 150, outline="#3B7DD8", width=2, fill="#DCEBFA")) or app.notify("截图标注", "已裁剪到选区"), width=60, height=24).pack(side="left", padx=3)
     XPButton(bar, "保存标注", command=lambda: app.notify("截图标注", "已保存带标注的截图到图片库"), width=84, height=24).pack(side="left", padx=3)
-
-
-def build_paint(win, opts):
-    pass
 
 
 def build_devmgr(win, opts):
@@ -18602,9 +18724,11 @@ def build_eventviewer(win, opts):
     left = tk.Frame(body, bg="#F3F6FA"); left.pack(side="left", fill="both", expand=True)
     right = tk.Frame(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9"); right.pack(side="right", fill="both", expand=True, padx=(6, 0))
     filter_var = tk.StringVar(value="全部")
+    tfilter_var = tk.StringVar(value="全部时间")
     top = tk.Frame(left, bg="#F3F6FA"); top.pack(fill="x")
     for v in ("全部", "错误", "警告", "信息"):
         tk.Radiobutton(top, text=v, variable=filter_var, value=v, bg="#F3F6FA", font=F(8), command=lambda: fill()).pack(side="left")
+    tsel = tk.OptionMenu(top, tfilter_var, "全部时间", "最近1小时", "最近24小时"); tsel.configure(font=F(8), height=1); tsel.pack(side="left", padx=4)
     lb = w7_tool_list(left, height=14, width=44); lb.pack(fill="both", expand=True)
     detail = tk.Text(right, bg="#FFFFFF", font=F(9), wrap="word", padx=8, pady=8)
     detail.pack(fill="both", expand=True)
@@ -18650,8 +18774,15 @@ def build_eventviewer(win, opts):
         reload_events()
         lb.delete(0, "end"); shown.clear()
         f = filter_var.get()
+        tf = tfilter_var.get(); nowt = time.time()
         for lvl, src, msg in events:
             if f != "全部" and lvl != f: continue
+            if tf != "全部时间":
+                try:
+                    et = time.mktime(time.strptime(msg[:19], "%Y-%m-%d %H:%M:%S"))
+                    if nowt - et > (3600 if tf == "最近1小时" else 86400): continue
+                except Exception:
+                    continue
             shown.append((lvl, src, msg))
             lb.insert("end", "[%s] %s  %s" % (lvl, src, msg[:60]))
         if shown:
@@ -18675,6 +18806,14 @@ def build_eventviewer(win, opts):
     lb.bind("<<ListboxSelect>>", lambda e: show(lb.curselection()[0] if lb.curselection() else -1))
     XPButton(top, "刷新", command=fill, width=52, height=22).pack(side="right", padx=2)
     XPButton(top, "导出", command=export_log, width=52, height=22).pack(side="right", padx=2)
+    def clear_log():
+        def _do_clear(res):
+            if str(res).lower() not in ("yes", "ok", "确定", "1", "true"): return
+            try: app.save["eventlog"] = []; app.persist(force=True)
+            except Exception: pass
+            fill(); app.notify("事件查看器", "已清空事件日志")
+        msgbox(app, "事件查看器", "确定要清空已保存的事件日志吗？（系统运行日志文件保留）", "question", buttons=[("确定", "yes"), ("取消", "no")], on_result=_do_clear)
+    XPButton(top, "清除日志", command=clear_log, width=64, height=22).pack(side="right", padx=2)
     fill()
     status.configure(text="事件查看器 · 共 %d 条事件" % len(events))
 

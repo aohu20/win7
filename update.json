@@ -1,15 +1,15 @@
 {
- "version": "3.14",
+ "version": "3.15",
  "date": "2026-12-30",
- "notes": "新增“文件历史与还原点”（保存前自动保留最多 10 版历史、右键还原、更新前自动还原点、跨系统备份保留 30 天）与“任务计划与磁盘清理”（每周清理临时文件、关机自动备份保留 10 小时、每日检查更新、每月优化系统盘）。",
- "size": 346195,
- "sha256": "a546754ed17c0ceca69e47636010a046581ab2fc1540d00430f30679e3b19352",
- "asset": "updates/Win7-3.13-to-3.14-patch.zip",
+ "notes": "修复 V3.11 误加的 draw 画图空实现导致画图窗口空白的问题；画图真正支持“打开图片”继续编辑与“另存为 JPEG”；计算器新增单位换算与日期差/日期加减；记事本新增 20 秒自动草稿与异常退出恢复；事件查看器新增最近 1 小时/24 小时时间筛选与清空事件日志。",
+ "size": 348238,
+ "sha256": "722879feaa8e0ff032c807cfd75e1b3183897123654394783d0638a66d11c38a",
+ "asset": "updates/Win7-3.14-to-3.15-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.14/updates/Win7-3.13-to-3.14-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.13-to-3.14-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.13-to-3.14-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.13-to-3.14-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.15/updates/Win7-3.14-to-3.15-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.14-to-3.15-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.14-to-3.15-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.14-to-3.15-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.14",
+   "date": "2026-12-30",
+   "notes": "新增“文件历史与还原点”（保存前自动保留最多 10 版历史、右键还原、更新前自动还原点、跨系统备份保留 30 天）与“任务计划与磁盘清理”（每周清理临时文件、关机自动备份保留 10 小时、每日检查更新、每月优化系统盘）。"
+  },
   {
    "version": "3.13",
    "date": "2026-12-30",

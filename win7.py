@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.43"
+VERSION = "3.44"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -23628,25 +23628,30 @@ class XPApp:
             c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2A7A")
             c.place(x=0, y=0, width=W, height=H)
             top_widget(c)
-            c.create_rectangle(0, 0, W, H, fill="#0A2A7A", outline="")
-            en = ("A problem has been detected and Windows has been shut down to prevent damage to your computer.\n\n"
-                  "The system encountered an unexpected error: %s: %s\n\n"
-                  "If this is the first time you've seen this Stop error screen, restart your computer.\n\n"
-                  "Technical information:\n\n*** STOP: 0x000000EA (0x%08X, 0x00000000, 0x00000000, 0x00000000)\n\n"
-                  "Crash report saved and uploaded to cloud." % (getattr(exc_type, "__name__", "Exception"), str(exc)[:120], (abs(hash(str(exc))) & 0xFFFFFFFF)))
-            if path:
-                en += "\n本地报告：" + path
-            c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
-            _stid = c.create_text(int(W * 0.08), H - 46, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(10))
+            _bs = asset_photo(c, "img/bsod_win7.jpg", W, H)
+            if _bs is not None:
+                c.create_image(0, 0, anchor="nw", image=_bs)
+                c.create_rectangle(0, H - 58, W, H, fill="#0A2A7A", outline="")
+                c.create_text(int(W * 0.02), H - 46, text="异常：%s: %s" % (getattr(exc_type, "__name__", "Exception"), str(exc)[:100]), anchor="w", fill="#FFFFFF", font=F(9))
+            else:
+                c.create_rectangle(0, 0, W, H, fill="#0A2A7A", outline="")
+                en = ("A problem has been detected and Windows has been shut down to prevent damage to your computer.\n\n"
+                      "The system encountered an unexpected error: %s: %s\n\n"
+                      "Technical information:\n\n*** STOP: 0x000000EA (0x%08X, 0x00000000, 0x00000000, 0x00000000)" % (
+                          getattr(exc_type, "__name__", "Exception"), str(exc)[:120], (abs(hash(str(exc))) & 0xFFFFFFFF)))
+                if path:
+                    en += "\n本地报告：" + path
+                c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
+            _stid = c.create_text(int(W * 0.02), H - 24, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(9))
             _t0 = time.time()
             def _wait_crash():
                 st = WIN7_CRASH_STATE
                 if st.get("done") or time.time() - _t0 > 12:
                     ok = bool(st.get("ok"))
-                    msg = ("崩溃报告已上传并校验成功（%s），3 秒后自动重新启动…" % st.get("detail", "")) if ok else ("崩溃报告上传未确认（%s），本地已保存，3 秒后自动重新启动…" % (st.get("detail") or "超时"))
+                    msg = ("崩溃报告已上传并校验成功（%s），正在重新启动…" % st.get("detail", "")) if ok else ("崩溃报告上传未确认（%s），本地已保存，正在重新启动…" % (st.get("detail") or "超时"))
                     try: c.itemconfigure(_stid, text=msg)
                     except Exception: pass
-                    self.root.after(3000, lambda: self._crash_reboot())
+                    self.root.after(0, lambda: self._crash_reboot())
                     return
                 try: self.root.after(200, _wait_crash)
                 except Exception: pass

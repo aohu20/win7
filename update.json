@@ -1,15 +1,15 @@
 {
- "version": "3.43",
+ "version": "3.44",
  "date": "2026-12-30",
- "notes": "备份存储新增容量限制：最多保留 10 个备份且总体积不超过 1GB（1024MB），超出后按“最快过期优先”（到期时间最早，其次创建时间最早）依次删除旧备份；新建/列出备份时自动清理，并保护刚创建的新备份不被误删。",
- "size": 358674,
- "sha256": "604b6f3ebf008e5af37eae3f889931330ceca9762568d77445a6d7cdacc2083a",
- "asset": "updates/Win7-3.42-to-3.43-patch.zip",
+ "notes": "崩溃蓝屏改用网上下载的 Windows 7 BSOD 截图素材 assets/img/bsod_win7.jpg（1280×720），底部蓝条叠加异常摘要与上传校验状态，素材缺失回退原绘制蓝屏；校验完成或超时后不再等待 3 秒，立即自动重启。",
+ "size": 358907,
+ "sha256": "426c15980f67895a94337e526ea3fca653dd3139dbe271b618b9851227a926b9",
+ "asset": "updates/Win7-3.43-to-3.44-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.43/updates/Win7-3.42-to-3.43-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.42-to-3.43-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.42-to-3.43-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.42-to-3.43-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.44/updates/Win7-3.43-to-3.44-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.43-to-3.44-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.43-to-3.44-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.43-to-3.44-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.43",
+   "date": "2026-12-30",
+   "notes": "备份存储新增容量限制：最多保留 10 个备份且总体积不超过 1GB（1024MB），超出后按“最快过期优先”（到期时间最早，其次创建时间最早）依次删除旧备份；新建/列出备份时自动清理，并保护刚创建的新备份不被误删。"
+  },
   {
    "version": "3.42",
    "date": "2026-12-30",

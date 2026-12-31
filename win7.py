@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.83"
+VERSION = "2.84"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4352,7 +4352,7 @@ def build_notepad(win, opts):
 # ---------------------------------------------------------------- calculator
 def build_calc(win, opts):
     app = win.app
-    st = {"acc": None, "op": None, "disp": "0", "fresh": True, "mem": 0.0, "err": False}
+    st = {"acc": None, "op": None, "disp": "0", "fresh": True, "mem": 0.0, "err": False, "hist": [], "last_cur": 0.0}
     dframe = tk.Frame(win.content, bg="#7F9DB9")
     disp = tk.Label(dframe, text="0", bg="#FFFFFF", fg="#000000", font=F(14, True),
                     anchor="e", padx=6, relief="flat")
@@ -4436,14 +4436,27 @@ def build_calc(win, opts):
     def equals():
         if st["err"] or st["op"] is None:
             return
-        r = compute(st["acc"], st["op"], cur())
+        b = cur()
+        a = st["acc"]
+        op0 = st["op"]
+        r = compute(a, op0, b)
         if r is None:
             error()
             return
-        st["disp"] = fmt(r)
+        rf = fmt(r)
+        st["disp"] = rf
         st["acc"] = None
         st["op"] = None
         st["fresh"] = True
+        try:
+            expr = "%s %s %s =" % (fmt(a), op0, fmt(b))
+            st["hist"].insert(0, "%s %s" % (expr, rf))
+            del st["hist"][40:]
+            hist_lb.delete(0, "end")
+            for h in st["hist"]:
+                hist_lb.insert("end", " " + h)
+        except Exception:
+            pass
         show()
 
     def do_clear():
@@ -4528,8 +4541,59 @@ def build_calc(win, opts):
     dframe.pack(fill="x", padx=8, pady=(8, 2))
     disp.pack(fill="x", padx=1, pady=1)
 
+    hpanel = tk.Frame(win.content, bg="#ECE9D8")
+    hpanel.place(x=262, y=48, width=170, height=262)
+    tk.Label(hpanel, text="历史记录", bg="#ECE9D8", fg="#123A68", font=F(9, True)).pack(anchor="w")
+    hbox = tk.Frame(hpanel, bg="#7F9DB9")
+    hbox.pack(fill="both", expand=True, pady=(2, 4))
+    hist_lb = tk.Listbox(hbox, font=F(8), bg="#FFFFFF", relief="flat", bd=0, highlightthickness=0,
+                         selectbackground="#316AC5", selectforeground="#FFFFFF")
+    hist_lb.pack(fill="both", expand=True, padx=1, pady=1)
+    def clear_hist():
+        st["hist"] = []; hist_lb.delete(0, "end")
+    XPButton(hpanel, "清空历史", command=clear_hist, width=76, height=22, font=F(8)).pack(anchor="e")
+
     grid = tk.Frame(win.content, bg="#ECE9D8")
-    grid.pack(padx=8, pady=(2, 8))
+    grid.pack(anchor="w", padx=8, pady=(2, 4))
+
+    sci = tk.Frame(win.content, bg="#ECE9D8")
+    sci.pack(anchor="w", padx=8, pady=(0, 2))
+    def sci_apply(lab):
+        if st["err"]:
+            return
+        v = cur()
+        try:
+            if lab == "x²":
+                r = v * v
+            elif lab == "x³":
+                r = v * v * v
+            elif lab == "n!":
+                if v < 0 or v != int(v) or v > 170:
+                    raise ValueError
+                r = float(math.factorial(int(v)))
+            elif lab == "log":
+                if v <= 0:
+                    raise ValueError
+                r = math.log10(v)
+            elif lab == "π":
+                r = math.pi
+            elif lab == "e":
+                r = math.e
+            elif lab == "sin":
+                r = math.sin(math.radians(v))
+            elif lab == "cos":
+                r = math.cos(math.radians(v))
+            elif lab == "tan":
+                r = math.tan(math.radians(v))
+            else:
+                r = abs(v)
+            st["disp"] = fmt(r); st["fresh"] = True; show()
+        except Exception:
+            error("函数输入无效。")
+    sci_labels = ["x²", "x³", "n!", "log", "π", "e", "sin", "cos", "tan", "|x|"]
+    for i, lab in enumerate(sci_labels):
+        XPButton(sci, lab, command=(lambda l=lab: sci_apply(l)), width=47, height=24,
+                 font=F(9, True), fg="#00008B").grid(row=i // 5, column=i % 5, padx=1, pady=1)
     BW, BH = 47, 28
     DCOL = "#00008B"
     OCOL = "#B22222"
@@ -20069,7 +20133,7 @@ def build_deskicons(win, opts):
 
 APP_REG = {
     "notepad": dict(title="无标题 - 记事本", icon="notepad", w=620, h=440, build=build_notepad, single=False),
-    "calc": dict(title="计算器", icon="calc", w=272, h=286, build=build_calc, single=True, resizable=False),
+    "calc": dict(title="计算器", icon="calc", w=444, h=372, build=build_calc, single=True, resizable=False),
     "minesweeper": dict(title="扫雷", icon="mine", w=202, h=293, build=build_minesweeper, single=True, resizable=False),
     "paint": dict(title="未命名 - 画图", icon="paint", w=712, h=592, build=build_paint, single=True),
     "cmd": dict(title="命令提示符", icon="cmd", w=660, h=420, build=build_cmd, single=False),

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.80"
+VERSION = "2.81"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5773,7 +5773,7 @@ def build_explorer(win, opts):
     app = win.app
     vfs = app.vfs
     _v0 = opts.get("view", "mycomputer")
-    st = dict(view=(_v0 if isinstance(_v0, dict) else dict(kind=_v0)), hist=[], hidx=-1, sel=None, hits=[], items=[])
+    st = dict(view=(_v0 if isinstance(_v0, dict) else dict(kind=_v0)), hist=[], hidx=-1, sel=None, multi=[], anchor=None, hits=[], items=[])
     addr_var = tk.StringVar()
 
     def vfs_get(path):
@@ -6065,7 +6065,7 @@ def build_explorer(win, opts):
             if x + CELLW > W:
                 x = 14
                 y += ROWH
-            sel = st["sel"] is it
+            sel = it is st["sel"] or it in st.get("multi", [])
             if sel:
                 lc.create_rectangle(x + 2, y - 2, x + CELLW - 2, y + 74, fill="#316AC5", outline="")
             draw_icon(lc, x + (CELLW - 44) // 2, y, 44, it["icon"])
@@ -6077,7 +6077,14 @@ def build_explorer(win, opts):
             x += CELLW
             in_row = True
         n_show = sum(1 for it in items if it["type"] == "item")
-        stat_lbl.configure(text="%d 个对象" % n_show if st["sel"] is None else (st["sel"].get("detail") or st["sel"]["label"]))
+        nsel = len(st.get("multi", []))
+        if nsel > 1:
+            stat_lbl.configure(text="已选择 %d 个对象" % nsel)
+        elif nsel == 1 and st.get("multi"):
+            it0 = st["multi"][0]
+            stat_lbl.configure(text=it0.get("detail") or it0["label"])
+        else:
+            stat_lbl.configure(text="%d 个对象" % n_show if st["sel"] is None else (st["sel"].get("detail") or st["sel"]["label"]))
 
     def hit_item(x, y):
         for x0, y0, x1, y1, it in reversed(st["hits"]):
@@ -6091,15 +6098,49 @@ def build_explorer(win, opts):
         elif it.get("action"):
             it["action"]()
 
+    def seq_items():
+        return [x for x in st["items"] if x["type"] == "item"]
+
     def on_lc_click(e):
         try:
             lc.focus_set()
         except Exception:
             pass
         it = hit_item(e.x, e.y)
-        if it is not st["sel"]:
+        seq = seq_items()
+        if e.state & 0x0004:
+            cur = list(st.get("multi") or ([] if st.get("sel") is None else [st["sel"]]))
+            if it in cur:
+                cur.remove(it)
+            elif it is not None:
+                cur.append(it)
+            st["multi"] = cur
+            st["sel"] = cur[-1] if cur else None
+            st["anchor"] = it
+            draw_list()
+            return
+        if (e.state & 0x0001) and st.get("anchor") in seq and it in seq:
+            i0, i1 = seq.index(st["anchor"]), seq.index(it)
+            if i0 > i1:
+                i0, i1 = i1, i0
+            st["multi"] = list(seq[i0:i1 + 1])
             st["sel"] = it
             draw_list()
+            return
+        st["anchor"] = it
+        st["multi"] = [it] if it is not None else []
+        st["sel"] = it
+        draw_list()
+
+    def on_lc_key(e):
+        if e.keysym in ("Delete", "BackSpace"):
+            do_delete()
+            return "break"
+        if (e.state & 0x0004) and e.keysym.lower() == "a":
+            st["multi"] = list(seq_items())
+            st["sel"] = st["multi"][-1] if st["multi"] else None
+            draw_list()
+            return "break"
 
     def on_lc_dbl(e):
         it = hit_item(e.x, e.y)
@@ -6140,9 +6181,10 @@ def build_explorer(win, opts):
             if it.get("fs"):
                 if its:
                     its.append(dict(sep=True))
-                its.append(dict(label="复制", cmd=lambda: do_copy(False)))
-                its.append(dict(label="剪切", cmd=lambda: do_copy(True)))
-                its.append(dict(label="重命名", cmd=lambda: do_rename()))
+                its.append(dict(label="复制", shortcut="Ctrl+C", cmd=lambda: do_copy(False)))
+                its.append(dict(label="剪切", shortcut="Ctrl+X", cmd=lambda: do_copy(True)))
+                its.append(dict(label="全选", shortcut="Ctrl+A", cmd=lambda: (st.__setitem__("multi", seq_items()), st.__setitem__("sel", seq_items()[-1] if seq_items() else None), draw_list())))
+                its.append(dict(label="重命名", shortcut="F2", cmd=lambda: do_rename()))
                 its.append(dict(label="删除", cmd=lambda: do_delete()))
                 if os.path.isfile(it["fs"]) and it["fs"].lower().endswith(".zip"):
                     its.append(dict(label="解压到当前文件夹", cmd=lambda: extract_zip(it["fs"])))
@@ -6173,6 +6215,8 @@ def build_explorer(win, opts):
             app.show_menu(its0, rx, ry)
 
     lc.bind("<Button-1>", on_lc_click)
+    lc.bind("<Delete>", on_lc_key)
+    lc.bind("<Control-a>", on_lc_key)
     lc.bind("<Double-Button-1>", on_lc_dbl)
     lc.bind("<Button-3>", on_lc_right)
     lc.bind("<Motion>", on_lc_motion)
@@ -6194,16 +6238,28 @@ def build_explorer(win, opts):
 
     def _exp_refresh():
         st["sel"] = None
+        st["multi"] = []
+        st["anchor"] = None
         draw_list()
 
+    def sel_paths():
+        its = list(st.get("multi") or [])
+        if not its and st.get("sel") is not None:
+            its = [st["sel"]]
+        out = []
+        for it in its:
+            p = (it or {}).get("fs")
+            if p and os.path.exists(p) and p not in out:
+                out.append(p)
+        return out
+
     def do_copy(cut=False):
-        it = st.get("sel")
-        pth = (it or {}).get("fs")
-        if not pth or not os.path.exists(pth):
+        ps = sel_paths()
+        if not ps:
             stat_lbl.configure(text="请先选中一个文件")
             return
-        app._w7_clip = dict(mode="cut" if cut else "copy", path=pth)
-        stat_lbl.configure(text=("已剪切：" if cut else "已复制：") + os.path.basename(pth))
+        app._w7_clip = dict(mode="cut" if cut else "copy", path=ps[0], paths=ps)
+        stat_lbl.configure(text=("已剪切：" if cut else "已复制：") + ("%s 等 %d 个文件" % (os.path.basename(ps[0]), len(ps)) if len(ps) > 1 else os.path.basename(ps[0])))
 
     def do_paste(target=None):
         clip = getattr(app, "_w7_clip", None)
@@ -6211,10 +6267,35 @@ def build_explorer(win, opts):
         if not d or not os.path.isdir(d):
             stat_lbl.configure(text="当前文件夹不支持粘贴")
             return
-        if not clip or not os.path.isfile(clip.get("path", "")):
+        if not clip or not clip.get("paths") and not os.path.isfile(clip.get("path", "")):
             stat_lbl.configure(text="剪贴板中没有文件")
             return
-        src = clip["path"]
+        paths = clip.get("paths") or [clip.get("path")]
+        paths = [x for x in paths if x and os.path.isfile(x)]
+        if not paths:
+            stat_lbl.configure(text="剪贴板中没有文件")
+            return
+        if len(paths) > 1:
+            okn = 0
+            for src0 in paths:
+                try:
+                    dst0 = os.path.join(d, os.path.basename(src0))
+                    if os.path.abspath(src0) == os.path.abspath(dst0):
+                        stem0, ext0 = os.path.splitext(os.path.basename(src0))
+                        dst0 = os.path.join(d, stem0 + " - 副本" + ext0)
+                    if clip.get("mode") == "cut":
+                        shutil.move(src0, dst0)
+                    else:
+                        shutil.copy2(src0, dst0)
+                    okn += 1
+                except Exception:
+                    pass
+            if clip.get("mode") == "cut":
+                app._w7_clip = None
+            stat_lbl.configure(text="已完成 %d 个文件的%s" % (okn, "移动" if clip.get("mode") == "cut" else "复制"))
+            _exp_refresh()
+            return
+        src = paths[0]
         name = os.path.basename(src)
         dst = os.path.join(d, name)
         mode = clip.get("mode", "copy")
@@ -6258,20 +6339,26 @@ def build_explorer(win, opts):
         do_it()
 
     def do_delete():
-        it = st.get("sel")
-        pth = (it or {}).get("fs")
-        if not pth or not os.path.isfile(pth):
+        ps = [x for x in sel_paths() if os.path.isfile(x)]
+        if not ps:
             stat_lbl.configure(text="请先选中一个文件")
             return
-        nm = os.path.basename(pth)
+        nm = os.path.basename(ps[0]) if len(ps) == 1 else "%s 等 %d 个文件" % (os.path.basename(ps[0]), len(ps))
 
         def real(_=None):
+            okn = 0
             try:
                 _rbd = os.path.join(winxp_data_dir(), "Win7_Sim", "$Recycle.Bin")
                 os.makedirs(_rbd, exist_ok=True)
-                _dst = os.path.join(_rbd, "%d_%s" % (int(time.time() * 1000), nm))
-                shutil.move(pth, _dst)
-                app.recycle_bin.append(dict(name=nm, path=pth, store=_dst, time=time.strftime("%Y-%m-%d %H:%M:%S")))
+                for pth in ps:
+                    try:
+                        _nm = os.path.basename(pth)
+                        _dst = os.path.join(_rbd, "%d_%s" % (int(time.time() * 1000) + okn, _nm))
+                        shutil.move(pth, _dst)
+                        app.recycle_bin.append(dict(name=_nm, path=pth, store=_dst, time=time.strftime("%Y-%m-%d %H:%M:%S")))
+                        okn += 1
+                    except Exception:
+                        pass
                 stat_lbl.configure(text="已删除（移入回收站）：" + nm)
                 play_sound("recycle")
                 _exp_refresh()

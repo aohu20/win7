@@ -1,15 +1,15 @@
 {
- "version": "2.80",
+ "version": "2.81",
  "date": "2026-12-30",
- "notes": "记事本新增“查找/替换”对话框：Ctrl+F 查找下一个、区分大小写、自动循环定位；Ctrl+H 支持单处替换与全部替换，并在状态区显示替换数量。",
- "size": 307388,
- "sha256": "6f90fd7ccf20157eaf1e439f1acc19e83f771b71b4d85d933d269df55a3265f5",
- "asset": "updates/Win7-2.79-to-2.80-patch.zip",
+ "notes": "资源管理器新增多选与批量文件操作：Ctrl+单击切换选择、Shift+单击连续选择、Ctrl+A 全选、Delete 批量移入回收站；复制/剪切支持多文件并在状态栏显示已选对象数量。",
+ "size": 308424,
+ "sha256": "582e397503e451c13fe7c66cc138716db065cdbd81f8784b12634d5e4122eeff",
+ "asset": "updates/Win7-2.80-to-2.81-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.80/updates/Win7-2.79-to-2.80-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.79-to-2.80-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.79-to-2.80-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.79-to-2.80-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.81/updates/Win7-2.80-to-2.81-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.80-to-2.81-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.80-to-2.81-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.80-to-2.81-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.80",
+   "date": "2026-12-30",
+   "notes": "记事本新增“查找/替换”对话框：Ctrl+F 查找下一个、区分大小写、自动循环定位；Ctrl+H 支持单处替换与全部替换，并在状态区显示替换数量。"
+  },
   {
    "version": "2.79",
    "date": "2026-12-30",

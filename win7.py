@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.50"
+VERSION = "3.51"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25089,7 +25089,22 @@ class XPApp:
         _im = asset_photo(c, "img/switch_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-            c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
+            def _asset_close(e=None):
+                c.destroy(); self.raise_chrome(); self.bring_self_to_front()
+            def _asset_pick(e=None):
+                u = users[0] if users else {"name": "Administrator", "pw": ""}
+                _pw = str(u.get("pw") or "")
+                if _pw:
+                    def _ok(vals):
+                        if (vals[0] if vals else "") == _pw:
+                            _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+                        else:
+                            self.msgbox("切换用户", "密码不正确。", "error")
+                    win7_prompt(self, "切换用户", [("密码:", "")], _ok)
+                else:
+                    _asset_close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+            c.bind("<Button-1>", _asset_pick); c.bind("<Return>", _asset_pick); c.bind("<Escape>", _asset_close); c.focus_set()
+            return
         else:
             draw_dark_wallpaper(c, W, H, "win7", tint="#0A2342", alpha=0.85, bright=0.7)
         c.create_text(W // 2, 54, text="选择要切换的用户", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
@@ -25147,7 +25162,26 @@ class XPApp:
         _im = asset_photo(c, "img/lock_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-            c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
+            _pw0 = ""
+            try:
+                _up, _ud = w7_tool_store(self, "用户账户", {})
+                _us = (_ud or {}).get("users") or []
+                if _us and isinstance(_us[0], dict): _pw0 = str(_us[0].get("pw") or "")
+            except Exception: pass
+            def _asset_unlock(e=None):
+                def _done():
+                    if self._lock_c is not c: return
+                    c.destroy(); self._lock_c = None
+                    self.log_event("安全", "工作站已解锁")
+                    self.raise_chrome(); self.bring_self_to_front()
+                if not _pw0:
+                    _done(); return
+                def _ok(vals):
+                    if (vals[0] if vals else "") == _pw0: _done()
+                    else: self.msgbox("解锁", "密码不正确。", "error")
+                win7_prompt(self, "解锁", [("密码:", "")], _ok)
+            c.bind("<Button-1>", _asset_unlock); c.bind("<Return>", _asset_unlock); c.focus_set()
+            return
         else:
             draw_dark_wallpaper(c, W, H, "win7", tint="#061C38", alpha=0.78, bright=0.8)
         draw_user(c, W // 2 - 44, H // 2 - 150, 88)

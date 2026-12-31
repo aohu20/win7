@@ -1,15 +1,15 @@
 {
- "version": "2.91",
+ "version": "2.92",
  "date": "2026-12-30",
- "notes": "Windows Media Player 控制栏新增“循环播放”与“随机播放”开关：循环开启时当前曲目结束后自动重播，随机开启时下一首从播放列表随机选择；进度条为按钮让出空间并支持拖动跳转。",
- "size": 315929,
- "sha256": "e993e407fe0357c269d0bdb6fa6797e37c181f52eae3b69931a25e400df3dfee",
- "asset": "updates/Win7-2.90-to-2.91-patch.zip",
+ "notes": "任务栏支持同程序窗口按钮合并与窗口列表、按钮过多自动截断；右键任务栏可切换自动隐藏与小图标模式；通知区域新增隐藏图标折叠面板。",
+ "size": 317411,
+ "sha256": "d0623aff0a482d7a8fdbcac9ff545957a02bc31476c0058d47fc6924a6482fac",
+ "asset": "updates/Win7-2.91-to-2.92-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.91/updates/Win7-2.90-to-2.91-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.90-to-2.91-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.90-to-2.91-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.90-to-2.91-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.92/updates/Win7-2.91-to-2.92-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.91-to-2.92-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.91-to-2.92-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.91-to-2.92-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.91",
+   "date": "2026-12-30",
+   "notes": "Windows Media Player 控制栏新增“循环播放”与“随机播放”开关：循环开启时当前曲目结束后自动重播，随机开启时下一首从播放列表随机选择；进度条为按钮让出空间并支持拖动跳转。"
+  },
   {
    "version": "2.90",
    "date": "2026-12-30",

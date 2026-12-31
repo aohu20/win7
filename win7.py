@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.91"
+VERSION = "2.92"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1854,6 +1854,7 @@ class Taskbar:
         c.create_polygon(tx + 8, 12, tx + 14, 17, tx + 2, 17, fill="#D6EAFF", outline="", tags=("stat",))
         c.create_oval(tx + 24, 11, tx + 30, 17, fill="#7FC4FF", outline="#E4F3FF", tags=("stat",))
         c.create_arc(tx + 20, 7, tx + 34, 21, start=200, extent=140, style="arc", outline="#BFE3FF", width=1, tags=("stat",))
+        c.create_text(tx - 10, 9, text="▲", anchor="center", fill="#BFE3FF", font=("DejaVu Sans", 6), tags=("stat", "overflow"))
         draw_icon(c, tx + 38, 5, 20, "volume", tags=("stat",))
         self.clock_id = c.create_text(W - 9, 15, text="", anchor="e", fill="#FFFFFF", font=F(9), tags=("stat", "clock"))
         c.tag_raise("clock")
@@ -1912,22 +1913,35 @@ class Taskbar:
         c = self.c
         c.delete("taskbtn")
         self.btn_rects = []
-        wins = [w for w in self.app.mgr.wins if w.alive]
+        self._btn_group = {}
+        wins_all = [w for w in self.app.mgr.wins if w.alive]
+        groups = []
+        seen = {}
+        for w in wins_all:
+            key = w.app_id or id(w)
+            if key not in seen:
+                seen[key] = len(groups)
+                groups.append([w])
+            else:
+                groups[seen[key]].append(w)
         tx = self.app.W - 112
-        x0, x1 = 200, tx - 6
-        n = len(wins)
+        x0, x1 = 200, tx - 18
+        n = len(groups)
         if n == 0:
             return
-        bw = min(168, (x1 - x0 - (n - 1) * 3) // n)
+        small = bool((self.app.save or {}).get("taskbar_small"))
+        bw = min(140 if small else 168, (x1 - x0 - (n - 1) * 3) // n)
         if bw < 44:
             bw = 44
         y0, y1 = 3, 27
-        for i, w in enumerate(wins):
+        for i, grp in enumerate(groups):
             bx = x0 + i * (bw + 3)
             if bx + bw > x1:
                 break
+            w = grp[0]
             self.btn_rects.append((bx, bx + bw, w))
-            is_act = w.active and w.state != "min"
+            self._btn_group[bx] = grp
+            is_act = any(x.active and x.state != "min" for x in grp)
             if is_act:
                 stops = [(0.0, "#8FC9FF"), (0.18, "#4C9BF0"), (0.55, "#2B78D6"), (1.0, "#1C5DB4")]
                 border = "#CFE8FF"
@@ -1936,8 +1950,10 @@ class Taskbar:
                 border = "#5E9CD8"
             grad_round(c, bx, y0, bx + bw, y1, 4, stops, tags=("taskbtn",), outline=border)
             draw_icon(c, bx + 7, y0 + 3, 17, w.icon, tags=("taskbtn",))
-            tf = F(9, is_act)
-            label = truncate(w.title, tf, bw - 34)
+            tf = F(9 if not small else 8, is_act)
+            label = truncate(w.title, tf, bw - (56 if len(grp) > 1 else 34))
+            if len(grp) > 1 and not small:
+                label += "  +%d" % (len(grp) - 1)
             c.create_text(bx + 29, (y0 + y1) // 2, text=label, anchor="w", fill="#FFFFFF", font=tf, tags=("taskbtn",))
             if is_act:
                 c.create_line(bx + 6, y1 - 1, bx + bw - 6, y1 - 1, fill="#BFE3FF", tags=("taskbtn",))
@@ -2001,6 +2017,8 @@ class Taskbar:
             dict(label="最小化所有窗口", cmd=app.minimize_all_windows),
             dict(label="显示桌面", cmd=app.show_desktop),
             dict(label="跳转列表", sub=_jump),
+            dict(label="自动隐藏任务栏", checked=bool(app.save.get("taskbar_autohide")), cmd=self.toggle_autohide),
+            dict(label="小图标模式", checked=bool(app.save.get("taskbar_small")), cmd=lambda: (app.save.__setitem__("taskbar_small", not app.save.get("taskbar_small")), app.persist(force=True), self.sync())),
             dict(sep=True),
             dict(label="任务管理器", icon="taskmgr", cmd=lambda: app.open_app("taskmgr")),
             dict(label="操作中心（通知）", icon="msg", cmd=lambda: app.show_notification_center()),
@@ -2024,6 +2042,12 @@ class Taskbar:
             return
         for bx0, bx1, w in self.btn_rects:
             if bx0 <= x < bx1 and 2 <= y <= 28 and w.alive:
+                grp = self._btn_group.get(bx0) or [w]
+                grp = [g for g in grp if g.alive]
+                if len(grp) > 1:
+                    self._show_group_menu(grp, bx0, bx1)
+                    return
+                w = grp[0]
                 if w.active and w.state != "min":
                     w.minimize()
                     play_sound("minimize")
@@ -2034,6 +2058,9 @@ class Taskbar:
                     self.app.mgr.activate(w)
                 return
         tx = self.app.W - 112
+        if tx - 20 <= x < tx - 2:
+            self.app.show_tray_overflow_popup()
+            return
         if x >= tx + 24:
             if x >= tx + 52:
                 self.app.show_clock_popup()
@@ -2078,6 +2105,48 @@ class Taskbar:
         except Exception:
             pass
         self._thumb_win = None
+
+    def _show_group_menu(self, grp, bx0, bx1):
+        items = []
+        for g in grp:
+            t = g.title if len(g.title) <= 28 else g.title[:27] + "…"
+            items.append(dict(label=("● " if g.active else "   ") + t, icon=g.icon,
+                              cmd=(lambda ww=g: (self.app.mgr.activate(ww), ww.restore() if ww.state == "min" else None))))
+        items.append(dict(sep=True))
+        items.append(dict(label="关闭所有窗口", cmd=lambda: [g.close() for g in list(grp)]))
+        rx = self.app.root.winfo_rootx() + bx0
+        ry = self.app.root.winfo_rooty() + self.app.H - TASKBAR_H - 30 - len(items) * 26 - 12
+        self.app.show_menu(items, rx, max(4, ry))
+
+    def toggle_autohide(self):
+        sv = self.app.save
+        sv["taskbar_autohide"] = not bool(sv.get("taskbar_autohide"))
+        self.app.persist(force=True)
+        self.apply_autohide()
+        self.app.notify("任务栏", "自动隐藏任务栏已" + ("开启" if sv.get("taskbar_autohide") else "关闭"))
+
+    def apply_autohide(self):
+        if not bool((self.app.save or {}).get("taskbar_autohide")):
+            self.c.place(x=0, y=self.app.H - TASKBAR_H, width=self.app.W, height=TASKBAR_H)
+            self._autohide_visible = True
+            return
+        self._autohide_visible = False
+        self.c.place_forget()
+
+    def _autohide_check(self, e=None):
+        if not bool((self.app.save or {}).get("taskbar_autohide")):
+            return
+        try:
+            py = self.app.root.winfo_pointery() - self.app.root.winfo_rooty()
+        except Exception:
+            return
+        if py >= self.app.H - 3 and not getattr(self, "_autohide_visible", False):
+            self._autohide_visible = True
+            self.c.place(x=0, y=self.app.H - TASKBAR_H, width=self.app.W, height=TASKBAR_H)
+            top_widget(self.c)
+        elif py < self.app.H - TASKBAR_H - 4 and getattr(self, "_autohide_visible", False) and not self.c.winfo_contains(e.x, e.y) if e is not None else False:
+            self._autohide_visible = False
+            self.c.place_forget()
 
     def _motion(self, e):
         hov = e.x < 104
@@ -21592,6 +21661,7 @@ class XPApp:
             self.mgr = WinManager(self)
         def load_taskbar():
             self.taskbar = Taskbar(self)
+            self.root.after(200, self.taskbar.apply_autohide)
         def load_desktop():
             self.desktop = Desktop(self)
         def load_start():
@@ -21603,6 +21673,7 @@ class XPApp:
                     self.root.bind_all(_ev, self._w7_activity, add="+")
                 except Exception:
                     pass
+            self.root.bind_all("<Motion>", self.taskbar._autohide_check, add="+")
             self.root.bind_all("<Escape>", self._on_escape, add="+")
             self.root.bind_all("<Control-Escape>", self._on_ctrl_esc, add="+")
             self.root.bind_all("<F10>", self._on_f10, add="+")
@@ -23310,6 +23381,31 @@ class XPApp:
         c.bind("<Button-1>", drag)
         c.bind("<B1-Motion>", drag)
         c.bind("<ButtonRelease-1>", lambda e: self.app.persist())
+
+    def show_tray_overflow_popup(self):
+        c = tk.Canvas(self.root, width=196, height=150, bg="#F4F8FD", highlightthickness=1, highlightbackground="#0A4FA8")
+        self._set_popup(c, self.W - 204, self.H - TASKBAR_H - 154)
+        c.create_text(12, 16, text="显示隐藏的图标", anchor="w", fill="#123A68", font=F(9, True))
+        icons = [("battery", "电源"), ("bluetooth", "蓝牙"), ("defender", "Windows Defender"), ("networkcenter", "网络")]
+        c._hits = []
+        for i, (ic, nm) in enumerate(icons):
+            y = 34 + i * 26
+            c.create_rectangle(6, y, 190, y + 24, fill="#FFFFFF" if i % 2 == 0 else "#EFF5FC", outline="#D6E2F0")
+            draw_icon(c, 12, y + 3, 18, ic)
+            c.create_text(38, y + 12, text=nm, anchor="w", fill="#123A68", font=F(9))
+            c._hits.append((6, y, 190, y + 24, ic))
+        def click(e):
+            for x0, y0, x1, y1, ic in c._hits:
+                if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                    self.hide_popup()
+                    if ic == "networkcenter":
+                        self.open_app("networkcenter")
+                    elif ic == "defender":
+                        self.open_app("defender")
+                    else:
+                        self.notify("通知区域", "%s 图标已展开。" % ic)
+                    return
+        c.bind("<Button-1>", click)
 
     def show_network_popup(self):
         c = tk.Canvas(self.root, width=268, height=250, bg="#F4F8FD", highlightthickness=1, highlightbackground="#0A4FA8")

@@ -1,15 +1,15 @@
 {
- "version": "3.61",
- "date": "2026-12-30",
- "notes": "缺失素材时显示蓝屏并自动重新下载：asset_photo 检测到启动、登录、锁屏、切换用户、欢迎、关机选择、关机/重启、蓝屏素材缺失时，显示下载的 bsod_win7.jpg 蓝屏并后台触发 win7_cloud_sync 重新下载缺失素材；system_images.json 改为全量重新生成，纳入全部 img 系统素材，确保云端校验能下载补齐。",
- "size": 956166,
- "sha256": "6c29781a29e6772d93c5ef26a182c6304a7a562aa675f6856150f944ce9e023a",
- "asset": "updates/Win7-3.60-to-3.61-patch.zip",
+ "version": "3.62",
+ "date": "2026-12-31",
+ "notes": "修复系统信息/Windows Update/电源选项/鼠标和键盘/声音方案/程序和功能/管理工具等 8 处标题控件链式调用导致的崩溃（.anchor().pack 返回 None）；修复另存为对话框“新建文件夹”按钮引用未定义函数导致的 UnboundLocalError；修复无线网络弹窗在 Wi-Fi 关闭时点击网络条目触发 UnboundLocalError；修复系统信息“清空历史”引用不存在列表 lb 的 NameError；修复映射网络驱动器提示字符串转义警告。应用商店新上架「元素周期表」独立应用（118 种元素、搜索/分类筛选、随机元素、复制信息、ptable 独立绘制图标）；字体预览器 1.1 新增收藏夹/仅看收藏与字体对照，修复示例文字预览不同步。",
+ "size": 957269,
+ "sha256": "eb3e0b84c58fc2d9c009c34aeb466ba13d3d5d2fe7d331cd4f8e08144bce404c",
+ "asset": "updates/Win7-3.61-to-3.62-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.61/updates/Win7-3.60-to-3.61-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.60-to-3.61-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.60-to-3.61-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.60-to-3.61-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.62/updates/Win7-3.61-to-3.62-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.61-to-3.62-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.61-to-3.62-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.61-to-3.62-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.61",
+   "date": "2026-12-30",
+   "notes": "缺失素材时显示蓝屏并自动重新下载：asset_photo 检测到启动、登录、锁屏、切换用户、欢迎、关机选择、关机/重启、蓝屏素材缺失时，显示下载的 bsod_win7.jpg 蓝屏并后台触发 win7_cloud_sync 重新下载缺失素材；system_images.json 改为全量重新生成，纳入全部 img 系统素材，确保云端校验能下载补齐。"
+  },
   {
    "version": "3.60",
    "date": "2026-12-30",

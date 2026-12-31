@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.61"
+VERSION = "3.62"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -893,6 +893,24 @@ def draw_icon(c, x, y, s, kind, tags=()):
         oval(4, 4, 44, 44, "#2F7D4E", "#174A2A", 2)
         oval(8, 8, 40, 40, "#3FA866", "#1D6B3B", 1)
         txt(24, 25, "¥$", 14, "#FFFFFF", True, "DejaVu Sans")
+
+    elif kind == "ptable":
+        rect(2, 2, 46, 46, "#102A43", "#4EA1D3", 2)
+        for ang in (0, 60, 120):
+            pts = []
+            ra = math.radians(ang)
+            for i in range(37):
+                t = 2 * math.pi * i / 36.0
+                ex = 17 * math.cos(t)
+                ey = 6.2 * math.sin(t)
+                pts.extend([x + (24 + ex * math.cos(ra) - ey * math.sin(ra)) * u,
+                            y + (24 + ex * math.sin(ra) + ey * math.cos(ra)) * u])
+            c.create_line(*pts, fill="#7FD3FF", width=max(1, int(round(1.2 * u))) if s > 24 else 1,
+                          tags=tc)
+        oval(19, 19, 29, 29, "#FFB347", "#B85E00", 2)
+        oval(22, 22, 26, 26, "#FFF3B0", "")
+        oval(6, 22, 10, 26, "#FFE66D", "#B8860B", 1)
+        oval(38, 22, 42, 26, "#FFE66D", "#B8860B", 1)
 
     elif kind in WIN7_DEFAULT_ICONS:
         shape, bg, fg, glyph = WIN7_DEFAULT_ICONS[kind]
@@ -7755,7 +7773,7 @@ def build_explorer(win, opts):
             app.persist(force=True)
             app.log_event("网络", "已映射网络驱动器 %s -> %s" % (letter, share))
             navigate(dict(kind="drive", path=[letter]))
-        win7_prompt(app, "映射网络驱动器", [("共享路径 (如 \\server\share):", "\\server\share")], ok)
+        win7_prompt(app, "映射网络驱动器", [("共享路径 (如 \\\\server\\share):", "\\\\server\\share")], ok)
 
     def unmap_drive():
         mds = app.save.get("mapped_drives") or []
@@ -12331,11 +12349,6 @@ def file_dialog(app, title, init_dir=None, init_file="", on_ok=None, mode="open"
         filter_ext = ".*" if v.startswith("所有") else ("." + v[v.rfind(".") + 1:v.rfind(")")])
         refresh_list()
     ft_var.trace_add("write", on_filter)
-    XPButton(bot, "新建文件夹", command=new_folder, width=82, height=23).grid(row=2, column=0, columnspan=2, sticky="w", pady=(6, 0))
-    bf = tk.Frame(bot, bg="#ECE9D8")
-    bf.grid(row=0, column=3, rowspan=2, padx=(8, 0))
-    bot.columnconfigure(1, weight=1)
-
     def new_folder():
         def ok(vals):
             nm = ((vals[0] if vals else "") or "新建文件夹").strip().replace("/", "_").replace("\\", "_")
@@ -12345,6 +12358,11 @@ def file_dialog(app, title, init_dir=None, init_file="", on_ok=None, mode="open"
             except Exception as exc:
                 app.msgbox("新建文件夹", "创建失败：" + str(exc), "error")
         win7_prompt(app, "新建文件夹", [("文件夹名称:", "新建文件夹")], ok)
+
+    XPButton(bot, "新建文件夹", command=new_folder, width=82, height=23).grid(row=2, column=0, columnspan=2, sticky="w", pady=(6, 0))
+    bf = tk.Frame(bot, bg="#ECE9D8")
+    bf.grid(row=0, column=3, rowspan=2, padx=(8, 0))
+    bot.columnconfigure(1, weight=1)
 
     def refresh_list():
         flb.delete(0, "end")
@@ -21333,7 +21351,7 @@ def build_sysinfo(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
-    tk.Label(root, text="系统信息", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="系统信息", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     info = ("Windows 7 独立模拟器\n"
             "版本：%s（Build 7601: Service Pack 1）\n"
             "系统类型：x64 兼容桌面模拟器\n"
@@ -21358,7 +21376,11 @@ def build_sysinfo(win, opts):
             pass
     XPButton(row, "复制", command=copy_info, width=80, height=28).pack(side="left", padx=3)
     XPButton(row, "检查更新", command=lambda: app.check_update(False), width=100, height=28).pack(side="left", padx=3)
-    XPButton(row, "清空历史", command=lambda: (app.save.__setitem__("update_history", []), app.persist(force=True), lb.delete(0, "end"), app.notify("Windows Update", "更新历史已清空")), width=90, height=28).pack(side="left", padx=3)
+    def clear_history():
+        app.save["update_history"] = []
+        app.persist(force=True)
+        app.notify("Windows Update", "更新历史已清空")
+    XPButton(row, "清空历史", command=clear_history, width=90, height=28).pack(side="left", padx=3)
     XPButton(row, "关闭", command=win.close, width=80, height=28).pack(side="right", padx=3)
 
 
@@ -21366,7 +21388,7 @@ def build_wuapp(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
-    tk.Label(root, text="Windows Update", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="Windows Update", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     tk.Label(root, text="当前版本 %s · 检查、下载并在关机或重启时安装更新" % VERSION, bg=bg, fg="#555555", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
     lf = tk.LabelFrame(root, text="更新历史", bg=bg, fg="#163A70", font=F(9, True))
     lf.pack(fill="both", expand=True)
@@ -21393,7 +21415,7 @@ def build_powercfg(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
-    tk.Label(root, text="电源选项", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="电源选项", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     tk.Label(root, text="选择电源计划以平衡性能与能耗", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 8))
     cur = str(app.save.get("power_plan") or "平衡")
     var = tk.StringVar(value=cur)
@@ -21414,7 +21436,7 @@ def build_mousekbd(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
-    tk.Label(root, text="鼠标和键盘", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="鼠标和键盘", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     tk.Label(root, text="双击速度（毫秒）", bg=bg, fg="#333333", font=F(9), anchor="w").pack(fill="x", pady=(8, 0))
     ds = tk.Scale(root, from_=200, to=900, orient="horizontal", bg=bg, highlightthickness=0)
     ds.set(int(app.save.get("dblclick_ms", 500))); ds.pack(fill="x")
@@ -21437,7 +21459,7 @@ def build_soundcfg(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
-    tk.Label(root, text="声音方案", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="声音方案", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     tk.Label(root, text="选择系统声音方案，音量在主音量控制中调节", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 8))
     cur = str(app.save.get("sound_scheme") or "Windows 默认")
     var = tk.StringVar(value=cur)
@@ -21465,7 +21487,7 @@ def build_programs(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
-    tk.Label(root, text="程序和功能", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="程序和功能", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     tk.Label(root, text="卸载已从应用商店安装的应用与模型", bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
     lb = tk.Listbox(root, font=F(10), bg="#F8FBFF", fg="#222222", activestyle="none", height=12)
     lb.pack(fill="both", expand=True)
@@ -21517,7 +21539,7 @@ def build_admtools(win, opts):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=10, pady=8)
-    tk.Label(root, text="管理工具", bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text="管理工具", bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     items = [("服务", "services", "启动、停止与配置系统服务"), ("任务计划程序", "tasksched", "管理计划任务"),
              ("事件查看器", "eventviewer", "查看系统与应用程序日志"), ("注册表编辑器", "regedit", "编辑注册表项"),
              ("设备管理器", "devmgmt", "查看硬件设备与驱动"), ("系统配置 (msconfig)", "msconfig", "配置启动选项与服务"),
@@ -21538,7 +21560,7 @@ def _w7cfg_page(win, title, subtitle=""):
     app = win.app
     bg = "#FFFFFF"
     root = tk.Frame(win.content, bg=bg); root.pack(fill="both", expand=True, padx=12, pady=10)
-    tk.Label(root, text=title, bg=bg, fg="#163A70", font=F(13, True)).anchor("w").pack(fill="x")
+    tk.Label(root, text=title, bg=bg, fg="#163A70", font=F(13, True)).pack(fill="x", anchor="w")
     if subtitle:
         tk.Label(root, text=subtitle, bg=bg, fg="#666666", font=F(9), anchor="w").pack(fill="x", pady=(0, 6))
     body = tk.Frame(root, bg=bg); body.pack(fill="both", expand=True)
@@ -25469,6 +25491,7 @@ class XPApp:
         draw()
 
         def click(e):
+            nonlocal wifi_on
             for x0, y0, x1, y1, n, connected in reversed(c._hits):
                 if x0 <= e.x <= x1 and y0 <= e.y <= y1:
                     if not wifi_on:

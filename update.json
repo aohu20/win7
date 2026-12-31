@@ -1,15 +1,15 @@
 {
- "version": "2.88",
+ "version": "2.89",
  "date": "2026-12-30",
- "notes": "修复无线网络弹窗首次绘制时列表未初始化的问题；资源管理器文件属性升级为“常规/安全/详细信息”三标签页，显示只读与隐藏设置、权限列表、完整路径及 SHA256 校验值。",
- "size": 314100,
- "sha256": "7baa73f9231ff00ecbc928ba792ff0666d7d0c0ad31f98aedf75c8c55b13fd86",
- "asset": "updates/Win7-2.87-to-2.88-patch.zip",
+ "notes": "任务计划程序改为后台常驻检查：即使未打开任务窗口，到达设定时间也会自动执行应用任务并发送通知；事件查看器开始记录每次打开程序的操作。",
+ "size": 314631,
+ "sha256": "fb3bdb9e5e1b9e7262c3b38b0e749b83a0294b0ac067094498f9a736ce0d080e",
+ "asset": "updates/Win7-2.88-to-2.89-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.88/updates/Win7-2.87-to-2.88-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.87-to-2.88-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.87-to-2.88-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.87-to-2.88-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.89/updates/Win7-2.88-to-2.89-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.88-to-2.89-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.88-to-2.89-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.88-to-2.89-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.88",
+   "date": "2026-12-30",
+   "notes": "修复无线网络弹窗首次绘制时列表未初始化的问题；资源管理器文件属性升级为“常规/安全/详细信息”三标签页，显示只读与隐藏设置、权限列表、完整路径及 SHA256 校验值。"
+  },
   {
    "version": "2.87",
    "date": "2026-12-30",

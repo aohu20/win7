@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.88"
+VERSION = "2.89"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -17239,15 +17239,12 @@ def build_tasksched(win, opts):
     refresh()
     def tick():
         if not win.alive: return
-        now = time.strftime("%H:%M")
-        for t in st["tasks"]:
-            if t.get("enabled", True) and t.get("time") == now and t.get("_last") != time.strftime("%Y-%m-%d ") + now:
-                t["_last"] = time.strftime("%Y-%m-%d ") + now
-                act = t.get("action", "")
-                if act in APP_REG:
-                    try: app.open_app(act)
-                    except Exception: pass
-                w7_tool_save(path, st)
+        try:
+            act = app.run_due_tasks()
+            if act:
+                refresh()
+        except Exception:
+            pass
         win.after(20000, tick)
     win.after(20000, tick)
 
@@ -21559,6 +21556,8 @@ class XPApp:
             self._save_sig = self._save_tuple()
             if self.persist_enabled:
                 self._autosave_id = self.root.after(15000, self._autosave)
+            if not self.safe_mode:
+                self._task_tick_id = self.root.after(15000, self._task_tick)
             self._diag_start()
             if not self.safe_mode and not self._prev_hang:
                 self._schedule_auto_services()
@@ -22889,6 +22888,49 @@ class XPApp:
         if self._shutdown_c is None and self._welcome is None and self._boot is None:
             self.toggle_start()
 
+    def run_due_tasks(self):
+        ran = []
+        try:
+            path, st = w7_tool_store(self, "任务计划", {"tasks": []})
+            if not isinstance(st, dict) or not isinstance(st.get("tasks"), list):
+                return ran
+            now = time.strftime("%H:%M")
+            stamp = time.strftime("%Y-%m-%d ") + now
+            changed = False
+            for t in st["tasks"]:
+                if t.get("enabled", True) and t.get("time") == now and t.get("_last") != stamp:
+                    t["_last"] = stamp
+                    act = t.get("action", "")
+                    nm = str(t.get("name") or act)
+                    try:
+                        if act in APP_REG:
+                            self.open_app(act)
+                        elif act == "mspaint":
+                            self.open_app("paint")
+                    except Exception:
+                        pass
+                    self.log_event("任务计划", "计划任务已执行：%s（%s）" % (nm, act))
+                    self.notify("任务计划程序", "计划任务“%s”已执行。" % nm)
+                    ran.append(nm)
+                    changed = True
+            if changed:
+                w7_tool_save(path, st)
+        except Exception:
+            pass
+        return ran
+
+    def _task_tick(self):
+        if not getattr(self, "running", False) or getattr(self, "safe_mode", False):
+            return
+        try:
+            self.run_due_tasks()
+        except Exception:
+            pass
+        try:
+            self.root.after(15000, self._task_tick)
+        except Exception:
+            pass
+
     def log_event(self, source, msg):
         try:
             ev = self.save.setdefault("eventlog", [])
@@ -23315,6 +23357,10 @@ class XPApp:
             pass
         try:
             self.mgr.activate(win)
+        except Exception:
+            pass
+        try:
+            self.log_event("应用程序", "打开程序：%s" % str(d.get("title") or app_id))
         except Exception:
             pass
         return win

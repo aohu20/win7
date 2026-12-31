@@ -1,15 +1,15 @@
 {
- "version": "3.15",
+ "version": "3.16",
  "date": "2026-12-30",
- "notes": "修复 V3.11 误加的 draw 画图空实现导致画图窗口空白的问题；画图真正支持“打开图片”继续编辑与“另存为 JPEG”；计算器新增单位换算与日期差/日期加减；记事本新增 20 秒自动草稿与异常退出恢复；事件查看器新增最近 1 小时/24 小时时间筛选与清空事件日志。",
- "size": 348238,
- "sha256": "722879feaa8e0ff032c807cfd75e1b3183897123654394783d0638a66d11c38a",
- "asset": "updates/Win7-3.14-to-3.15-patch.zip",
+ "notes": "真实截图工具新增“文字标注”（把标注文字烧录到截图并保存新文件）；Windows Media Player 工具栏新增 0.5x/1.0x/1.5x/2.0x 倍速循环切换（后端支持时调用 set_rate）与同名 SRT/VTT 字幕加载；移除覆盖真实截图工具的重复入口定义。",
+ "size": 349410,
+ "sha256": "70c8ec6af197dd45641bfc82172c685a605aebe3678f3fdf576b5bd071a6d7d1",
+ "asset": "updates/Win7-3.15-to-3.16-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.15/updates/Win7-3.14-to-3.15-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.14-to-3.15-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.14-to-3.15-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.14-to-3.15-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.16/updates/Win7-3.15-to-3.16-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.15-to-3.16-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.15-to-3.16-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.15-to-3.16-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.15",
+   "date": "2026-12-30",
+   "notes": "修复 V3.11 误加的 draw 画图空实现导致画图窗口空白的问题；画图真正支持“打开图片”继续编辑与“另存为 JPEG”；计算器新增单位换算与日期差/日期加减；记事本新增 20 秒自动草稿与异常退出恢复；事件查看器新增最近 1 小时/24 小时时间筛选与清空事件日志。"
+  },
   {
    "version": "3.14",
    "date": "2026-12-30",

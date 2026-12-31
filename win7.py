@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.15"
+VERSION = "3.16"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -10911,6 +10911,35 @@ def build_wmp(win, opts):
     ctrl.pack(side="top", padx=6, pady=(2, 0))
     pl_frame.pack(side="top", fill="both", expand=True, padx=6, pady=3)
     tools.pack(side="top", fill="x", padx=6, pady=(0, 5))
+    _wmp_speed = [1.0]
+    _wmp_sub = [None, tk.StringVar(value="无字幕")]
+    def _wmp_speed_btn():
+        order = [0.5, 1.0, 1.5, 2.0]; _wmp_speed[0] = order[(order.index(_wmp_speed[0]) + 1) % len(order)] if _wmp_speed[0] in order else 1.0
+        try: _wmp_spd_btn.configure(text="倍速 %.1fx" % _wmp_speed[0])
+        except Exception: pass
+        b = st.get("backend")
+        if b is not None and hasattr(b, "set_rate"):
+            try: b.set_rate(_wmp_speed[0])
+            except Exception: pass
+        app.notify("Windows Media Player", "播放倍速：%.1fx" % _wmp_speed[0])
+    def _wmp_load_sub():
+        it = cur_item() if callable(cur_item) else None
+        try:
+            if it and it[1]:
+                base = os.path.splitext(it[1])[0]
+                for cand in (base + ".srt", base + ".SRT", base + ".vtt"):
+                    if os.path.isfile(cand):
+                        raw = open(cand, "r", encoding="utf-8", errors="ignore").read()
+                        lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().isdigit() and "-->" not in ln]
+                        _wmp_sub[0] = lines; _wmp_sub[1].set("已加载 %d 条字幕" % len(lines))
+                        app.notify("Windows Media Player", "字幕已加载：" + os.path.basename(cand)); return
+            _wmp_sub[0] = None; _wmp_sub[1].set("未找到同名 SRT"); app.notify("Windows Media Player", "未找到同名 .srt 字幕文件")
+        except Exception as ex:
+            app.notify("Windows Media Player", "字幕加载失败：" + str(ex))
+    _wmp_spd_btn = XPButton(tools, "倍速 1.0x", command=_wmp_speed_btn, width=76, height=24, font=F(8))
+    _wmp_spd_btn.pack(side="left", padx=2, pady=2)
+    XPButton(tools, "加载字幕", command=_wmp_load_sub, width=76, height=24, font=F(8)).pack(side="left", padx=2, pady=2)
+    tk.Label(tools, textvariable=_wmp_sub[1], bg="#2A2A2A", fg="#BBBBBB", font=F(8)).pack(side="left", padx=6)
 
     def fmt_time(sec):
         sec = max(0, int(sec or 0))
@@ -18094,6 +18123,29 @@ def build_snipping(win, opts):
             app.root.clipboard_clear(); app.root.clipboard_append(out)
         except Exception:
             pass
+    def annotate_snip():
+        if not st.get("path") or not os.path.isfile(st["path"]):
+            app.notify("截图工具", "请先截图后再添加文字标注"); return
+        def ok(vals):
+            txt = (vals[0] if vals else "").strip()
+            if not txt: return
+            try:
+                from PIL import Image, ImageDraw, ImageFont
+                im = Image.open(st["path"]).convert("RGB")
+                d = ImageDraw.Draw(im)
+                try: fnt = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 18)
+                except Exception: fnt = None
+                d.rectangle([8, 8, min(im.width - 8, 28 + 18 * len(txt)), 40], fill="#D93025")
+                d.text((16, 12), txt, fill="#FFFFFF", font=fnt)
+                out = os.path.join(app.pics_dir(), "截图_标注_%s.png" % time.strftime("%Y%m%d_%H%M%S"))
+                im.save(out); st["path"] = out
+                ph = tk.PhotoImage(master=cv, file=out); st["photo"] = ph
+                cv.delete("all"); cv.create_image(10, 10, image=ph, anchor="nw")
+                hist_lb.insert(0, " " + os.path.basename(out))
+                status.configure(text="已保存带标注截图：" + out)
+            except Exception as ex:
+                app.notify("截图工具", "标注失败：" + str(ex))
+        win7_prompt(app, "添加文字标注", [("标注文字:", "重要")], ok)
     def start_snip():
         delay = {"无延迟": 0, "1 秒": 1, "5 秒": 5}.get(delay_var.get(), 0)
         win.after(max(1, delay * 1000), begin_overlay)
@@ -18141,6 +18193,7 @@ def build_snipping(win, opts):
             ov.focus_force()
         except Exception as exc:
             app.msgbox("截图工具", "截图失败：%s" % exc, "error")
+    XPButton(bar, "文字标注", command=annotate_snip, width=72, height=24).pack(side="left", padx=2, pady=4)
     XPButton(bar, "新建截图", command=start_snip, width=80, height=24).pack(side="left", padx=8, pady=4)
     XPButton(bar, "保存", command=lambda: app.msgbox("截图工具", "当前截图：\\n" + (st["path"] or "还没有截图"), "info"), width=56, height=24).pack(side="left", padx=2, pady=4)
     def copy_img():
@@ -21815,7 +21868,7 @@ APP_REG = {
     "notepadplus": dict(title="记事本（多标签与恢复）", icon="notepad", w=580, h=380, build=_w7_simple_tool("记事本 · 多标签与自动恢复", "notepad", "notepadplus", [("multi_tab", "启用多标签页", True), ("autosave", "每 30 秒自动保存草稿", True), ("recover", "异常退出后自动恢复未保存内容", True), ("tab_restore", "启动时恢复上次标签页", True)]), single=True, resizable=False),
     "traycfg": dict(title="通知区域图标", icon="tray", w=560, h=360, build=_w7_simple_tool("通知区域图标", "tray", "traycfg", [("always", "显示所有通知区域图标", True), ("clock_sec", "托盘时钟显示秒", False), ("hide_inactive", "隐藏不活动的图标", False)], _tray_cfg_save), single=True, resizable=False),
     "usermgr": dict(title="多用户与桌面隔离", icon="user", w=560, h=360, build=_w7_simple_tool("多用户与桌面隔离", "user", "usercfg", [("isolated_desktop", "每个用户独立桌面图标和壁纸", True), ("isolated_docs", "每个用户独立文档目录", True), ("isolated_save", "每个用户独立应用存档", True)], _user_iso_save), single=True, resizable=False),
-    "snipping": dict(title="截图工具 · 标注", icon="snipping", w=520, h=360, build=build_sniapp, single=True, resizable=False),
+
     "netsecurity": dict(title="服务与防火墙规则", icon="firewall", w=660, h=480, build=build_netsecurity, single=True, resizable=False),
     "printerqueue": dict(title="打印机队列", icon="printer", w=620, h=460, build=build_printerqueue, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),

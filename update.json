@@ -1,15 +1,15 @@
 {
- "version": "3.49",
+ "version": "3.50",
  "date": "2026-12-30",
- "notes": "关机/重启过渡画面改用新下载的 Windows 7 “Shutting down...” 蓝色关机画面素材 assets/img/shutdown_win7.jpg（1280×720），整屏直接显示素材，不再叠加暗化遮罩和自绘关机文字；素材缺失才回退绘制界面。补丁包含该素材。",
- "size": 919718,
- "sha256": "7655cea4537128714a6b9d3fa9c08fd49c762af9d78437cd22394f5e0619633d",
- "asset": "updates/Win7-3.48-to-3.49-patch.zip",
+ "notes": "继续把自绘叠加层改为纯下载素材：登录页只显示下载的登录界面（任意单击/Enter 登录），欢迎过渡页只显示下载素材不再叠加徽标文字，待机画面改用下载素材压暗，启动加载页去掉自绘进度条和文字，蓝屏去掉底部自绘状态条，关机选择页去掉底部中文提示；全部素材缺失时保留原绘制回退。",
+ "size": 919993,
+ "sha256": "f5b39a9e97e374d7c919696a4e580e8f3a0d05503bc54b5fb6470ead9023d07b",
+ "asset": "updates/Win7-3.49-to-3.50-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.49/updates/Win7-3.48-to-3.49-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.48-to-3.49-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.48-to-3.49-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.48-to-3.49-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.50/updates/Win7-3.49-to-3.50-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.49-to-3.50-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.49-to-3.50-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.49-to-3.50-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.49",
+   "date": "2026-12-30",
+   "notes": "关机/重启过渡画面改用新下载的 Windows 7 “Shutting down...” 蓝色关机画面素材 assets/img/shutdown_win7.jpg（1280×720），整屏直接显示素材，不再叠加暗化遮罩和自绘关机文字；素材缺失才回退绘制界面。补丁包含该素材。"
+  },
   {
    "version": "3.48",
    "date": "2026-12-30",

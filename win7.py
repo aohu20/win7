@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.49"
+VERSION = "3.50"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -23631,8 +23631,6 @@ class XPApp:
             _bs = asset_photo(c, "img/bsod_win7.jpg", W, H)
             if _bs is not None:
                 c.create_image(0, 0, anchor="nw", image=_bs)
-                c.create_rectangle(0, H - 58, W, H, fill="#0A2A7A", outline="")
-                c.create_text(int(W * 0.02), H - 46, text="异常：%s: %s" % (getattr(exc_type, "__name__", "Exception"), str(exc)[:100]), anchor="w", fill="#FFFFFF", font=F(9))
             else:
                 c.create_rectangle(0, 0, W, H, fill="#0A2A7A", outline="")
                 en = ("A problem has been detected and Windows has been shut down to prevent damage to your computer.\n\n"
@@ -23642,14 +23640,17 @@ class XPApp:
                 if path:
                     en += "\n本地报告：" + path
                 c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
-            _stid = c.create_text(int(W * 0.02), H - 24, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(9))
+            _stid = None
+            if _bs is None:
+                _stid = c.create_text(int(W * 0.02), H - 24, text="收集错误数据并发送到云端，等待校验…", anchor="w", fill="#D8E6FF", font=F(9))
             _t0 = time.time()
             def _wait_crash():
                 st = WIN7_CRASH_STATE
                 if st.get("done") or time.time() - _t0 > 12:
                     ok = bool(st.get("ok"))
                     msg = ("崩溃报告已上传并校验成功（%s），正在重新启动…" % st.get("detail", "")) if ok else ("崩溃报告上传未确认（%s），本地已保存，正在重新启动…" % (st.get("detail") or "超时"))
-                    try: c.itemconfigure(_stid, text=msg)
+                    try:
+                        if _stid is not None: c.itemconfigure(_stid, text=msg)
                     except Exception: pass
                     self.root.after(0, lambda: self._crash_reboot())
                     return
@@ -25016,6 +25017,14 @@ class XPApp:
         _lg = asset_photo(c, "img/login_win7.jpg", W, H)
         if _lg is not None:
             c.create_image(0, 0, anchor="nw", image=_lg)
+            def _asset_login(e=None):
+                if self._login_c is not c: return
+                c.destroy(); self._login_c = None
+                self.log_event("系统", "用户 %s 登录成功" % _u.get("name"))
+                self.notify("欢迎", "欢迎回来，%s" % _u.get("name"))
+                self.raise_chrome(); self.bring_self_to_front()
+            c.bind("<Button-1>", _asset_login); c.bind("<Return>", _asset_login); c.focus_set()
+            return
         else:
             draw_dark_wallpaper(c, W, H, "win7", tint="#0B2B55", alpha=0.8, bright=0.85)
         c.create_oval(W // 2 - 46, H // 2 - 150, W // 2 + 46, H // 2 - 58, fill="#2E74C8", outline="#CFE8FF", width=2)
@@ -25831,15 +25840,14 @@ class XPApp:
             _im = asset_photo(c, "img/welcome_win7.jpg", W, H)
             if _im is not None:
                 c.create_image(0, 0, anchor="nw", image=_im)
-                c.create_rectangle(0, 0, W, H, fill="#061426", outline="", stipple="gray50")
             else:
                 for y in range(H):
                     c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
                                                               y / float(H - 1)))
-            draw_win7_flag(c, W // 2, H // 2 - 52, 112, glow=True)
-            top_widget(c)
-            c.create_text(W // 2, H // 2 + 44, text="欢迎", fill="#FFFFFF", font=(UI_FONT, 24))
-            c.create_text(W // 2, H // 2 + 80, text="正在准备桌面...", fill="#BFD8F2", font=F(10))
+                draw_win7_flag(c, W // 2, H // 2 - 52, 112, glow=True)
+                top_widget(c)
+                c.create_text(W // 2, H // 2 + 44, text="欢迎", fill="#FFFFFF", font=(UI_FONT, 24))
+                c.create_text(W // 2, H // 2 + 80, text="正在准备桌面...", fill="#BFD8F2", font=F(10))
             self.root.after(900, self._finish_login)
 
         c.bind("<Button-1>", login)
@@ -25893,7 +25901,6 @@ class XPApp:
             for _frac, _key in _rows:
                 _yy = _dy + int(_sdh * _frac)
                 c._hits.append((_dx, _yy - 12, _dx + _sdw - 60, _yy + 12, _key))
-            c.create_text(W // 2, _dy + _sdh + 26, text="点击列表选择：Restart 重新启动 · Sleep 待机 · Shut down 关机 · Esc 取消", fill="#CFE6FF", font=F(9))
             def _sd_click(e):
                 for x0, y0, x1, y1, key in c._hits:
                     if x0 <= e.x <= x1 and y0 <= e.y <= y1:
@@ -25985,9 +25992,14 @@ class XPApp:
         if c is None:
             return
         c.delete("all")
-        c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
-        c.create_text(W // 2, H // 2 - 10, text="正在待机...", fill="#FFFFFF", font=F(15))
-        c.create_text(W // 2, H // 2 + 30, text="单击或按任意键恢复", fill="#888888", font=F(9))
+        _sb = asset_photo(c, "img/lock_win7.jpg", W, H)
+        if _sb is not None:
+            c.create_image(0, 0, anchor="nw", image=_sb)
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray75")
+        else:
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
+            c.create_text(W // 2, H // 2 - 10, text="正在待机...", fill="#FFFFFF", font=F(15))
+            c.create_text(W // 2, H // 2 + 30, text="单击或按任意键恢复", fill="#888888", font=F(9))
         c.unbind("<Button-1>")
         c.unbind("<Escape>")
 
@@ -26498,12 +26510,6 @@ class XPApp:
                 if _lbg is not None:
                     c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
                     c.create_image(cx, 0, anchor="n", image=_lbg)
-                    py = H - 92
-                    c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
-                    fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
-                    status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
-                    self._boot["prog_fill"] = fill_id; self._boot["prog_text"] = status_id
-                    self._boot["prog_x"] = (cx - 150, cx + 150); self._boot["prog_y"] = (py, py + 4)
                     def ticklb():
                         if self._boot is None or self._boot.get("c") is not c:
                             return

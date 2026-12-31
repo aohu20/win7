@@ -1,15 +1,15 @@
 {
- "version": "2.99",
+ "version": "3.00",
  "date": "2026-12-30",
- "notes": "UAC 权限确认新增全屏半透明变暗遮罩；开机加载完成后进入登录界面（有密码需输入密码，无密码单击/回车登录，可在个性化关闭）；通知气泡新增“打开/忽略”动作按钮。",
- "size": 328584,
- "sha256": "a6835b9c1e9f4f7e9049acca2e5761ead1d4c67290757d98541da6a9043b6957",
- "asset": "updates/Win7-2.98-to-2.99-patch.zip",
+ "notes": "画图新增油漆桶、填充矩形、矩形选区与“裁剪到选区”；记事本新增 UTF-8/ANSI(GBK) 编码切换与 Ctrl+P 打印预览；统一文件对话框新增真实文件类型过滤下拉、新建文件夹按钮与保存覆盖确认。",
+ "size": 330375,
+ "sha256": "01ea67381002037fbafc2c9342c91c2a89e70e55f607774cdf08e45d82e5e4d0",
+ "asset": "updates/Win7-2.99-to-3.00-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.99/updates/Win7-2.98-to-2.99-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.98-to-2.99-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.98-to-2.99-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.98-to-2.99-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.00/updates/Win7-2.99-to-3.00-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.99-to-3.00-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.99-to-3.00-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.99-to-3.00-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.99",
+   "date": "2026-12-30",
+   "notes": "UAC 权限确认新增全屏半透明变暗遮罩；开机加载完成后进入登录界面（有密码需输入密码，无密码单击/回车登录，可在个性化关闭）；通知气泡新增“打开/忽略”动作按钮。"
+  },
   {
    "version": "2.98",
    "date": "2026-12-30",

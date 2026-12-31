@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.99"
+VERSION = "3.00"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4215,7 +4215,7 @@ class TaskPanel(tk.Canvas):
 # ---------------------------------------------------------------- notepad
 def build_notepad(win, opts):
     app = win.app
-    st = {"path": opts.get("path"), "dirty": False, "name": opts.get("name") or "无标题"}
+    st = {"path": opts.get("path"), "dirty": False, "name": opts.get("name") or "无标题", "enc": "utf-8"}
     wrap_mode = [opts.get("wrap", "none")]
     show_stat = [True]
 
@@ -4299,7 +4299,16 @@ def build_notepad(win, opts):
         cursor_pos()
 
     def save_to(path):
-        if write_text_file(path, text.get("1.0", "end-1c")):
+        try:
+            if st.get("enc") == "gbk":
+                with open(path, "w", encoding="gbk", errors="replace") as fh:
+                    fh.write(text.get("1.0", "end-1c"))
+                okw = True
+            else:
+                okw = write_text_file(path, text.get("1.0", "end-1c"))
+        except Exception:
+            okw = False
+        if okw:
             st["path"] = path
             st["dirty"] = False
             update_title()
@@ -4392,6 +4401,18 @@ def build_notepad(win, opts):
             status.pack(side="bottom", fill="x")
         else:
             status.pack_forget()
+
+    def toggle_enc():
+        st["enc"] = "gbk" if st.get("enc") != "gbk" else "utf-8"
+        app.notify("记事本", "保存编码已切换为：" + ("ANSI (GBK)" if st["enc"] == "gbk" else "UTF-8"))
+        update_title()
+
+    def print_doc():
+        content = text.get("1.0", "end-1c")
+        lines = content.count("\n") + 1
+        app.msgbox("打印", "打印预览\n\n文档：%s\n字符数：%d\n行数：%d\n编码：%s\n\n已发送到默认打印机 Microsoft XPS Document Writer，正在打印 1 份。" % (
+            os.path.basename(st["path"]) if st.get("path") else st["name"], len(content), lines,
+            "ANSI (GBK)" if st.get("enc") == "gbk" else "UTF-8"), "info")
 
     def find_dialog(replace=False):
         dlg = tk.Toplevel(app.root)
@@ -4529,6 +4550,9 @@ def build_notepad(win, opts):
             dict(sep=True),
             dict(label="查找(F)...", shortcut="Ctrl+F", cmd=lambda: find_dialog(False)),
             dict(label="替换(R)...", shortcut="Ctrl+H", cmd=lambda: find_dialog(True)),
+            dict(sep=True),
+            dict(label="编码切换（UTF-8 / ANSI-GBK）", cmd=lambda: toggle_enc()),
+            dict(label="打印(P)...", shortcut="Ctrl+P", cmd=lambda: print_doc()),
         ]
 
     def menus_format():
@@ -4562,6 +4586,7 @@ def build_notepad(win, opts):
     text.bind("<Control-Shift-KeyPress-s>", lambda e: (save_as(), "break")[1])
     text.bind("<Control-f>", lambda e: (find_dialog(False), "break")[1])
     text.bind("<Control-h>", lambda e: (find_dialog(True), "break")[1])
+    text.bind("<Control-p>", lambda e: (print_doc(), "break")[1])
     text.bind("<F5>", lambda e: (insert_time(), "break")[1])
     text.bind("<Control-MouseWheel>", lambda e: (cycle_font(), "break")[1])
 
@@ -5261,6 +5286,12 @@ class ToolBtn(tk.Canvas):
             c.create_oval(6, 11, 23, 22, outline="#000000", width=2)
         elif t == "text":
             c.create_text(15, 15, text="A", fill="#123A68", font=("DejaVu Sans", 13, "bold"))
+        elif t == "fill":
+            c.create_polygon(7, 16, 14, 9, 21, 16, 14, 23, fill="#FFD24A", outline="#123A68")
+        elif t == "rectfill":
+            c.create_rectangle(6, 10, 24, 22, fill="#3A7BD5", outline="#123A68")
+        elif t == "select":
+            c.create_rectangle(6, 7, 24, 23, outline="#123A68", dash=(2, 2))
 
 
 PAINT_PALETTE = ["#000000", "#808080", "#800000", "#808000", "#008000", "#008080", "#000080", "#800080",
@@ -5272,7 +5303,7 @@ PAINT_PALETTE = ["#000000", "#808080", "#800000", "#808000", "#008000", "#008080
 def build_paint(win, opts):
     app = win.app
     CW, CH = 620, 440
-    st = dict(tool="pencil", fg="#000000", bg="#FFFFFF", width=1, ops=[], redo=[], start=None, pts=None, preview=None)
+    st = dict(tool="pencil", fg="#000000", bg="#FFFFFF", width=1, ops=[], redo=[], start=None, pts=None, preview=None, selbox=None)
     tool_btns = {}
 
     # palette bar
@@ -5295,7 +5326,7 @@ def build_paint(win, opts):
             b.draw()
 
     tools = [("pencil", "铅笔"), ("brush", "刷子"), ("eraser", "橡皮"), ("line", "直线"),
-             ("rect", "矩形"), ("ellipse", "椭圆"), ("text", "文字")]
+             ("rect", "矩形"), ("ellipse", "椭圆"), ("text", "文字"), ("fill", "油漆桶"), ("rectfill", "填充矩形"), ("select", "选区")]
     tg = tk.Frame(left, bg="#ECE9D8")
     tg.pack(side="top", padx=4, pady=(2, 2))
     for i, (t, _name) in enumerate(tools):
@@ -5362,6 +5393,11 @@ def build_paint(win, opts):
         elif t == "text":
             cv.create_text(op["a"][0], op["a"][1], text=op.get("text", ""), anchor="nw", fill=op["col"],
                            font=F(12), tags=("draw",), width=max(40, CW - op["a"][0] - 4))
+        elif t == "fill":
+            cv.create_rectangle(0, 0, CW, CH, fill=op["col"], outline="", tags=("draw",))
+            cv.tag_lower("draw")
+        elif t == "rectfill":
+            cv.create_rectangle(op["a"][0], op["a"][1], op["b"][0], op["b"][1], fill=op["col"], outline=op["col"], tags=("draw",))
 
     def redraw_all():
         cv.delete("draw")
@@ -5373,6 +5409,12 @@ def build_paint(win, opts):
 
     def on_press(e):
         x, y = cpos(e)
+        if st["tool"] == "fill":
+            op = dict(t="fill", a=(x, y), col=st["fg"], w=1)
+            st["ops"].append(op); st["redo"] = []; render_op(op); return
+        if st["tool"] == "select":
+            st["start"] = (x, y)
+            return
         if st["tool"] == "text":
             def ok_text(vals):
                 t = ((vals[0] if vals else "") or "").strip()
@@ -5427,6 +5469,11 @@ def build_paint(win, opts):
                 render_op(op)
             st["ops"].append(op)
             st["redo"] = []
+        elif st["tool"] == "select" and st["start"]:
+            x0, y0 = st["start"]; x1, y1 = x, y
+            st["selbox"] = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+            cv.delete("preview")
+            cv.create_rectangle(*st["selbox"], outline="#123A68", dash=(4, 3), width=1, tags=("selbox",))
         else:
             cv.delete("preview")
             st["preview"] = None
@@ -5494,6 +5541,34 @@ def build_paint(win, opts):
     pal.bind("<Button-1>", pal_click)
     pal.bind("<Button-3>", pal_rclick)
 
+    def crop_sel():
+        box = st.get("selbox")
+        if not box:
+            app.msgbox("画图", "请先使用“选区”工具框选要保留的区域。", "info")
+            return
+        x0, y0, x1, y1 = box
+        newops = []
+        for op in st["ops"]:
+            t = op.get("t")
+            if t in ("fill",):
+                newops.append(op); continue
+            if t in ("pencil", "brush", "eraser"):
+                pts = [(px - x0, py - y0) for px, py in op.get("pts", []) if x0 <= px <= x1 and y0 <= py <= y1]
+                if len(pts) >= 2:
+                    o2 = dict(op); o2["pts"] = pts; newops.append(o2)
+            elif t == "text":
+                ax, ay = op["a"]
+                if x0 <= ax <= x1 and y0 <= ay <= y1:
+                    o2 = dict(op); o2["a"] = (ax - x0, ay - y0); newops.append(o2)
+            else:
+                ax, ay = op.get("a", (0, 0)); bx, by = op.get("b", (0, 0))
+                if min(ax, bx) >= x0 and max(ax, bx) <= x1 and min(ay, by) >= y0 and max(ay, by) <= y1:
+                    o2 = dict(op); o2["a"] = (ax - x0, ay - y0); o2["b"] = (bx - x0, by - y0); newops.append(o2)
+        st["ops"] = newops; st["redo"] = []; st["selbox"] = None
+        cv.delete("selbox")
+        redraw_all()
+        app.notify("画图", "已裁剪到选区 %dx%d" % (x1 - x0, y1 - y0))
+
     def clear_all():
         st["redo"] = list(reversed(st["ops"])) + st["redo"]
         st["ops"] = []
@@ -5557,6 +5632,7 @@ def build_paint(win, opts):
         ("编辑", lambda: [
             dict(label="撤销", shortcut="Ctrl+Z", cmd=undo),
             dict(label="重做", shortcut="Ctrl+Y", cmd=redo),
+            dict(label="裁剪到选区", cmd=lambda: crop_sel()),
             dict(label="清除图像", cmd=clear_all),
         ]),
         ("帮助", [dict(label="关于画图", cmd=lambda: msgbox(
@@ -11443,12 +11519,30 @@ def file_dialog(app, title, init_dir=None, init_file="", on_ok=None, mode="open"
                   highlightthickness=1, highlightbackground="#7F9DB9", highlightcolor="#316AC5")
     ne.grid(row=0, column=1, columnspan=2, sticky="we", padx=(6, 0), ipady=2)
     tk.Label(bot, text="文件类型(T):", bg="#ECE9D8", font=F(9)).grid(row=1, column=0, sticky="w", pady=(6, 0))
-    ftype = "文本文档 (*.txt)" if filter_ext == ".txt" else ("PNG 图片 (*.png)" if filter_ext == ".png" else "所有文件 (*.*)")
-    tk.Label(bot, text=ftype, bg="#FFFFFF", anchor="w", font=F(9), highlightthickness=1,
-             highlightbackground="#9AA7B8").grid(row=1, column=1, sticky="we", padx=(6, 0), pady=(6, 0), ipady=2)
+    ft_var = tk.StringVar(value=("文本文档 (*.txt)" if filter_ext == ".txt" else ("PNG 图片 (*.png)" if filter_ext == ".png" else "所有文件 (*.*)")))
+    fmenu = tk.OptionMenu(bot, ft_var, "所有文件 (*.*)", "文本文档 (*.txt)", "PNG 图片 (*.png)", "Markdown (*.md)")
+    fmenu.configure(font=F(8), bg="#FFFFFF", highlightthickness=1, highlightbackground="#9AA7B8")
+    fmenu.grid(row=1, column=1, sticky="we", padx=(6, 0), pady=(6, 0), ipady=1)
+    def on_filter(*_):
+        nonlocal filter_ext
+        v = ft_var.get()
+        filter_ext = ".*" if v.startswith("所有") else ("." + v[v.rfind(".") + 1:v.rfind(")")])
+        refresh_list()
+    ft_var.trace_add("write", on_filter)
+    XPButton(bot, "新建文件夹", command=new_folder, width=82, height=23).grid(row=2, column=0, columnspan=2, sticky="w", pady=(6, 0))
     bf = tk.Frame(bot, bg="#ECE9D8")
     bf.grid(row=0, column=3, rowspan=2, padx=(8, 0))
     bot.columnconfigure(1, weight=1)
+
+    def new_folder():
+        def ok(vals):
+            nm = ((vals[0] if vals else "") or "新建文件夹").strip().replace("/", "_").replace("\\", "_")
+            try:
+                os.makedirs(os.path.join(st["dir"], nm), exist_ok=True)
+                refresh_list()
+            except Exception as exc:
+                app.msgbox("新建文件夹", "创建失败：" + str(exc), "error")
+        win7_prompt(app, "新建文件夹", [("文件夹名称:", "新建文件夹")], ok)
 
     def refresh_list():
         flb.delete(0, "end")
@@ -11496,6 +11590,15 @@ def file_dialog(app, title, init_dir=None, init_file="", on_ok=None, mode="open"
         if mode == "save":
             if filter_ext and filter_ext != ".*" and not p.lower().endswith(filter_ext.lower()):
                 p = p + filter_ext
+            if os.path.exists(p):
+                def _ow(r):
+                    if r:
+                        win.close()
+                        if on_ok:
+                            on_ok(p)
+                msgbox(app, title, "文件已存在：\n%s\n\n是否替换？" % os.path.basename(p), "warn",
+                       buttons=[("替换", True, True), ("取消", False, False)], on_result=_ow)
+                return
             win.close()
             if on_ok:
                 on_ok(p)

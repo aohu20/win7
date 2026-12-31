@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.06"
+VERSION = "3.07"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -7157,6 +7157,7 @@ def build_explorer(win, opts):
         tk.Label(t1, text="已用空间：%.1f GB\n可用空间：%.1f GB\n总容量：%.1f GB" % (used, free, total), bg="#FFFFFF", font=F(9), justify="left").pack(anchor="w", padx=12)
         XPButton(t2, "开始检查磁盘", command=lambda: app.msgbox("磁盘检查", "已检查 %s：未发现文件系统错误。" % label, "info"), width=110).pack(pady=12, padx=12, anchor="w")
         XPButton(t2, "立即碎片整理", command=lambda: app.open_app("defrag"), width=110).pack(padx=12, anchor="w")
+        XPButton(t2, "格式化磁盘", command=lambda: app.msgbox("格式化 " + label, "确定要格式化 %s 吗？\n所有数据将被清空（模拟操作）。" % label, "warn", buttons=[("格式化", True, True), ("取消", False, False)], on_result=lambda r: app.notify("磁盘", "%s 格式化完成（NTFS）" % label) if r else None), width=110).pack(padx=12, pady=(8, 0), anchor="w")
         XPButton(d, "确定", command=d.destroy, width=72).pack(anchor="e", padx=12, pady=8)
 
     def show_props(pth):
@@ -11213,6 +11214,53 @@ def wallpaper_list():
     return WALLPAPERS
 
 
+def build_volmixer(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "音量合成器", "分别调节系统和各应用程序的音量")
+    vals = app.save.setdefault("vol_mixer", {"系统": 80, "Windows Media Player": 80, "Internet Explorer": 60, "通知音": 70})
+    for name in ("系统", "Windows Media Player", "Internet Explorer", "通知音"):
+        fr = tk.Frame(body, bg="#FFFFFF"); fr.pack(fill="x", pady=6)
+        draw_icon_cv = tk.Canvas(fr, width=30, height=30, bg="#FFFFFF", highlightthickness=0); draw_icon_cv.pack(side="left", padx=6)
+        draw_icon(draw_icon_cv, 2, 2, 26, "volume")
+        tk.Label(fr, text=name, bg="#FFFFFF", font=F(9), width=22, anchor="w").pack(side="left")
+        cur = tk.IntVar(value=int(vals.get(name, 80)))
+        mute = tk.BooleanVar(value=bool(vals.get(name + "_mute")))
+        def save(v=None, n=name, cv=cur, mv=mute):
+            vals[n] = int(cv.get()); vals[n + "_mute"] = bool(mv.get()); app.persist()
+            status.configure(text="%s：%d%%%s" % (n, vals[n], "（已静音）" if vals[n + "_mute"] else ""))
+        tk.Scale(fr, from_=0, to=100, orient="horizontal", variable=cur, length=220, command=lambda v, sv=save: sv(), bg="#FFFFFF", highlightthickness=0).pack(side="left")
+        tk.Checkbutton(fr, text="静音", variable=mute, command=save, bg="#FFFFFF", font=F(9)).pack(side="left", padx=6)
+        tk.Label(fr, text="", bg="#FFFFFF", font=F(8)).pack(side="left")
+
+
+def build_printerqueue(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "打印机队列", "查看、暂停或取消打印任务")
+    jobs = app.save.setdefault("print_jobs", [])
+    lb = w7_tool_list(body, height=12, width=68); lb.pack(fill="both", expand=True, pady=4)
+    def refresh():
+        lb.delete(0, "end")
+        if not jobs:
+            lb.insert("end", "  打印队列为空")
+        for j in jobs:
+            lb.insert("end", "  %-26s %-10s %s" % (j.get("doc"), j.get("state"), j.get("printer")))
+        status.configure(text="默认打印机：Microsoft XPS Document Writer · 任务 %d 个" % len(jobs))
+    def pause():
+        sel = lb.curselection()
+        if not sel or not jobs: return
+        j = jobs[sel[0]]; j["state"] = "已暂停" if j.get("state") != "已暂停" else "正在打印"; app.persist(); refresh()
+    def cancel():
+        sel = lb.curselection()
+        if not sel or not jobs: return
+        jobs.pop(sel[0]); app.persist(); refresh(); app.notify("打印机", "已取消打印任务")
+    def add_test():
+        jobs.append(dict(doc="测试页_%s" % time.strftime("%H%M%S"), state="正在打印", printer="Microsoft XPS Document Writer")); app.persist(); refresh()
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x")
+    for lab, cb in (("打印测试页", add_test), ("暂停/继续", pause), ("取消任务", cancel)):
+        XPButton(bar, lab, command=cb, width=84, height=24).pack(side="left", padx=3, pady=4)
+    refresh()
+
+
 def build_personalization(win, opts):
     app = win.app
     body = tk.Frame(win.content, bg="#F3F7FC")
@@ -14206,6 +14254,8 @@ def build_control(win, opts):
         ("系统和安全", "sysprops", "查看系统属性、Windows Update 与安全状态", lambda: app.open_app("sysprops")),
         ("备份和还原", "folder", "创建系统备份、跨系统备份、还原系统；按类型保留 10 天/10 小时/30 天/5 天", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
+        ("音量合成器", "volume", "分别调节系统和各应用的音量", lambda: app.open_app("volmixer")),
+        ("打印机队列", "printer", "查看、暂停或取消打印任务", lambda: app.open_app("printerqueue")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
         ("AI 模型启动器", "wmp", "选择本地模型或应用商店模型，一键启动并运行文本生成/语音识别/语义相似度", lambda: app.open_app("aihub")),
         ("应用程序", "gear", "打开应用中心，查看内置与真实桌面应用、离线库和模型", lambda: app.open_app("appcenter")),
@@ -21371,6 +21421,8 @@ APP_REG = {
     "sysprops": dict(title="系统属性", icon="sysprops", w=420, h=470, build=build_sysprops, single=True, resizable=False),
     "display": dict(title="显示 属性", icon="display", w=440, h=480, build=build_display, single=True, resizable=False),
     "personalization": dict(title="个性化", icon="display", w=640, h=480, build=build_personalization, single=True, resizable=False),
+    "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
+    "printerqueue": dict(title="打印机队列", icon="printer", w=620, h=460, build=build_printerqueue, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),
     "wordpad": dict(title="文档1 - 写字板", icon="notepad", w=760, h=520, build=build_wordpad, single=False),
     "spreadsheet": dict(title="工作簿1 - 表格", icon="docs", w=900, h=560, build=build_spreadsheet, single=False),

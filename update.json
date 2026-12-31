@@ -1,15 +1,15 @@
 {
- "version": "3.06",
+ "version": "3.07",
  "date": "2026-12-30",
- "notes": "回收站新增属性设置（彻底删除开关、每个磁盘容量上限 1%/5%/10%/20%）；新增文件历史版本（保存时自动保留最近 10 版，右键“还原以前的版本”）；压缩管理器新增压缩包完整性测试与加密 ZIP 密码解压。",
- "size": 336221,
- "sha256": "648d92e2abd88fc1c6db5b514d73a05138bced142a509523bb3f0396a02f6e04",
- "asset": "updates/Win7-3.05-to-3.06-patch.zip",
+ "notes": "磁盘属性新增格式化磁盘入口；新增“音量合成器”分别调节系统/媒体播放器/IE/通知音音量与独立静音；新增“打印机队列”查看打印任务、测试页、暂停/继续与取消任务。",
+ "size": 337641,
+ "sha256": "7e49907ec067e41febe88103fd829587a055d030d395310a0c65e1301154da29",
+ "asset": "updates/Win7-3.06-to-3.07-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.06/updates/Win7-3.05-to-3.06-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.05-to-3.06-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.05-to-3.06-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.05-to-3.06-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.07/updates/Win7-3.06-to-3.07-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.06-to-3.07-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.06-to-3.07-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.06-to-3.07-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.06",
+   "date": "2026-12-30",
+   "notes": "回收站新增属性设置（彻底删除开关、每个磁盘容量上限 1%/5%/10%/20%）；新增文件历史版本（保存时自动保留最近 10 版，右键“还原以前的版本”）；压缩管理器新增压缩包完整性测试与加密 ZIP 密码解压。"
+  },
   {
    "version": "3.05",
    "date": "2026-12-30",

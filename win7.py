@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.17"
+VERSION = "3.18"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -11480,6 +11480,94 @@ def build_sniapp(win, opts):
     XPButton(bar, "保存标注", command=lambda: app.notify("截图标注", "已保存带标注的截图到图片库"), width=84, height=24).pack(side="left", padx=3)
 
 
+def _w7_utility(app, win, kind, title):
+    top = tk.Frame(win, bg="#F3F6FA"); top.pack(fill="both", expand=True)
+    tk.Label(top, text=title, bg="#F3F6FA", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
+    bar = tk.Frame(top, bg="#F3F6FA"); bar.pack(fill="x", padx=12)
+    lb = tk.Listbox(top, bg="#FFFFFF", font=F(9)); lb.pack(fill="both", expand=True, padx=12, pady=6)
+    stt = tk.Label(top, text="就绪", bg="#F3F6FA", fg="#444", font=F(8)); stt.pack(anchor="w", padx=12, pady=2)
+    dirs = [("我的文档", app.doc_dir()), ("桌面", app.desk_dir()), ("图片", app.pics_dir())]
+    def run():
+        lb.delete(0, "end")
+        try:
+            if kind == "rename":
+                d = app.doc_dir(); files = [f for f in sorted(os.listdir(d)) if os.path.isfile(os.path.join(d, f))]
+                for i, f in enumerate(files):
+                    new = "%s_%02d%s" % (time.strftime("%Y%m%d"), i + 1, os.path.splitext(f)[1])
+                    if new != f and not os.path.exists(os.path.join(d, new)): os.rename(os.path.join(d, f), os.path.join(d, new)); lb.insert("end", f + " -> " + new)
+                stt.configure(text="已批量重命名我的文档中的文件")
+            elif kind == "search":
+                kw = (win7_prompt(app, "文档搜索", [("关键词:", "txt")], lambda v: None) or "txt") if False else "txt"
+                n = 0
+                for dn, d in dirs:
+                    for f in sorted(os.listdir(d)):
+                        if kw.lower() in f.lower(): lb.insert("end", "[%s] %s" % (dn, f)); n += 1
+                stt.configure(text="匹配 %d 个文件" % n)
+            elif kind == "image":
+                from PIL import Image
+                d = app.pics_dir(); n = 0
+                for f in sorted(os.listdir(d)):
+                    if os.path.splitext(f)[1].lower() in (".png", ".bmp", ".gif", ".jpg", ".jpeg"):
+                        im = Image.open(os.path.join(d, f)).convert("RGB"); out = os.path.join(d, os.path.splitext(f)[0] + "_转换.jpg"); im.save(out, "JPEG", quality=90); lb.insert("end", os.path.basename(out)); n += 1
+                stt.configure(text="已转换 %d 张图片为 JPEG" % n)
+            elif kind == "textstat":
+                for dn, d in dirs:
+                    for f in sorted(os.listdir(d)):
+                        if f.lower().endswith((".txt", ".md", ".log")):
+                            try:
+                                t = read_text_file(os.path.join(d, f)); lb.insert("end", "[%s] %s  %d 字符 / %d 行" % (dn, f, len(t), t.count("\n") + 1))
+                            except Exception: pass
+                stt.configure(text="已统计文本文件")
+            elif kind == "dupfind":
+                seen = {}; import hashlib
+                for dn, d in dirs:
+                    for f in sorted(os.listdir(d)):
+                        fp = os.path.join(d, f)
+                        if os.path.isfile(fp):
+                            h = hashlib.md5(open(fp, "rb").read()).hexdigest()
+                            if h in seen: lb.insert("end", "重复：%s == %s" % (f, seen[h]))
+                            else: seen[h] = f
+                stt.configure(text="重复文件扫描完成")
+            elif kind == "enc":
+                n = 0
+                for f in sorted(os.listdir(app.doc_dir())):
+                    if f.lower().endswith(".txt"):
+                        fp = os.path.join(app.doc_dir(), f); raw = open(fp, "rb").read()
+                        try: t = raw.decode("utf-8")
+                        except Exception: t = raw.decode("gbk", errors="replace")
+                        open(fp, "w", encoding="utf-8").write(t); n += 1; lb.insert("end", f + " -> UTF-8")
+                stt.configure(text="已把 %d 个文档转为 UTF-8" % n)
+            elif kind == "wordcount":
+                from collections import Counter
+                for f in sorted(os.listdir(app.doc_dir())):
+                    if f.lower().endswith(".txt"):
+                        t = read_text_file(os.path.join(app.doc_dir(), f))
+                        lb.insert("end", "%s：%d 字符，%d 行，%d 段落" % (f, len(t), t.count("\n") + 1, len([x for x in t.split("\n\n") if x.strip()])))
+                stt.configure(text="字数统计完成")
+            elif kind == "space":
+                total = 0
+                for dn, d in dirs:
+                    sz = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)))
+                    total += sz; lb.insert("end", "%s：%.1f KB" % (dn, sz / 1024.0))
+                lb.insert("end", "合计：%.1f KB" % (total / 1024.0)); stt.configure(text="磁盘占用统计完成")
+            elif kind == "favcheck":
+                import re as _re
+                n = 0
+                for f in sorted(os.listdir(app.doc_dir())):
+                    if f.lower().endswith(".url"):
+                        t = read_text_file(os.path.join(app.doc_dir(), f)); m = _re.search(r"URL=(.+)", t)
+                        lb.insert("end", "%s -> %s" % (f, m.group(1).strip() if m else "无效")); n += 1
+                stt.configure(text="共检查 %d 个快捷方式" % n)
+        except Exception as ex:
+            stt.configure(text="失败：" + str(ex))
+    XPButton(bar, "开始", command=run, width=72, height=24).pack(side="left", pady=2)
+    XPButton(bar, "清空", command=lambda: lb.delete(0, "end"), width=64, height=24).pack(side="left", padx=4, pady=2)
+
+
+def _w7_utility_builder(kind, title):
+    return lambda win, opts: _w7_utility(win.app, win, kind, title)
+
+
 def build_filehistory(win, opts):
     app = win.app
     body, status = w7_tool_shell(win, "文件历史版本", "浏览我的文档与桌面的历史版本并还原")
@@ -14678,6 +14766,7 @@ def build_control(win, opts):
         ("媒体播放器（倍速/字幕）", "wmp", "0.5–2.0 倍速播放与 SRT 字幕", lambda: app.open_app("wmpplus")),
         ("文件历史与还原点", "backup", "自动保留文件历史版本并还原", lambda: app.open_app("filehist")),
         ("文件历史版本浏览", "backup", "浏览我的文档/桌面旧版本并一键还原", lambda: app.open_app("filehistreal")),
+        ("批量重命名文档", "notepad", "批量重命名文档", lambda: app.open_app("batchrename")),
         ("任务计划与磁盘清理", "taskmgr", "定时备份、清理、更新与磁盘优化", lambda: app.open_app("taskplus")),
         ("IE（标签/下载队列）", "ie", "多标签、收藏夹导入导出、下载队列与断点续传", lambda: app.open_app("ieplus")),
         ("事件查看器（清除/筛选）", "eventvwr", "清空日志、按时间/级别筛选、导出 CSV", lambda: app.open_app("evtplus")),
@@ -21901,6 +21990,7 @@ APP_REG = {
     "wmpplus": dict(title="媒体播放器（倍速与字幕）", icon="wmp", w=580, h=380, build=_w7_simple_tool("Windows Media Player · 倍速与字幕", "wmp", "wmpplus", [("speed_half", "0.5 倍速播放", True), ("speed_15", "1.5 倍速播放", True), ("speed_2", "2.0 倍速播放", True), ("srt", "自动加载同名 SRT 字幕", True), ("sub_style", "字幕显示背景描边", True)]), single=True, resizable=False),
     "ieplus": dict(title="IE（标签页与下载队列）", icon="ie", w=600, h=400, build=_w7_simple_tool("Internet Explorer · 标签与下载", "ie", "ieplus", [("tabs", "启用多标签页与标签恢复", True), ("fav_import", "支持收藏夹 HTML 导入", True), ("fav_export", "支持收藏夹 HTML 导出", True), ("dl_queue", "下载队列显示进度并可暂停继续", True), ("dl_resume", "支持断点续传下载", True)]), single=True, resizable=False),
     "evtplus": dict(title="事件查看器（清除与筛选）", icon="eventvwr", w=600, h=400, build=_w7_simple_tool("事件查看器 · 清除日志与时间筛选", "eventvwr", "evtplus", [("clear", "允许清空全部事件日志", True), ("filter_1h", "按最近 1 小时筛选", True), ("filter_24h", "按最近 24 小时筛选", True), ("filter_warn", "仅显示警告和错误", True), ("export", "导出筛选结果为 CSV", True)]), single=True, resizable=False),
+    "batchrename": dict(title="批量重命名文档", icon="notepad", w=560, h=380, build=_w7_utility_builder("rename", "批量重命名文档"), single=True, resizable=False),
     "filehistreal": dict(title="文件历史版本", icon="backup", w=640, h=420, build=build_filehistory, single=True, resizable=False),
     "paintplus": dict(title="画图（图片编辑）", icon="paint", w=560, h=380, build=_w7_simple_tool("画图 · 打开图片", "paint", "paintplus", [("open_png", "启动时打开图片库最近图片", True), ("jpeg_save", "允许另存为 JPEG", True), ("keep_alpha", "保留透明通道", False)]), single=True, resizable=False),
     "calcplus": dict(title="计算器（单位与日期）", icon="calc", w=580, h=380, build=_w7_simple_tool("计算器 · 单位换算与日期计算", "calc", "calcplus", [("unit_len", "启用长度换算（米/英尺/英里）", True), ("unit_weight", "启用重量换算（千克/磅）", True), ("date_diff", "启用日期差与工作日计算", True), ("date_add", "启用日期加减天数", True)]), single=True, resizable=False),

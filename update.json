@@ -1,15 +1,15 @@
 {
- "version": "3.17",
+ "version": "3.18",
  "date": "2026-12-30",
- "notes": "新增“文件历史版本浏览”工具：扫描我的文档与桌面中带历史快照的文件，列出各版本时间，选中后一键还原并可再次备份当前版本。",
- "size": 350022,
- "sha256": "3e331e8447a3b4d6fc11297e7816d41f63837c79818641715eb2db0def4dff8c",
- "asset": "updates/Win7-3.16-to-3.17-patch.zip",
+ "notes": "新增“批量重命名文档”工具：把我的文档中的文件按日期前缀+序号批量重命名，自动跳过重名，并列出改名结果。",
+ "size": 351558,
+ "sha256": "38eee946df8efdc47795924d516ab9f438b2c7baafc7ef65c61d6953b6870dac",
+ "asset": "updates/Win7-3.17-to-3.18-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.17/updates/Win7-3.16-to-3.17-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.16-to-3.17-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.16-to-3.17-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.16-to-3.17-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.18/updates/Win7-3.17-to-3.18-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.17-to-3.18-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.17-to-3.18-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.17-to-3.18-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.17",
+   "date": "2026-12-30",
+   "notes": "新增“文件历史版本浏览”工具：扫描我的文档与桌面中带历史快照的文件，列出各版本时间，选中后一键还原并可再次备份当前版本。"
+  },
   {
    "version": "3.16",
    "date": "2026-12-30",

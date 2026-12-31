@@ -1,15 +1,15 @@
 {
- "version": "3.21",
+ "version": "3.22",
  "date": "2026-12-30",
- "notes": "新增“重复文件查找”：按 MD5 扫描我的文档、桌面、图片中的重复文件并列出。",
- "size": 351876,
- "sha256": "b3733e21f0a0eba5ec44c7b3d030a9a8d5763535a47e8ffadc43a33a474346cd",
- "asset": "updates/Win7-3.20-to-3.21-patch.zip",
+ "notes": "新增“文档编码转UTF-8”：把我的文档中的 TXT 自动识别 UTF-8/GBK 并统一转为 UTF-8 保存。",
+ "size": 352082,
+ "sha256": "426b25f4eedb722bf4a854a8c7af345f828c812440f88689bceadb3cf7f18542",
+ "asset": "updates/Win7-3.21-to-3.22-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.21/updates/Win7-3.20-to-3.21-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.20-to-3.21-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.20-to-3.21-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.20-to-3.21-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.22/updates/Win7-3.21-to-3.22-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.21-to-3.22-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.21-to-3.22-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.21-to-3.22-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.21",
+   "date": "2026-12-30",
+   "notes": "新增“重复文件查找”：按 MD5 扫描我的文档、桌面、图片中的重复文件并列出。"
+  },
   {
    "version": "3.20",
    "date": "2026-12-30",

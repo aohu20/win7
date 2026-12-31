@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.47"
+VERSION = "3.48"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25883,6 +25883,32 @@ class XPApp:
         py = (H - ph) // 2 - 10
         _sdw, _sdh = 620, 349
         _sd = asset_photo(c, "img/shutdown_dialog.jpg", _sdw, _sdh)
+        if _sd is not None:
+            _cy = int(H * 0.44)
+            c.create_image(W // 2, _cy, image=_sd)
+            _dx = W // 2 - _sdw // 2
+            _dy = _cy - _sdh // 2
+            c._hits = []
+            _rows = [(0.515, "cancel"), (0.585, "cancel"), (0.655, "restart"), (0.725, "standby"), (0.795, "standby"), (0.865, "off")]
+            for _frac, _key in _rows:
+                _yy = _dy + int(_sdh * _frac)
+                c._hits.append((_dx, _yy - 12, _dx + _sdw - 60, _yy + 12, _key))
+            c.create_text(W // 2, _dy + _sdh + 26, text="点击列表选择：Restart 重新启动 · Sleep 待机 · Shut down 关机 · Esc 取消", fill="#CFE6FF", font=F(9))
+            def _sd_click(e):
+                for x0, y0, x1, y1, key in c._hits:
+                    if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                        if key == "cancel":
+                            self.cancel_shutdown()
+                        elif key == "standby":
+                            self.do_standby()
+                        elif key == "off":
+                            self.power_off(False)
+                        elif key == "restart":
+                            self.power_off(True)
+                        return
+            c.bind("<Button-1>", _sd_click)
+            c.bind("<Escape>", lambda e: self.cancel_shutdown())
+            return
         if _sd is not None:
             c.create_image(W // 2, int(H * 0.40), image=_sd)
             pw, ph = _sdw, 260

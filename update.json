@@ -1,15 +1,15 @@
 {
- "version": "3.03",
+ "version": "3.04",
  "date": "2026-12-30",
- "notes": "系统备份加入系统版本（文件名、元数据、列表与还原确认均显示版本号）；备份保留改为按类型计算：手动备份 10 天、关机自动备份 10 小时、跨系统备份 30 天、更新系统版本备份 5 天，并新增跨系统备份入口与更新前自动版本备份。",
- "size": 332062,
- "sha256": "92e30c4558361fed412b8fb15cd44adce2394c3b7265ebbb9a6fcb617d81ce62",
- "asset": "updates/Win7-3.02-to-3.03-patch.zip",
+ "notes": "系统备份加入系统版本（文件名、元数据、列表与还原确认显示版本号）；备份保留改为按类型：手动 10 天、关机自动 10 小时、跨系统 30 天、更新系统版本 5 天，新增跨系统备份入口与更新前自动版本备份。",
+ "size": 333114,
+ "sha256": "f657a00d0d32ad3439dedb40491584706e081c8fab04cbb8c931793dca6ef598",
+ "asset": "updates/Win7-3.03-to-3.04-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.03/updates/Win7-3.02-to-3.03-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.02-to-3.03-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.02-to-3.03-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.02-to-3.03-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.04/updates/Win7-3.03-to-3.04-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.03-to-3.04-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.03-to-3.04-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.03-to-3.04-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.03",
+   "date": "2026-12-30",
+   "notes": "系统备份加入系统版本（文件名、元数据、列表与还原确认均显示版本号）；备份保留改为按类型计算：手动备份 10 天、关机自动备份 10 小时、跨系统备份 30 天、更新系统版本备份 5 天，并新增跨系统备份入口与更新前自动版本备份。"
+  },
   {
    "version": "3.02",
    "date": "2026-12-30",

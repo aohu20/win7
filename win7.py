@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.03"
+VERSION = "3.04"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -13881,7 +13881,7 @@ def build_backupmgr(win, opts):
     head = tk.Frame(root, bg="#DDE9F7", height=50)
     head.pack(side="top", fill="x")
     tk.Label(head, text="系统备份与还原", bg="#DDE9F7", fg="#163A70", font=F(14, True)).pack(side="left", padx=12)
-    tk.Label(head, text="创建系统还原点 · 备份自动保留 10 天，到期自动删除", bg="#DDE9F7", fg="#4F6480", font=F(9)).pack(side="left", padx=(0, 8))
+    tk.Label(head, text="手动 10 天 · 关机自动 10 小时 · 跨系统 30 天 · 更新版本 5 天，到期自动删除", bg="#DDE9F7", fg="#4F6480", font=F(9)).pack(side="left", padx=(0, 8))
     info_lbl = tk.Label(root, text="", bg="#ECE9D8", fg="#264B7A", font=F(9), anchor="w", justify="left")
     info_lbl.pack(side="top", fill="x", pady=(6, 2))
     bar = tk.Frame(root, bg="#ECE9D8")
@@ -13907,11 +13907,12 @@ def build_backupmgr(win, opts):
         total = 0
         for it in items:
             total += it["size"]
-            lb.insert("end", "  %s   %-22s %7s   剩余 %d 天   %s" % (
-                it["created"], it["note"][:22], _fmt_size(it["size"]), it["days_left"], it["name"][-24:]))
-        info_lbl.configure(text="备份文件夹：%s\n保留策略：%d 天（到期自动删除）  当前备份：%d 个 / %s" % (
-            backup_dir(), BACKUP_RETENTION_DAYS, len(items), _fmt_size(total)))
-        status_lbl.configure(text="提示：还原前会自动创建一份“还原前自动备份”；备份包含存档 win7_save.json 与 Win7_Sim 文档/桌面/图片/音乐。")
+            lb.insert("end", "  V%-5s %s  %-10s %7s 剩 %-8s %s" % (
+                it.get("version") or "-", it["created"][:16], it.get("kind_label", "")[:10], _fmt_size(it["size"]),
+                it.get("left_text", ""), it["note"][:24]))
+        info_lbl.configure(text="备份文件夹：%s\n保留策略：手动 10 天 / 关机自动 10 小时 / 跨系统 30 天 / 更新系统版本 5 天（到期自动删除）  当前备份：%d 个 / %s" % (
+            backup_dir(), len(items), _fmt_size(total)))
+        status_lbl.configure(text="提示：每份备份都记录系统版本并包含 win7_save.json、系统文件与 Win7_Sim 文档/桌面/图片/音乐；还原前会自动创建安全备份。")
         if items:
             idx = 0
             if select_path:
@@ -13936,19 +13937,19 @@ def build_backupmgr(win, opts):
         it = selected()
         if it is None:
             return
-        detail.configure(text="选中：%s  |  创建：%s  |  到期自动删除：%s  |  版本 %s  |  %s" % (
-            it["name"], it["created"], it["expires"], it["version"] or "-", it["note"]))
+        detail.configure(text="选中：%s  |  类型：%s |  系统版本：%s |  创建：%s |  保留 %s |  到期：%s |  %s" % (
+            it["name"], it.get("kind_label", ""), it.get("version_label", "未知版本"), it["created"],
+            it.get("retention_text", "10 天"), it["expires"], it["note"]))
 
-    def do_create(quiet=False, note="手动备份"):
-        res = backup_create(app, note)
+    def do_create(quiet=False, note="手动备份", kind="manual"):
+        res = backup_create(app, note, kind=kind)
         if not res.get("ok"):
             if not quiet:
                 app.msgbox("系统备份", "创建备份失败：\n" + str(res.get("error") or "未知错误"), "error")
             return res
         refresh(res.get("path"))
         if not quiet:
-            app.msgbox("系统备份", "已创建系统备份：\n%s\n大小：%s\n包含 %d 个文件\n\n备份将在 10 天后（%s）自动删除。" % (
-                res["name"], _fmt_size(res["size"]), res["files"], res["meta"].get("expires", "")), "info")
+            app.msgbox("系统备份", "已创建系统备份：\n%s\n系统版本：V%s\n类型：%s\n大小：%s\n包含 %d 个文件\n\n保留 %s，将在 %s 自动删除。" % (res["name"], VERSION, BACKUP_KIND_LABELS.get(kind, kind), _fmt_size(res["size"]), res["files"], backup_retention_text(kind), res["meta"].get("expires", "")), "info")
         return res
 
     def do_delete():
@@ -13984,15 +13985,15 @@ def build_backupmgr(win, opts):
             if r:
                 ok, msg = do_restore_raw(it["path"])
                 app.msgbox("系统还原", msg if ok else ("还原失败：\n" + msg), "info" if ok else "error")
-        app.msgbox("系统还原", "确定将系统还原到：\n%s（%s）？\n\n当前文档、桌面、图片、音乐和存档将回到该备份状态；\n还原前会自动创建一份安全备份。" % (
-            it["name"], it["created"]), "question",
+        app.msgbox("系统还原", "确定将系统还原到：\n%s（%s，系统版本 %s）？\n\n当前系统版本为 V%s；当前文档、桌面、图片、音乐、系统文件与存档将回到该备份状态；\n还原前会自动创建一份安全备份。" % (it["name"], it["created"], it.get("version_label", "未知版本"), VERSION), "question",
             buttons=[("还原", True, True), ("取消", False, False)], on_result=cb)
 
-    XPButton(bar, "立即备份", command=lambda: do_create(False), width=88, default=True).pack(side="left", padx=(0, 6))
-    XPButton(bar, "刷新", command=lambda: refresh(), width=62).pack(side="left", padx=(0, 6))
-    XPButton(bar, "还原所选", command=do_restore, width=84).pack(side="left", padx=(0, 6))
-    XPButton(bar, "删除所选", command=do_delete, width=84).pack(side="left", padx=(0, 6))
-    XPButton(bar, "应用中心", command=lambda: app.open_app("appcenter"), width=84).pack(side="right")
+    XPButton(bar, "立即备份", command=lambda: do_create(False), width=80, default=True).pack(side="left", padx=(0, 4))
+    XPButton(bar, "跨系统备份", command=lambda: do_create(False, "跨系统备份（Win7→其他系统）", kind="cross_system"), width=92).pack(side="left", padx=(0, 4))
+    XPButton(bar, "刷新", command=lambda: refresh(), width=54).pack(side="left", padx=(0, 4))
+    XPButton(bar, "还原所选", command=do_restore, width=78).pack(side="left", padx=(0, 4))
+    XPButton(bar, "删除所选", command=do_delete, width=78).pack(side="left", padx=(0, 4))
+    XPButton(bar, "应用中心", command=lambda: app.open_app("appcenter"), width=78).pack(side="right")
     lb.bind("<<ListboxSelect>>", on_sel)
     lb.bind("<Double-Button-1>", lambda e: do_restore())
     win.extra = {"refresh": refresh, "list": backup_list, "create": lambda note="手动备份": do_create(True, note),
@@ -14013,7 +14014,7 @@ def build_control(win, opts):
     body.pack(side="top", fill="both", expand=True, padx=10, pady=8)
     items = [
         ("系统和安全", "sysprops", "查看系统属性、Windows Update 与安全状态", lambda: app.open_app("sysprops")),
-        ("备份和还原", "folder", "创建系统备份、还原系统；备份保留 10 天后自动删除", lambda: app.open_app("backupmgr")),
+        ("备份和还原", "folder", "创建系统备份、跨系统备份、还原系统；按类型保留 10 天/10 小时/30 天/5 天", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
         ("AI 模型启动器", "wmp", "选择本地模型或应用商店模型，一键启动并运行文本生成/语音识别/语义相似度", lambda: app.open_app("aihub")),
@@ -18461,13 +18462,13 @@ def build_sysrestore(win, opts):
         lb.delete(0, "end"); points.clear()
         for b in backup_list():
             points.append(b)
-            lb.insert("end", "%s    %s    剩余 %d 天" % (b.get("created", ""), b.get("note", "系统备份"), int(b.get("days_left") or 0)))
+            lb.insert("end", "%s  V%s  %-10s 剩 %s  %s" % (b.get("created", ""), b.get("version") or "-", b.get("kind_label", ""), b.get("left_text", ""), b.get("note", "系统备份")))
         status.configure(text="系统还原 · 共有 %d 个还原点" % len(points))
     def create():
         res = backup_create(app, note="系统还原点")
         if res.get("ok") if isinstance(res, dict) else res:
             refresh(); status.configure(text="已创建系统还原点")
-            app.msgbox("系统还原", "已创建新的系统还原点。\\n备份保留 10 天后自动删除。", "info")
+            app.msgbox("系统还原", "已创建新的系统还原点（系统版本 V%s）。\n手动备份保留 10 天后自动删除。" % VERSION, "info")
         else:
             app.msgbox("系统还原", "创建还原点失败：%s" % ((res or {}).get("error") if isinstance(res, dict) else res), "error")
     def restore():
@@ -21617,8 +21618,65 @@ def save_data(**kw):
         return False
 
 
-# ---------------------------------------------------------------- system backup / restore (10-day retention)
+# ---------------------------------------------------------------- system backup / restore (per-kind retention)
 BACKUP_RETENTION_DAYS = 10
+BACKUP_RETENTION_SECONDS = {
+    "manual": 10 * 86400,
+    "shutdown": 10 * 3600,
+    "cross_system": 30 * 86400,
+    "version_update": 5 * 86400,
+    "restore": 10 * 86400,
+}
+BACKUP_KIND_LABELS = {
+    "manual": "手动备份",
+    "shutdown": "关机自动备份",
+    "cross_system": "跨系统备份",
+    "version_update": "更新系统版本备份",
+    "restore": "还原前自动备份",
+}
+
+
+def backup_kind_from_meta(meta):
+    k = str((meta or {}).get("kind") or "").strip()
+    if k in BACKUP_RETENTION_SECONDS:
+        return k
+    note = str((meta or {}).get("note") or "")
+    if "关机" in note:
+        return "shutdown"
+    if "跨系统" in note or "迁移" in note or "XP" in note:
+        return "cross_system"
+    if "更新系统版本" in note or "更新" in note:
+        return "version_update"
+    if "还原前" in note:
+        return "restore"
+    return "manual"
+
+
+def backup_retention_seconds(kind):
+    return int(BACKUP_RETENTION_SECONDS.get(str(kind or "manual"), BACKUP_RETENTION_DAYS * 86400))
+
+
+def backup_retention_text(kind):
+    sec = backup_retention_seconds(kind)
+    return ("%d 小时" % (sec // 3600)) if sec < 86400 else ("%d 天" % (sec // 86400))
+
+
+def backup_left_text(left):
+    left = max(0.0, float(left))
+    return ("%.1f 天" % (left / 86400.0)) if left >= 86400 else ("%.1f 小时" % (left / 3600.0))
+
+
+def _backup_meta_read(fp):
+    import zipfile
+    try:
+        with zipfile.ZipFile(fp, "r") as z:
+            if "backup_meta.json" in z.namelist():
+                return json.loads(z.read("backup_meta.json").decode("utf-8", "replace"))
+    except Exception:
+        pass
+    return {}
+
+
 
 
 def backup_dir():
@@ -21631,20 +21689,24 @@ def backup_dir():
 
 
 def backup_purge_expired(now=None):
-    """Delete backups older than BACKUP_RETENTION_DAYS; returns removed file names."""
+    """Delete expired backups according to each backup kind's retention."""
     now = time.time() if now is None else now
     removed = []
     try:
         names = os.listdir(backup_dir())
     except Exception:
         return removed
-    limit = BACKUP_RETENTION_DAYS * 86400
     for nm in names:
         if not nm.lower().endswith(".zip"):
             continue
         fp = os.path.join(backup_dir(), nm)
         try:
-            if os.path.isfile(fp) and now - os.path.getmtime(fp) >= limit:
+            if not os.path.isfile(fp):
+                continue
+            meta = _backup_meta_read(fp)
+            kind = backup_kind_from_meta(meta)
+            limit = backup_retention_seconds(kind)
+            if now - os.path.getmtime(fp) >= limit:
                 os.remove(fp)
                 removed.append(nm)
         except Exception:
@@ -21653,7 +21715,6 @@ def backup_purge_expired(now=None):
 
 
 def backup_list():
-    import zipfile
     backup_purge_expired()
     d = backup_dir()
     now = time.time()
@@ -21667,24 +21728,25 @@ def backup_list():
             continue
         fp = os.path.join(d, nm)
         try:
-            sz = os.path.getsize(fp)
-            mt = os.path.getmtime(fp)
+            sz = os.path.getsize(fp); mt = os.path.getmtime(fp)
         except Exception:
             continue
-        meta = {}
-        try:
-            with zipfile.ZipFile(fp, "r") as z:
-                if "backup_meta.json" in z.namelist():
-                    meta = json.loads(z.read("backup_meta.json").decode("utf-8", "replace"))
-        except Exception:
-            meta = {}
-        left = mt + BACKUP_RETENTION_DAYS * 86400 - now
+        meta = _backup_meta_read(fp)
+        kind = backup_kind_from_meta(meta)
+        limit = backup_retention_seconds(kind)
+        left = mt + limit - now
+        ver = str(meta.get("version") or "")
         out.append({"name": nm, "path": fp, "size": sz, "mtime": mt,
                     "created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mt)),
-                    "expires": time.strftime("%Y-%m-%d %H:%M", time.localtime(mt + BACKUP_RETENTION_DAYS * 86400)),
-                    "days_left": max(0, int(math.ceil(left / 86400.0))),
-                    "note": str(meta.get("note") or "系统备份"),
-                    "version": str(meta.get("version") or "")})
+                    "expires": time.strftime("%Y-%m-%d %H:%M", time.localtime(mt + limit)),
+                    "days_left": max(0.0, left / 86400.0),
+                    "left_text": backup_left_text(left),
+                    "kind": kind,
+                    "kind_label": BACKUP_KIND_LABELS.get(kind, "系统备份"),
+                    "retention_text": backup_retention_text(kind),
+                    "note": str(meta.get("note") or BACKUP_KIND_LABELS.get(kind, "系统备份")),
+                    "version": ver,
+                    "version_label": ("V" + ver) if ver else "未知版本"})
     out.sort(key=lambda x: x["mtime"], reverse=True)
     return out
 
@@ -21716,22 +21778,27 @@ def _win7_bk_pump(app):
             pass
 
 
-def backup_create(app=None, note="", purge=True, skip_heavy=False):
+def backup_create(app=None, note="", purge=True, skip_heavy=False, kind="manual"):
     import zipfile
     _win7_bk_begin(app)
     try:
-        return _backup_create_inner(app, note, purge, skip_heavy)
+        return _backup_create_inner(app, note, purge, skip_heavy, kind)
     finally:
         _win7_bk_end(app)
 
 
-def _backup_create_inner(app=None, note="", purge=True, skip_heavy=False):
+def _backup_create_inner(app=None, note="", purge=True, skip_heavy=False, kind="manual"):
     import zipfile
     if purge:
         backup_purge_expired()
+    kind = str(kind or "manual")
+    if kind not in BACKUP_RETENTION_SECONDS:
+        kind = "manual"
+    keep_sec = backup_retention_seconds(kind)
     d = backup_dir()
     now = time.time()
-    base = "Win7备份_" + time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
+    ktag = {"manual": "手动", "shutdown": "关机", "cross_system": "跨系统", "version_update": "更新版本", "restore": "还原前"}.get(kind, "手动")
+    base = "Win7备份_V%s_%s_%s" % (VERSION, ktag, time.strftime("%Y%m%d-%H%M%S", time.localtime(now)))
     name = base + ".zip"
     path = os.path.join(d, name)
     n = 2
@@ -21746,8 +21813,12 @@ def _backup_create_inner(app=None, note="", purge=True, skip_heavy=False):
         except Exception:
             pass
     meta = {"created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "ts": now, "version": VERSION,
-            "note": note or "手动备份", "retention_days": BACKUP_RETENTION_DAYS,
-            "expires": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now + BACKUP_RETENTION_DAYS * 86400))}
+            "system_name": "Windows 7 独立模拟器", "system_version": "V" + VERSION,
+            "kind": kind, "kind_label": BACKUP_KIND_LABELS.get(kind, "系统备份"),
+            "note": note or BACKUP_KIND_LABELS.get(kind, "手动备份"),
+            "retention_days": keep_sec / 86400.0, "retention_hours": keep_sec / 3600.0,
+            "retention_seconds": keep_sec, "retention_text": backup_retention_text(kind),
+            "expires": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now + keep_sec))}
     count = 0
     data_size = 0
     try:
@@ -23031,7 +23102,13 @@ class XPApp:
             pct_lbl = tk.Label(fr, text="0%", bg="#ECE9D8", fg="#222222", font=F(8))
             pct_lbl.place(x=16, y=94)
             tk.Label(fr, text="\u66f4\u65b0\u5b8c\u6210\u540e\u4f1a\u81ea\u52a8\u91cd\u542f\u7a0b\u5e8f\uff1b\u5b58\u6863 win7_save.json \u4f1a\u4fdd\u7559\u3002", bg="#ECE9D8", fg="#555555", font=F(8), anchor="w").place(x=16, y=122)
-        state = dict(pct=0, msg="\u51c6\u5907\u4e0b\u8f7d...", err=None, done=False, newv=None, silent=bool(silent))
+        state = dict(pct=0, msg="准备下载...", err=None, done=False, newv=None, silent=bool(silent))
+        try:
+            nv = str(meta.get("version") or "").strip()
+            if nv and nv != str(VERSION):
+                backup_create(self, "更新系统版本 V%s -> V%s" % (VERSION, nv), purge=True, kind="version_update")
+        except Exception:
+            pass
         self._upd_state = state
 
         def work():
@@ -24848,7 +24925,7 @@ class XPApp:
             return None
         self._auto_backup_done = True
         try:
-            return backup_create(self, "\u5173\u673a\u81ea\u52a8\u5907\u4efd", purge=True, skip_heavy=True)
+            return backup_create(self, "关机自动备份", purge=True, skip_heavy=True, kind="shutdown")
         except Exception:
             return None
 

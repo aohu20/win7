@@ -1,15 +1,15 @@
 {
- "version": "3.16",
+ "version": "3.17",
  "date": "2026-12-30",
- "notes": "真实截图工具新增“文字标注”（把标注文字烧录到截图并保存新文件）；Windows Media Player 工具栏新增 0.5x/1.0x/1.5x/2.0x 倍速循环切换（后端支持时调用 set_rate）与同名 SRT/VTT 字幕加载；移除覆盖真实截图工具的重复入口定义。",
- "size": 349410,
- "sha256": "70c8ec6af197dd45641bfc82172c685a605aebe3678f3fdf576b5bd071a6d7d1",
- "asset": "updates/Win7-3.15-to-3.16-patch.zip",
+ "notes": "新增“文件历史版本浏览”工具：扫描我的文档与桌面中带历史快照的文件，列出各版本时间，选中后一键还原并可再次备份当前版本。",
+ "size": 350022,
+ "sha256": "3e331e8447a3b4d6fc11297e7816d41f63837c79818641715eb2db0def4dff8c",
+ "asset": "updates/Win7-3.16-to-3.17-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.16/updates/Win7-3.15-to-3.16-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.15-to-3.16-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.15-to-3.16-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.15-to-3.16-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.17/updates/Win7-3.16-to-3.17-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.16-to-3.17-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.16-to-3.17-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.16-to-3.17-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.16",
+   "date": "2026-12-30",
+   "notes": "真实截图工具新增“文字标注”（把标注文字烧录到截图并保存新文件）；Windows Media Player 工具栏新增 0.5x/1.0x/1.5x/2.0x 倍速循环切换（后端支持时调用 set_rate）与同名 SRT/VTT 字幕加载；移除覆盖真实截图工具的重复入口定义。"
+  },
   {
    "version": "3.15",
    "date": "2026-12-30",

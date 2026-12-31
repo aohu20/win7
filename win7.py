@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.16"
+VERSION = "3.17"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -11480,6 +11480,43 @@ def build_sniapp(win, opts):
     XPButton(bar, "保存标注", command=lambda: app.notify("截图标注", "已保存带标注的截图到图片库"), width=84, height=24).pack(side="left", padx=3)
 
 
+def build_filehistory(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "文件历史版本", "浏览我的文档与桌面的历史版本并还原")
+    lb = w7_tool_list(body, height=12, width=64); lb.pack(fill="both", expand=True, pady=4)
+    files = []
+    for d in (app.doc_dir(), app.desk_dir()):
+        try:
+            for nm in sorted(os.listdir(d)):
+                fp = os.path.join(d, nm)
+                if os.path.isfile(fp):
+                    snaps = file_history_list(fp)
+                    if snaps: files.append((fp, snaps))
+        except Exception: pass
+    entries = [(fp, snap) for fp, snaps in files for snap in snaps]
+    def refresh():
+        lb.delete(0, "end")
+        for fp, (nm, sp) in entries:
+            lb.insert("end", "  %-24s  %s  %s" % (os.path.basename(fp), nm, time.strftime("%m-%d %H:%M", time.localtime(os.path.getmtime(sp)))))
+        status.configure(text="共 %d 个可还原的历史版本" % len(entries))
+    def restore():
+        sel = lb.curselection()
+        if not sel: return
+        fp, (nm, sp) = entries[sel[0]]
+        def _do(res):
+            if str(res).lower() not in ("yes", "ok", "1", "true"): return
+            try:
+                file_history_save(fp); shutil.copy2(sp, fp)
+                app.notify("文件历史版本", "已还原：" + os.path.basename(fp)); status.configure(text="已还原 %s 到 %s" % (os.path.basename(fp), nm))
+            except Exception as ex:
+                app.notify("文件历史版本", "还原失败：" + str(ex))
+        msgbox(app, "文件历史版本", "将 %s 还原到版本\n%s？" % (os.path.basename(fp), nm), "question", buttons=[("还原", "yes"), ("取消", "no")], on_result=_do)
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x")
+    XPButton(bar, "刷新", command=refresh, width=72, height=24).pack(side="left", padx=2, pady=2)
+    XPButton(bar, "还原所选版本", command=restore, width=104, height=24).pack(side="left", padx=2, pady=2)
+    refresh()
+
+
 def build_devmgr(win, opts):
     app = win.app
     body, status = w7_tool_shell(win, "设备管理器", "启用/禁用设备、更新驱动、扫描硬件改动")
@@ -14640,6 +14677,7 @@ def build_control(win, opts):
         ("画图（打开图片/JPEG）", "paint", "打开已有图片继续编辑并另存 JPEG", lambda: app.open_app("paintplus")),
         ("媒体播放器（倍速/字幕）", "wmp", "0.5–2.0 倍速播放与 SRT 字幕", lambda: app.open_app("wmpplus")),
         ("文件历史与还原点", "backup", "自动保留文件历史版本并还原", lambda: app.open_app("filehist")),
+        ("文件历史版本浏览", "backup", "浏览我的文档/桌面旧版本并一键还原", lambda: app.open_app("filehistreal")),
         ("任务计划与磁盘清理", "taskmgr", "定时备份、清理、更新与磁盘优化", lambda: app.open_app("taskplus")),
         ("IE（标签/下载队列）", "ie", "多标签、收藏夹导入导出、下载队列与断点续传", lambda: app.open_app("ieplus")),
         ("事件查看器（清除/筛选）", "eventvwr", "清空日志、按时间/级别筛选、导出 CSV", lambda: app.open_app("evtplus")),
@@ -21863,6 +21901,7 @@ APP_REG = {
     "wmpplus": dict(title="媒体播放器（倍速与字幕）", icon="wmp", w=580, h=380, build=_w7_simple_tool("Windows Media Player · 倍速与字幕", "wmp", "wmpplus", [("speed_half", "0.5 倍速播放", True), ("speed_15", "1.5 倍速播放", True), ("speed_2", "2.0 倍速播放", True), ("srt", "自动加载同名 SRT 字幕", True), ("sub_style", "字幕显示背景描边", True)]), single=True, resizable=False),
     "ieplus": dict(title="IE（标签页与下载队列）", icon="ie", w=600, h=400, build=_w7_simple_tool("Internet Explorer · 标签与下载", "ie", "ieplus", [("tabs", "启用多标签页与标签恢复", True), ("fav_import", "支持收藏夹 HTML 导入", True), ("fav_export", "支持收藏夹 HTML 导出", True), ("dl_queue", "下载队列显示进度并可暂停继续", True), ("dl_resume", "支持断点续传下载", True)]), single=True, resizable=False),
     "evtplus": dict(title="事件查看器（清除与筛选）", icon="eventvwr", w=600, h=400, build=_w7_simple_tool("事件查看器 · 清除日志与时间筛选", "eventvwr", "evtplus", [("clear", "允许清空全部事件日志", True), ("filter_1h", "按最近 1 小时筛选", True), ("filter_24h", "按最近 24 小时筛选", True), ("filter_warn", "仅显示警告和错误", True), ("export", "导出筛选结果为 CSV", True)]), single=True, resizable=False),
+    "filehistreal": dict(title="文件历史版本", icon="backup", w=640, h=420, build=build_filehistory, single=True, resizable=False),
     "paintplus": dict(title="画图（图片编辑）", icon="paint", w=560, h=380, build=_w7_simple_tool("画图 · 打开图片", "paint", "paintplus", [("open_png", "启动时打开图片库最近图片", True), ("jpeg_save", "允许另存为 JPEG", True), ("keep_alpha", "保留透明通道", False)]), single=True, resizable=False),
     "calcplus": dict(title="计算器（单位与日期）", icon="calc", w=580, h=380, build=_w7_simple_tool("计算器 · 单位换算与日期计算", "calc", "calcplus", [("unit_len", "启用长度换算（米/英尺/英里）", True), ("unit_weight", "启用重量换算（千克/磅）", True), ("date_diff", "启用日期差与工作日计算", True), ("date_add", "启用日期加减天数", True)]), single=True, resizable=False),
     "notepadplus": dict(title="记事本（多标签与恢复）", icon="notepad", w=580, h=380, build=_w7_simple_tool("记事本 · 多标签与自动恢复", "notepad", "notepadplus", [("multi_tab", "启用多标签页", True), ("autosave", "每 30 秒自动保存草稿", True), ("recover", "异常退出后自动恢复未保存内容", True), ("tab_restore", "启动时恢复上次标签页", True)]), single=True, resizable=False),

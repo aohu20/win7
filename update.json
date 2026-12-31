@@ -1,15 +1,15 @@
 {
- "version": "2.96",
+ "version": "2.97",
  "date": "2026-12-30",
- "notes": "资源管理器支持把文件拖到文件夹或虚拟目录实现复制/拖放；右键新增“发送到”（桌面、我的文档、压缩文件夹、邮件）；工具菜单新增映射与断开网络驱动器，映射后出现在“我的电脑”。",
- "size": 324169,
- "sha256": "0b861f1fd53a3d171bad64f9ea4c51969413b99991fa5c94578ff19207237d93",
- "asset": "updates/Win7-2.95-to-2.96-patch.zip",
+ "notes": "资源管理器左侧面板新增“库”（文档/图片/音乐/视频）与“计算机”导航树；视图新增“缩略图”，图片文件显示真实缩略图；磁盘右键属性新增容量使用条、检查磁盘与碎片整理入口。",
+ "size": 325411,
+ "sha256": "0ac2a43cc796e18f386d84a46b01e16d06f2115b4201a9d545ed1f55593fb826",
+ "asset": "updates/Win7-2.96-to-2.97-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.96/updates/Win7-2.95-to-2.96-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.95-to-2.96-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.95-to-2.96-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.95-to-2.96-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.97/updates/Win7-2.96-to-2.97-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.96-to-2.97-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.96-to-2.97-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.96-to-2.97-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.96",
+   "date": "2026-12-30",
+   "notes": "资源管理器支持把文件拖到文件夹或虚拟目录实现复制/拖放；右键新增“发送到”（桌面、我的文档、压缩文件夹、邮件）；工具菜单新增映射与断开网络驱动器，映射后出现在“我的电脑”。"
+  },
   {
    "version": "2.95",
    "date": "2026-12-30",

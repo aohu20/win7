@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.96"
+VERSION = "2.97"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6301,6 +6301,7 @@ def build_explorer(win, opts):
                      dict(label="大图标", checked=(st["view_mode"] == "icons"), cmd=lambda: (st.__setitem__("view_mode", "icons"), draw_list())),
                      dict(label="列表", checked=(st["view_mode"] == "list"), cmd=lambda: (st.__setitem__("view_mode", "list"), draw_list())),
                      dict(label="详细信息", checked=(st["view_mode"] == "details"), cmd=lambda: (st.__setitem__("view_mode", "details"), draw_list())),
+                     dict(label="缩略图", checked=(st["view_mode"] == "thumbs"), cmd=lambda: (st.__setitem__("view_mode", "thumbs"), draw_list())),
                      dict(sep=True),
                      dict(label="排序方式", sub=[
                          dict(label="名称", checked=(st["sort_key"] == "name"), cmd=lambda: (st.__setitem__("sort_key", "name"), navigate(st["view"], push=False))),
@@ -6369,7 +6370,7 @@ def build_explorer(win, opts):
                 elif key == "search":
                     search_in_view()
                 elif key == "views":
-                    order = ["icons", "list", "details"]
+                    order = ["icons", "list", "details", "thumbs"]
                     st["view_mode"] = order[(order.index(st.get("view_mode", "icons")) + 1) % len(order)]
                     draw_list()
                 return
@@ -6456,6 +6457,24 @@ def build_explorer(win, opts):
                 typ = "磁盘" if it.get("icon") in ("hd", "floppy", "cd") else "系统对象"
         return sz, typ, mt
 
+    thumb_refs = {}
+    def draw_thumb(cv, x, y, w, h, path):
+        try:
+            from PIL import Image, ImageTk
+            key = (path, w, h)
+            ph = thumb_refs.get(key)
+            if ph is None:
+                im = Image.open(path).convert("RGB")
+                im.thumbnail((w, h))
+                canvas_im = Image.new("RGB", (w, h), "#F4F8FC")
+                canvas_im.paste(im, ((w - im.width) // 2, (h - im.height) // 2))
+                ph = ImageTk.PhotoImage(canvas_im, master=cv)
+                thumb_refs[key] = ph
+            cv.create_image(x, y, anchor="nw", image=ph)
+            return True
+        except Exception:
+            return False
+
     def draw_list():
         lc.update_idletasks()
         W = lc.winfo_width()
@@ -6505,8 +6524,9 @@ def build_explorer(win, opts):
         else:
             x = 14
             y = 10
-            CELLW = 92
-            ROWH = 86
+            is_thumb = (mode == "thumbs")
+            CELLW = 122 if is_thumb else 92
+            ROWH = 120 if is_thumb else 86
             in_row = False
             for it in items:
                 if it["type"] == "header":
@@ -6523,13 +6543,17 @@ def build_explorer(win, opts):
                     x = 14; y += ROWH
                 sel = it is st["sel"] or it in st.get("multi", [])
                 if sel:
-                    lc.create_rectangle(x + 2, y - 2, x + CELLW - 2, y + 74, fill="#316AC5", outline="")
-                draw_icon(lc, x + (CELLW - 44) // 2, y, 44, it["icon"])
+                    lc.create_rectangle(x + 2, y - 2, x + CELLW - 2, y + (104 if is_thumb else 74), fill="#316AC5", outline="")
+                drawn = False
+                if is_thumb and it.get("fs") and str(it["fs"]).lower().endswith(W7_IMAGE_EXT):
+                    drawn = draw_thumb(lc, x + 8, y, 98, 76, it["fs"])
+                if not drawn:
+                    draw_icon(lc, x + (CELLW - 44) // 2, y, 44, it["icon"])
                 f = F(9)
                 txt = wrap_label(it["label"], f, CELLW - 6, 2)
-                lc.create_text(x + CELLW / 2, y + 48, text=txt, anchor="n", justify="center",
+                lc.create_text(x + CELLW / 2, y + (82 if is_thumb else 48), text=txt, anchor="n", justify="center",
                                fill="#FFFFFF" if sel else "#000000", font=f)
-                st["hits"].append((x, y - 2, x + CELLW, y + 74, it))
+                st["hits"].append((x, y - 2, x + CELLW, y + (104 if is_thumb else 74), it))
                 x += CELLW
                 in_row = True
         n_show = sum(1 for it in items if it["type"] == "item")
@@ -6653,7 +6677,10 @@ def build_explorer(win, opts):
                     dict(label="图片查看器", icon="photoviewer", cmd=lambda: app.open_app("imageviewer", path=it["fs"], force_new=True)),
                     dict(label="Windows Media Player", icon="wmp", cmd=lambda: app.open_app("wmp", path=it["fs"], force_new=True))]))
             else:
-                its.append(dict(label="属性", cmd=lambda: app.msgbox(it["label"] + " 属性", it.get("detail") or it["label"], "info")))
+                if it.get("icon") in ("hd", "floppy", "cd") or "磁盘" in str(it.get("label", "")):
+                    its.append(dict(label="属性", cmd=lambda: show_drive_props(it)))
+                else:
+                    its.append(dict(label="属性", cmd=lambda: app.msgbox(it["label"] + " 属性", it.get("detail") or it["label"], "info")))
             app.show_menu(its, rx, ry)
         else:
             st["sel"] = None
@@ -6885,6 +6912,30 @@ def build_explorer(win, opts):
                    buttons=[("删除", True, True), ("取消", False, False)],
                    on_result=lambda r: real() if r else None)
 
+    def show_drive_props(it):
+        label = it.get("label", "本地磁盘")
+        total = 120.0 if "C:" in label else 500.0
+        free = 82.4 if "C:" in label else 420.0
+        used = total - free
+        d = tk.Toplevel(win); d.title(label + " 属性"); d.geometry("390x340"); d.configure(bg="#ECE9D8")
+        try:
+            d.transient(app.root); d.grab_set()
+        except Exception:
+            pass
+        nb = ttk.Notebook(d); nb.pack(fill="both", expand=True, padx=10, pady=8)
+        t1 = tk.Frame(nb, bg="#FFFFFF"); nb.add(t1, text="常规")
+        t2 = tk.Frame(nb, bg="#FFFFFF"); nb.add(t2, text="工具")
+        tk.Label(t1, text=label, bg="#FFFFFF", fg="#123A68", font=F(11, True)).pack(anchor="w", padx=12, pady=(10, 2))
+        tk.Label(t1, text="类型：本地磁盘\n文件系统：NTFS", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=12)
+        cv = tk.Canvas(t1, width=300, height=26, bg="#FFFFFF", highlightthickness=0); cv.pack(anchor="w", padx=12, pady=8)
+        frac = used / total
+        cv.create_rectangle(2, 4, 298, 20, fill="#E8ECF2", outline="#7A8FA8")
+        cv.create_rectangle(2, 4, 2 + int(296 * frac), 20, fill="#3A7BD5", outline="")
+        tk.Label(t1, text="已用空间：%.1f GB\n可用空间：%.1f GB\n总容量：%.1f GB" % (used, free, total), bg="#FFFFFF", font=F(9), justify="left").pack(anchor="w", padx=12)
+        XPButton(t2, "开始检查磁盘", command=lambda: app.msgbox("磁盘检查", "已检查 %s：未发现文件系统错误。" % label, "info"), width=110).pack(pady=12, padx=12, anchor="w")
+        XPButton(t2, "立即碎片整理", command=lambda: app.open_app("defrag"), width=110).pack(padx=12, anchor="w")
+        XPButton(d, "确定", command=d.destroy, width=72).pack(anchor="e", padx=12, pady=8)
+
     def show_props(pth):
         import hashlib
         try:
@@ -7106,6 +7157,14 @@ def build_explorer(win, opts):
                 ("文件和文件夹任务", "file", [("创建一个新文件夹", lambda: None),
                                           ("发布此文件夹", lambda: None),
                                           ("共享此文件夹", lambda: None)]),
+                ("库", "sys", [("文档库", lambda: navigate(dict(kind="mydocs"))),
+                              ("图片库", lambda: navigate(dict(kind="mypics"))),
+                              ("音乐库", lambda: navigate(dict(kind="mymusic"))),
+                              ("视频库", lambda: app.open_app("wmp"))]),
+                ("计算机", "sys", [("本地磁盘 (C:)", lambda: navigate(dict(kind="drive", path=["C:"]))),
+                                  ("数据盘 (D:)", lambda: navigate(dict(kind="drive", path=["D:"]))),
+                                  ("我的电脑", lambda: navigate(dict(kind="mycomputer"))),
+                                  ("网络", lambda: app.open_app("networkcenter"))]),
                 ("其它位置", "sys", [("我的文档", lambda: navigate(dict(kind="mydocs"))),
                                     ("我的电脑", lambda: navigate(dict(kind="mycomputer"))),
                                     ("我的图片", lambda: navigate(dict(kind="mypics")))]),

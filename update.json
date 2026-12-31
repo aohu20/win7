@@ -1,15 +1,15 @@
 {
- "version": "3.19",
+ "version": "3.20",
  "date": "2026-12-30",
- "notes": "新增“图片批量转JPEG”：把图片库中 PNG/BMP/GIF 批量转换为质量 90 的 JPEG 并列出结果。",
- "size": 351705,
- "sha256": "6c884f8b350858166518f359b1a74fad9f1f529a71e07ad25e2cdc6db0fd242a",
- "asset": "updates/Win7-3.18-to-3.19-patch.zip",
+ "notes": "新增“文本文件统计”：统计我的文档/桌面/图片中 txt/md/log 的字符数与行数。",
+ "size": 351815,
+ "sha256": "5a0dd4963708baea2585a8d8577d6b6649c931bf4ed409b1c701df0b2e53a4f5",
+ "asset": "updates/Win7-3.19-to-3.20-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.19/updates/Win7-3.18-to-3.19-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.18-to-3.19-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.18-to-3.19-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.18-to-3.19-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.20/updates/Win7-3.19-to-3.20-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.19-to-3.20-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.19-to-3.20-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.19-to-3.20-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.19",
+   "date": "2026-12-30",
+   "notes": "新增“图片批量转JPEG”：把图片库中 PNG/BMP/GIF 批量转换为质量 90 的 JPEG 并列出结果。"
+  },
   {
    "version": "3.18",
    "date": "2026-12-30",

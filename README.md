@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V3.26）
+# Windows 7 模拟器（独立云端版 · V3.27）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,10 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V3.27 更新（开机画面改用下载素材）
+
+Win7 启动画面改用网上素材图片 assets/img/boot_win7.jpg（黑底 Windows 7 徽标+进度条），按窗口高度等比铺满居中显示；加载进度条继续叠加；素材缺失时仍回退原有绘制动画。
 
 ## V3.26 更新（文档名称搜索）
 

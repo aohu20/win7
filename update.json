@@ -1,15 +1,15 @@
 {
- "version": "3.26",
+ "version": "3.27",
  "date": "2026-12-30",
- "notes": "新增“文档名称搜索”：在文档/桌面/图片中按关键词搜索文件名并显示所在位置。",
- "size": 352597,
- "sha256": "d843d1db330aaa25e42552860fc900bf8eda9f8993f44e4f42e314b6fde9eac6",
- "asset": "updates/Win7-3.25-to-3.26-patch.zip",
+ "notes": "Win7 启动画面改用网上素材图片 assets/img/boot_win7.jpg（黑底 Windows 7 徽标+进度条），按窗口高度等比铺满居中显示；加载进度条继续叠加；素材缺失时仍回退原有绘制动画。",
+ "size": 353104,
+ "sha256": "c7a070ed67a98cf41bdbed24cb2b0f7991cbb3672d1455acf2a70e2e60406fc3",
+ "asset": "updates/Win7-3.26-to-3.27-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.26/updates/Win7-3.25-to-3.26-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.25-to-3.26-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.25-to-3.26-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.25-to-3.26-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.27/updates/Win7-3.26-to-3.27-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.26-to-3.27-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.26-to-3.27-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.26-to-3.27-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.26",
+   "date": "2026-12-30",
+   "notes": "新增“文档名称搜索”：在文档/桌面/图片中按关键词搜索文件名并显示所在位置。"
+  },
   {
    "version": "3.25",
    "date": "2026-12-30",

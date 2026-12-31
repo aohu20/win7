@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.26"
+VERSION = "3.27"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -26256,6 +26256,33 @@ class XPApp:
         self._boot = dict(c=c, t0=time.time(), dur=dur, then=then, style=style, loading=bool(loading))
         cx, cy = W // 2, H // 2
         if style == "win7":
+            _bh = H
+            _bw = max(1, int(H * 352.0 / 265.0))
+            _bg = asset_photo(c, "img/boot_win7.jpg", _bw, _bh)
+            if _bg is not None:
+                c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
+                c.create_image(cx, 0, anchor="n", image=_bg)
+                if loading:
+                    py = H - 92
+                    c.create_rectangle(cx - 150, py, cx + 150, py + 4, fill="#1A2B3D", outline="")
+                    fill_id = c.create_rectangle(cx - 150, py, cx - 150, py + 4, fill="#4CA3FF", outline="")
+                    status_id = c.create_text(cx, py - 16, text="正在启动...", fill="#9FC4E8", font=F(9))
+                    self._boot["prog_fill"] = fill_id; self._boot["prog_text"] = status_id
+                    self._boot["prog_x"] = (cx - 150, cx + 150); self._boot["prog_y"] = (py, py + 4)
+                def tickbg():
+                    if self._boot is None or self._boot.get("c") is not c:
+                        return
+                    el = time.time() - self._boot["t0"]
+                    if self._boot["dur"] is not None and el * 1000 >= self._boot["dur"]:
+                        then_fn = self._boot.get("then")
+                        self.cancel_boot()
+                        try: self.bring_self_to_front()
+                        except Exception: pass
+                        if then_fn: then_fn()
+                        return
+                    self.root.after(50, tickbg)
+                tickbg()
+                return c
             c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
             fs = int(round(min(190, max(120, H * 0.22))))
             fcy = int(H * 0.45)

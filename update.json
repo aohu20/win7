@@ -1,15 +1,15 @@
 {
- "version": "3.04",
+ "version": "3.05",
  "date": "2026-12-30",
- "notes": "系统备份加入系统版本（文件名、元数据、列表与还原确认显示版本号）；备份保留改为按类型：手动 10 天、关机自动 10 小时、跨系统 30 天、更新系统版本 5 天，新增跨系统备份入口与更新前自动版本备份。",
- "size": 333114,
- "sha256": "f657a00d0d32ad3439dedb40491584706e081c8fab04cbb8c931793dca6ef598",
- "asset": "updates/Win7-3.03-to-3.04-patch.zip",
+ "notes": "资源管理器支持把文件拖到侧栏“桌面/回收站”完成复制或移入回收站；大文件复制/移动新增进度条、百分比与取消（取消自动清理未完成文件）；桌面快捷方式属性升级为“常规/快捷方式”双标签页并可更改图标。",
+ "size": 334678,
+ "sha256": "73733d62f1f01a23115ffe29da51f4c6600e0ba91c02fdb7f9e7d6a60de0fe92",
+ "asset": "updates/Win7-3.04-to-3.05-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.04/updates/Win7-3.03-to-3.04-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.03-to-3.04-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.03-to-3.04-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.03-to-3.04-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.05/updates/Win7-3.04-to-3.05-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.04-to-3.05-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.04-to-3.05-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.04-to-3.05-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.04",
+   "date": "2026-12-30",
+   "notes": "系统备份加入系统版本（文件名、元数据、列表与还原确认显示版本号）；备份保留改为按类型：手动 10 天、关机自动 10 小时、跨系统 30 天、更新系统版本 5 天，新增跨系统备份入口与更新前自动版本备份。"
+  },
   {
    "version": "3.03",
    "date": "2026-12-30",

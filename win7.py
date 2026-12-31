@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.04"
+VERSION = "3.05"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4033,18 +4033,31 @@ class Desktop:
 
     def props_icon(self, ic):
         p = ic.get("path") or ic.get("file") or ic.get("dir")
-        if p and os.path.isdir(p):
-            kind = "文件夹"
-        elif ic["id"].startswith("link:"):
-            kind = "快捷方式"
-        elif p:
-            kind = "文件"
+        d = tk.Toplevel(self.app.root); d.title(ic["label"] + " 属性"); d.geometry("420x300"); d.configure(bg="#ECE9D8")
+        try: d.transient(self.app.root); d.grab_set()
+        except Exception: pass
+        nb = ttk.Notebook(d); nb.pack(fill="both", expand=True, padx=10, pady=8)
+        t1 = tk.Frame(nb, bg="#FFFFFF"); t2 = tk.Frame(nb, bg="#FFFFFF")
+        nb.add(t1, text="常规"); nb.add(t2, text="快捷方式")
+        lnk = ic.get("lnk") or {}
+        is_lnk = ic["id"].startswith("link:")
+        info = "名称：%s\n类型：%s\n位置：%s\n" % (ic["label"], "快捷方式" if is_lnk else ("文件夹" if p and os.path.isdir(p) else "系统项目"), p or "模拟系统")
+        tk.Label(t1, text=info, bg="#FFFFFF", justify="left", font=F(9), anchor="w").pack(anchor="w", padx=12, pady=10)
+        if is_lnk:
+            for lab, val in (("目标(T):", lnk.get("target") or p or ""), ("起始位置(S):", os.path.dirname(str(lnk.get("target") or p or ""))), ("快捷键(K):", "无"), ("运行方式(R):", "常规窗口")):
+                fr = tk.Frame(t2, bg="#FFFFFF"); fr.pack(fill="x", padx=10, pady=4)
+                tk.Label(fr, text=lab, bg="#FFFFFF", font=F(9), width=12, anchor="e").pack(side="left")
+                tk.Entry(fr, font=F(9), bg="#F7F9FC").pack(side="left", fill="x", expand=True)
+                fr.winfo_children()[-1].insert(0, str(val))
         else:
-            kind = "系统项目"
-        extra = "\n位置: " + p if p else ""
-        if ic["id"].startswith("link:"):
-            extra += "\n目标: " + str((ic.get("lnk") or {}).get("target") or "")
-        self.app.msgbox(ic["label"] + " 属性", "名称: %s\n类型: %s%s" % (ic["label"], kind, extra), "info")
+            tk.Label(t2, text="此项目不是快捷方式，无法编辑目标。", bg="#FFFFFF", font=F(9)).pack(padx=12, pady=20)
+        def chg():
+            icons = ["folder", "txt", "computer", "gear", "link", "ie", "media"]
+            cur = ic.get("icon", "folder")
+            ni = icons[(icons.index(cur) + 1) % len(icons)] if cur in icons else icons[0]
+            ic["icon"] = ni; self.redraw_icons(); self.app.notify("快捷方式", "图标已更改为：" + ni)
+        XPButton(t2, "更改图标...", command=chg, width=92).pack(anchor="w", padx=12, pady=8)
+        XPButton(d, "确定", command=d.destroy, width=72).pack(anchor="e", padx=12, pady=6)
 
     def new_folder(self):
         return win7_create_folder(self.app, self.app.desk_dir(), lambda p: self.reload_icons())
@@ -6800,6 +6813,11 @@ def build_explorer(win, opts):
             app.show_menu(its0, rx, ry)
 
     drag_state = {"start": None, "item": None}
+    def on_panel_drop(e):
+        h = panel._hit(e.x, e.y)
+        if h and drag_state.get("item") and ("桌面" in h.get("text", "") or "回收站" in h.get("text", "")):
+            drop_to("desk" if "桌面" in h["text"] else "recycle")
+    panel.bind("<ButtonRelease-1>", on_panel_drop, add="+")
     def on_drag_start(e):
         it = hit_item(e.x, e.y)
         if it and it.get("fs") and os.path.isfile(it["fs"]):
@@ -6925,26 +6943,58 @@ def build_explorer(win, opts):
         mode = clip.get("mode", "copy")
 
         def do_it():
+            total = os.path.getsize(src) if os.path.isfile(src) else 0
+            if total < 262144:
+                try:
+                    if mode == "cut":
+                        shutil.move(src, dst); app._w7_clip = None
+                    else:
+                        shutil.copy2(src, dst)
+                    stat_lbl.configure(text="%s完成：%s（%s）" % ("移动" if mode == "cut" else "复制", name, _fmt_size(os.path.getsize(dst))))
+                    _exp_refresh()
+                except Exception as exc:
+                    app.msgbox("文件操作失败", str(exc), "error")
+                return
+            dlg = tk.Toplevel(app.root); dlg.title("%s文件" % ("移动" if mode == "cut" else "复制")); dlg.geometry("360x130"); dlg.configure(bg="#ECE9D8")
+            try: dlg.transient(app.root); dlg.grab_set()
+            except Exception: pass
+            tk.Label(dlg, text="%s：%s" % ("正在移动" if mode == "cut" else "正在复制", name), bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12, pady=(14, 4))
+            cv = tk.Canvas(dlg, width=326, height=18, bg="#FFFFFF", highlightthickness=1, highlightbackground="#7F9DB9"); cv.pack(padx=12, pady=4)
+            lbl = tk.Label(dlg, text="0%", bg="#ECE9D8", font=F(8)); lbl.pack(anchor="w", padx=12)
+            cancel = [False]
+            def do_cancel():
+                cancel[0] = True
+            XPButton(dlg, "取消", command=do_cancel, width=72).pack(anchor="e", padx=12, pady=4)
             try:
-                stat_lbl.configure(text="正在%s：%s ..." % ("移动" if mode == "cut" else "复制", name))
-                app.root.update_idletasks()
+                done = 0
+                with open(src, "rb") as fi, open(dst, "wb") as fo:
+                    while True:
+                        if cancel[0]:
+                            break
+                        blk = fi.read(262144)
+                        if not blk: break
+                        fo.write(blk); done += len(blk)
+                        frac = min(1.0, done / float(max(1, total)))
+                        cv.delete("all"); cv.create_rectangle(1, 1, 1 + int(324 * frac), 17, fill="#3A7BD5", outline="")
+                        lbl.configure(text="%d%%  (%s / %s)" % (int(frac * 100), _fmt_size(done), _fmt_size(total)))
+                        dlg.update_idletasks()
+                dlg.destroy()
+                if cancel[0]:
+                    try: os.remove(dst)
+                    except Exception: pass
+                    stat_lbl.configure(text="已取消：%s" % name); return
                 if mode == "cut":
-                    shutil.move(src, dst)
+                    try: os.remove(src)
+                    except Exception: pass
                     app._w7_clip = None
                 else:
-                    with open(src, "rb") as fi, open(dst, "wb") as fo:
-                        while True:
-                            blk = fi.read(4 * 1024 * 1024)
-                            if not blk:
-                                break
-                            fo.write(blk)
-                    try:
-                        shutil.copystat(src, dst)
-                    except Exception:
-                        pass
-                stat_lbl.configure(text="%s完成：%s（%s）" % ("移动" if mode == "cut" else "复制", name, _fmt_size(os.path.getsize(dst))))
-                _exp_refresh()
+                    try: shutil.copystat(src, dst)
+                    except Exception: pass
+                stat_lbl.configure(text="%s完成：%s（%s）" % ("移动" if mode == "cut" else "复制", name, _fmt_size(total)))
+                app.notify("文件操作", "已完成：" + name); _exp_refresh()
             except Exception as exc:
+                try: dlg.destroy()
+                except Exception: pass
                 app.msgbox("文件操作失败", str(exc), "error")
 
         if os.path.abspath(src) == os.path.abspath(dst) or os.path.exists(dst):
@@ -7255,6 +7305,7 @@ def build_explorer(win, opts):
             ])
         else:
             panel.set_sections([
+                ("拖放操作", "file", [("拖到此处 → 桌面", lambda: drop_to("desk")), ("拖到此处 → 回收站", lambda: drop_to("recycle"))]),
                 ("文件和文件夹任务", "file", [("创建一个新文件夹", lambda: None),
                                           ("发布此文件夹", lambda: None),
                                           ("共享此文件夹", lambda: None)]),
@@ -7271,6 +7322,28 @@ def build_explorer(win, opts):
                                     ("我的图片", lambda: navigate(dict(kind="mypics")))]),
                 ("详细信息", "sys", [(view_title(v), None)]),
             ])
+
+    def drop_to(where):
+        it0 = drag_state.get("item") if isinstance(drag_state, dict) else None
+        st["drag_drop_target"] = where
+        if not it0 or not it0.get("fs") or not os.path.isfile(it0["fs"]):
+            stat_lbl.configure(text="请先从文件列表拖动一个文件到此处")
+            return
+        pth = it0["fs"]; nm = os.path.basename(pth)
+        try:
+            if where == "desk":
+                dst = os.path.join(app.desk_dir(), nm)
+                if os.path.abspath(dst) != os.path.abspath(pth):
+                    shutil.copy2(pth, dst)
+                stat_lbl.configure(text="已拖放到桌面：" + nm); play_sound("ding")
+            else:
+                rbd = os.path.join(winxp_data_dir(), "Win7_Sim", "$Recycle.Bin"); os.makedirs(rbd, exist_ok=True)
+                dst = os.path.join(rbd, "%d_%s" % (int(time.time() * 1000), nm))
+                shutil.move(pth, dst)
+                app.recycle_bin.append(dict(name=nm, path=pth, store=dst, time=time.strftime("%Y-%m-%d %H:%M:%S")))
+                stat_lbl.configure(text="已拖入回收站：" + nm); _exp_refresh()
+        except Exception as exc:
+            app.msgbox("拖放失败", str(exc), "error")
 
     def empty_recycle():
         if not app.recycle_bin:

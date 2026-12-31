@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.51"
+VERSION = "3.52"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25919,7 +25919,7 @@ class XPApp:
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         self._shutdown_c = c
-        c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
+        c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
         pw, ph = 446, 306
         px = (W - pw) // 2
         py = (H - ph) // 2 - 10

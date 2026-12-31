@@ -1,15 +1,15 @@
 {
- "version": "3.51",
+ "version": "3.52",
  "date": "2026-12-30",
- "notes": "锁屏页与切换用户页改为纯下载素材：整页只显示 lock_win7.jpg / switch_win7.jpg，不再叠加暗化遮罩、头像圆圈、用户名、时钟、密码框和按钮；单击或 Enter 解锁/切换当前用户（有密码时弹窗校验），Esc 取消；素材缺失才回退原绘制界面。",
- "size": 920460,
- "sha256": "43655db44a09bd779b89bc1f8a6d6ba477261b26d9e5305e5e31250f0483322a",
- "asset": "updates/Win7-3.50-to-3.51-patch.zip",
+ "notes": "关闭 Windows 选择页进一步去掉自绘暗化遮罩纹理，改为纯黑背景直接居中显示下载的 Shut Down Windows 对话框素材，页面内不再有任何自绘图形、文字或按钮；素材文件缺失也优先尝试其它下载素材，不再显示原蓝色自绘对话框。",
+ "size": 920743,
+ "sha256": "3d657a6bc0300347d85f8b5b88500d7b03196a6c40653d1aa94e48d612a21be5",
+ "asset": "updates/Win7-3.51-to-3.52-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.51/updates/Win7-3.50-to-3.51-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.50-to-3.51-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.50-to-3.51-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.50-to-3.51-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.52/updates/Win7-3.51-to-3.52-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.51-to-3.52-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.51-to-3.52-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.51-to-3.52-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.51",
+   "date": "2026-12-30",
+   "notes": "锁屏页与切换用户页改为纯下载素材：整页只显示 lock_win7.jpg / switch_win7.jpg，不再叠加暗化遮罩、头像圆圈、用户名、时钟、密码框和按钮；单击或 Enter 解锁/切换当前用户（有密码时弹窗校验），Esc 取消；素材缺失才回退原绘制界面。"
+  },
   {
    "version": "3.50",
    "date": "2026-12-30",

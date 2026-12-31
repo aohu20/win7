@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.54"
+VERSION = "3.55"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25973,25 +25973,66 @@ class XPApp:
             c.create_image(W // 2, _cy, image=_sd)
             _dx = W // 2 - _sdw // 2
             _dy = _cy - _sdh // 2
-            c._hits = []
-            _rows = [(0.515, "cancel"), (0.585, "cancel"), (0.655, "restart"), (0.725, "standby"), (0.795, "standby"), (0.865, "off")]
-            for _frac, _key in _rows:
-                _yy = _dy + int(_sdh * _frac)
-                c._hits.append((_dx, _yy - 12, _dx + _sdw - 60, _yy + 12, _key))
-            def _sd_click(e):
-                for x0, y0, x1, y1, key in c._hits:
-                    if x0 <= e.x <= x1 and y0 <= e.y <= y1:
-                        if key == "cancel":
-                            self.cancel_shutdown()
-                        elif key == "standby":
-                            self.do_standby()
-                        elif key == "off":
-                            self.power_off(False)
-                        elif key == "restart":
-                            self.power_off(True)
-                        return
-            c.bind("<Button-1>", _sd_click)
+            _sx = _sdw / 508.0
+            _sy = _sdh / 286.0
+            _rows = [(167, 180, "cancel"), (182, 194, "cancel"), (196, 207, "restart"),
+                     (209, 220, "standby"), (222, 233, "standby"), (235, 245, "off")]
+            _hits = []
+            for _y0, _y1, _key in _rows:
+                _hits.append((_dx + int(88 * _sx), _dy + int(_y0 * _sy), _dx + int(405 * _sx), _dy + int(_y1 * _sy), _key))
+            _hl = c.create_rectangle(0, 0, 0, 0, fill="#3B9CFF", stipple="gray25", outline="#FFFFFF", width=2, state="hidden")
+            _hover = {"row": None}
+            def _row_at(e):
+                for _i, (_x0, _y0, _x1, _y1, _k) in enumerate(_hits):
+                    if _x0 <= e.x <= _x1 and _y0 <= e.y <= _y1:
+                        return _i
+                return None
+            def _on_move(e):
+                i = _row_at(e)
+                if i == _hover["row"]:
+                    return
+                _hover["row"] = i
+                if i is None:
+                    c.itemconfigure(_hl, state="hidden")
+                else:
+                    x0, y0, x1, y1, _k = _hits[i]
+                    c.coords(_hl, x0, y0, x1, y1)
+                    c.itemconfigure(_hl, state="normal", fill="#3B9CFF", stipple="gray25", outline="#FFFFFF")
+                    c.tag_raise(_hl)
+            def _on_leave(e=None):
+                _hover["row"] = None
+                c.itemconfigure(_hl, state="hidden")
+            def _do_key(key):
+                if key == "cancel":
+                    self.cancel_shutdown()
+                elif key == "standby":
+                    self.do_standby()
+                elif key == "off":
+                    self.power_off(False)
+                elif key == "restart":
+                    self.power_off(True)
+            def _on_press(e):
+                i = _row_at(e)
+                if i is None:
+                    return
+                x0, y0, x1, y1, _k = _hits[i]
+                c.coords(_hl, x0, y0, x1, y1)
+                c.itemconfigure(_hl, state="normal", fill="#FFD54A", stipple="gray50", outline="#FFFFFF")
+                c.tag_raise(_hl)
+                c._pressed = _k
+            def _on_release(e):
+                k = getattr(c, "_pressed", None)
+                c._pressed = None
+                if k is not None:
+                    try: self.root.after(40, lambda kk=k: _do_key(kk))
+                    except Exception: _do_key(k)
+            c.bind("<Motion>", _on_move)
+            c.bind("<Leave>", _on_leave)
+            c.bind("<ButtonPress-1>", _on_press)
+            c.bind("<ButtonRelease-1>", _on_release)
             c.bind("<Escape>", lambda e: self.cancel_shutdown())
+            c.configure(cursor="hand2")
+            return
             return
         if _sd is None:
             _alt = asset_photo(c, "img/boot_win7.jpg", W, H)

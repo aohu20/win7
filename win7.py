@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.57"
+VERSION = "3.58"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -566,6 +566,24 @@ WIN7_DEFAULT_ICONS = {
     "moviemaker": (0, "#AD1457", "#FFFFFF", "MM"),
     "messenger": (1, "#1E88E5", "#FFFFFF", "IM"),
 }
+
+
+def win7_animated_caption(c, x, y, text, fill="#FFFFFF", font=None, anchor="center"):
+    try:
+        tid = c.create_text(x, y, text=text, fill=fill, font=font or F(10), anchor=anchor)
+    except Exception:
+        return None
+    def _tick():
+        try:
+            if not c.winfo_exists() or not c.find_withtag(tid):
+                return
+            dots = "." * (int(time.time() * 2.5) % 4)
+            c.itemconfigure(tid, text=text + dots)
+            c.after(320, _tick)
+        except Exception:
+            pass
+    _tick()
+    return tid
 
 
 def draw_icon(c, x, y, s, kind, tags=()):
@@ -25060,6 +25078,7 @@ class XPApp:
         _lg = asset_photo(c, "img/login_win7.jpg", W, H)
         if _lg is not None:
             c.create_image(0, 0, anchor="nw", image=_lg)
+            win7_animated_caption(c, W // 2, H - 56, "单击或按 Enter 登录  ·  用户：%s" % str(_u.get("name") or "Administrator"), "#FFFFFF", F(11))
             def _asset_login(e=None):
                 if self._login_c is not c: return
                 c.destroy(); self._login_c = None
@@ -25132,6 +25151,7 @@ class XPApp:
         _im = asset_photo(c, "img/switch_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
+            win7_animated_caption(c, W // 2, H - 52, "选择要切换的用户  ·  单击或按 Enter 确认，Esc 取消", "#DCEBFF", F(10))
             def _asset_close(e=None):
                 c.destroy(); self.raise_chrome(); self.bring_self_to_front()
             def _asset_pick(e=None):
@@ -25205,6 +25225,7 @@ class XPApp:
         _im = asset_photo(c, "img/lock_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
+            win7_animated_caption(c, W // 2, H - 52, "此计算机已锁定  ·  单击或按 Enter 解锁", "#FFFFFF", F(10))
             _pw0 = ""
             try:
                 _up, _ud = w7_tool_store(self, "用户账户", {})
@@ -25917,6 +25938,7 @@ class XPApp:
             _im = asset_photo(c, "img/welcome_win7.jpg", W, H)
             if _im is not None:
                 c.create_image(0, 0, anchor="nw", image=_im)
+                win7_animated_caption(c, W // 2, H - 66, "欢迎  ·  正在准备桌面", "#FFFFFF", F(12))
             else:
                 for y in range(H):
                     c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
@@ -25971,6 +25993,7 @@ class XPApp:
         if _sd is not None:
             _cy = int(H * 0.44)
             c.create_image(W // 2, _cy, image=_sd)
+            win7_animated_caption(c, W // 2, H - 44, "选择要执行的操作：切换用户 / 注销 / 重新启动 / 睡眠 / 休眠 / 关机  ·  单击确认，Esc 取消", "#DCEBFF", F(10))
             _dx = W // 2 - _sdw // 2
             _dy = _cy - _sdh // 2
             _sx = _sdw / 508.0
@@ -26169,6 +26192,8 @@ class XPApp:
         _im = asset_photo(c, "img/shutdown_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
+            _sdtxt = "正在安装更新，请勿关闭计算机" if pending else ("正在重新启动" if restart else "正在关机")
+            win7_animated_caption(c, W // 2, H - 76, _sdtxt, "#FFFFFF", F(13))
         else:
             for y in range(H):
                 c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
@@ -26644,6 +26669,20 @@ class XPApp:
                 if _lbg is not None:
                     c.create_rectangle(0, 0, W, H, fill="#000000", outline="")
                     c.create_image(cx, 0, anchor="n", image=_lbg)
+                    win7_animated_caption(c, cx, H - 58, "正在启动 Windows", "#CFE6FF", F(12))
+                    c.create_line(cx - 90, H - 38, cx + 90, H - 38, fill="#2E5C8A")
+                    _d1 = c.create_oval(cx - 4, H - 42, cx + 4, H - 34, fill="#7FC4FF", outline="")
+                    def _mvdot():
+                        try:
+                            if self._boot is None or self._boot.get("c") is not c:
+                                return
+                            t = (time.time() * 0.9) % 1.0
+                            xx = cx - 86 + t * 172
+                            c.coords(_d1, xx - 4, H - 42, xx + 4, H - 34)
+                            self.root.after(40, _mvdot)
+                        except Exception:
+                            pass
+                    _mvdot()
                     def ticklb():
                         if self._boot is None or self._boot.get("c") is not c:
                             return

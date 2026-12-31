@@ -1,15 +1,15 @@
 {
- "version": "3.57",
+ "version": "3.58",
  "date": "2026-12-30",
- "notes": "win7.py 文件夹图标兜底绘制修正为 Win7 扁平黄色文件夹（去除白纸），此前 V3.56 仅升级版本与补丁素材；补丁携带 folder/folderopen/newfolder 全尺寸 PNG。",
- "size": 959656,
- "sha256": "5a2b6daac92f6f0f4dd36271855f0c54f325c1a94cd3b046638e5bd174010427",
- "asset": "updates/Win7-3.56-to-3.57-patch.zip",
+ "notes": "下载素材页面增加中文提示与动画：新增 win7_animated_caption 动态省略号字幕；启动加载页加“正在启动 Windows”与移动光点，登录页、切换用户页、锁屏页、欢迎页、关机/重启页、关机选择页均叠加中文提示与动态效果，原有静态英文截图保留作背景。",
+ "size": 960577,
+ "sha256": "dd82982f4f89533a62b50618d0b8c4dc680138a1c5f26e8df4d375b32012d02b",
+ "asset": "updates/Win7-3.57-to-3.58-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.57/updates/Win7-3.56-to-3.57-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.56-to-3.57-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.56-to-3.57-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.56-to-3.57-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.58/updates/Win7-3.57-to-3.58-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.57-to-3.58-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.57-to-3.58-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.57-to-3.58-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.57",
+   "date": "2026-12-30",
+   "notes": "win7.py 文件夹图标兜底绘制修正为 Win7 扁平黄色文件夹（去除白纸），此前 V3.56 仅升级版本与补丁素材；补丁携带 folder/folderopen/newfolder 全尺寸 PNG。"
+  },
   {
    "version": "3.56",
    "date": "2026-12-30",

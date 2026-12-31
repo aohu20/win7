@@ -1,15 +1,15 @@
 {
- "version": "3.01",
+ "version": "3.02",
  "date": "2026-12-30",
  "notes": "Windows Media Player 新增音量循环调节、均衡器预设切换及播放列表保存/载入；照片查看器新增“保存旋转副本”与幻灯片 2/3/5/8 秒间隔；截图工具新增截图历史列表、复制到剪贴板与“编辑”用画图打开。",
- "size": 330643,
- "sha256": "25ac503935229b6cbd7d37044372a7421b8af618ef7917a04c1ed26d83452fff",
- "asset": "updates/Win7-3.00-to-3.01-patch.zip",
+ "size": 331757,
+ "sha256": "843aa6182025ec7e256ffab9503fdc70f20beeba59089f19933a0dca1ba080c8",
+ "asset": "updates/Win7-3.01-to-3.02-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.01/updates/Win7-3.00-to-3.01-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.00-to-3.01-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.00-to-3.01-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.00-to-3.01-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.02/updates/Win7-3.01-to-3.02-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.01-to-3.02-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.01-to-3.02-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.01-to-3.02-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.01",
+   "date": "2026-12-30",
+   "notes": "Windows Media Player 新增音量循环调节、均衡器预设切换及播放列表保存/载入；照片查看器新增“保存旋转副本”与幻灯片 2/3/5/8 秒间隔；截图工具新增截图历史列表、复制到剪贴板与“编辑”用画图打开。"
+  },
   {
    "version": "3.00",
    "date": "2026-12-30",

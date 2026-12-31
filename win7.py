@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.01"
+VERSION = "3.02"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -10556,7 +10556,7 @@ def build_wmp(win, opts):
 
     st = dict(playing=False, idx=0, t=0.0, dur=0.0, gen=0, W=526, backend=None, backend_path="",
               status="选择音频并点击播放；视频会用系统播放器或内置可选内核打开", video_label="", video_kernel=False,
-              loop=False, shuffle=False)
+              loop=False, shuffle=False, volume=80, eq="默认")
     win.content.configure(bg="#1B1B1B")
     W = 526
     top = tk.Frame(win.content, bg="#2A2A2A", height=26)
@@ -10654,7 +10654,7 @@ def build_wmp(win, opts):
         c.create_rectangle(93, cy - 6, 107, cy + 2, fill="#DDDDDD", outline="")
         c.create_polygon(144, cy, 136, cy - 6, 136, cy + 6, fill="#DDDDDD")
         c.create_rectangle(145, cy - 6, 147, cy + 6, fill="#DDDDDD", outline="")
-        sx0, sx1, sy = 172, W - 180, cy + 4
+        sx0, sx1, sy = 172, W - 190, cy + 4
         c.create_line(sx0, sy, sx1, sy, fill="#555555", width=3)
         frac = min(1.0, st["t"] / st["dur"]) if st["dur"] > 0 else 0.0
         kx = sx0 + (sx1 - sx0) * frac
@@ -10664,9 +10664,10 @@ def build_wmp(win, opts):
                       fill="#AAAAAA", font=F(8))
         c.create_text(sx1, 10, text=fmt_time(st["dur"]) if st["dur"] > 0 else "--:--", anchor="e",
                       fill="#AAAAAA", font=F(8))
-        c.create_text(W - 92, cy, text=("循环:开" if st.get("loop") else "循环:关"), anchor="e", fill="#F28C1E" if st.get("loop") else "#999999", font=F(8), tags=("loopb",))
-        c.create_text(W - 40, cy, text=("随机:开" if st.get("shuffle") else "随机:关"), anchor="e", fill="#F28C1E" if st.get("shuffle") else "#999999", font=F(8), tags=("shufb",))
-        c.create_text(W - 6, cy, text="🔊", anchor="e", fill="#CCCCCC", font=("DejaVu Sans", 11))
+        c.create_text(W - 176, cy, text="循环", anchor="w", fill="#F28C1E" if st.get("loop") else "#999999", font=F(8))
+        c.create_text(W - 132, cy, text="随机", anchor="w", fill="#F28C1E" if st.get("shuffle") else "#999999", font=F(8))
+        c.create_text(W - 88, cy, text="EQ:" + str(st.get("eq", "默认")), anchor="w", fill="#CCCCCC", font=F(8))
+        c.create_text(W - 6, cy, text="🔊%d%%" % int(st.get("volume", 80)), anchor="e", fill="#CCCCCC", font=F(8))
 
     def status_msg(msg):
         st["status"] = str(msg or "")
@@ -10800,10 +10801,18 @@ def build_wmp(win, opts):
 
     def ctrl_click(e):
         x, y = e.x, e.y
-        if 6 < y < 48 and W - 132 <= x < W - 58:
+        if 6 < y < 48 and W - 180 <= x < W - 138:
             st["loop"] = not st.get("loop"); draw_ctrl(); status_msg("循环播放：" + ("开" if st["loop"] else "关")); return
-        if 6 < y < 48 and W - 58 <= x < W - 2:
+        if 6 < y < 48 and W - 138 <= x < W - 94:
             st["shuffle"] = not st.get("shuffle"); draw_ctrl(); status_msg("随机播放：" + ("开" if st["shuffle"] else "关")); return
+        if 6 < y < 48 and W - 94 <= x < W - 46:
+            eqs = ["默认", "流行", "摇滚", "古典", "低音", "人声"]
+            st["eq"] = eqs[(eqs.index(st.get("eq", "默认")) + 1) % len(eqs)]
+            draw_ctrl(); status_msg("均衡器预设：" + st["eq"]); return
+        if 6 < y < 48 and W - 46 <= x < W - 2:
+            vs = [100, 80, 60, 40, 20, 0]
+            st["volume"] = vs[(vs.index(st.get("volume", 80)) + 1) % len(vs)] if st.get("volume", 80) in vs else 80
+            draw_ctrl(); status_msg("音量：%d%%" % st["volume"]); return
         if 6 < y < 48:
             if 14 <= x < 44:
                 prev_track()
@@ -10817,7 +10826,7 @@ def build_wmp(win, opts):
             if 122 <= x < 152:
                 next_track()
                 return
-        sx0, sx1 = 172, W - 180
+        sx0, sx1 = 172, W - 190
         if sx0 - 4 <= x <= sx1 + 4 and 8 <= y <= 48:
             if st["dur"] <= 0:
                 return
@@ -10860,6 +10869,29 @@ def build_wmp(win, opts):
         app.open_app("mymusic")
 
     XPButton(tools, "刷新媒体库", command=open_media_dialog, width=84, height=21).pack(side="left", padx=(0, 4))
+    def save_plist():
+        import json
+        try:
+            outp = os.path.join(app.doc_dir(), "播放列表.json")
+            with open(outp, "w", encoding="utf-8") as fh:
+                json.dump([{"name": x[0], "path": x[1], "kind": x[2]} for x in playlist], fh, ensure_ascii=False, indent=1)
+            status_msg("已保存播放列表：%s（%d 项）" % (outp, len(playlist)))
+        except Exception as exc:
+            app.msgbox("Windows Media Player", "保存播放列表失败：" + str(exc), "error")
+    def load_plist():
+        import json
+        try:
+            inp = os.path.join(app.doc_dir(), "播放列表.json")
+            data = json.load(open(inp, "r", encoding="utf-8"))
+            n0 = len(playlist)
+            for it in data:
+                add_media(it.get("path", ""))
+            update_list()
+            status_msg("已载入播放列表：新增 %d 项" % (len(playlist) - n0))
+        except Exception as exc:
+            app.msgbox("Windows Media Player", "载入播放列表失败：%s\n请先保存播放列表。" % str(exc), "error")
+    XPButton(tools, "保存列表", command=save_plist, width=66, height=21).pack(side="left", padx=(0, 4))
+    XPButton(tools, "载入列表", command=load_plist, width=66, height=21).pack(side="left", padx=(0, 4))
     XPButton(tools, "我的音乐", command=open_folder_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
     XPButton(tools, "打开图片", command=open_image_dialog, width=76, height=21).pack(side="left", padx=(0, 4))
     vid_mode_btn = XPButton(tools, "视频：系统", command=lambda: toggle_video_kernel(), width=92, height=21)
@@ -13057,12 +13089,18 @@ def build_imageviewer(win, opts):
     tb_btn(tb, "↻ 顺时针", lambda: rotate(90), 76)
     tb_btn(tb, "删除", lambda: delete_pic(), 52)
     tb_btn(tb, "幻灯片", lambda: toggle_slide(), 60)
+    tb_btn(tb, "存旋转副本", lambda: save_rot_copy(), 86)
     tb_btn(tb, "打印", lambda: print_pic(), 52)
     tb_btn(tb, "缩小", lambda: zoom(-0.2), 52)
     tb_btn(tb, "放大", lambda: zoom(0.2), 52)
     tb_btn(tb, "实际大小", lambda: actual_size(), 70)
     tb_btn(tb, "适应窗口", lambda: fit_size(), 70)
     tb_btn(tb, "我的图片", lambda: app.open_app("mypics"), 70)
+    tk.Label(tb, text="间隔", bg="#E5EDF6", fg="#163A70", font=F(8)).pack(side="left", padx=(8, 0))
+    slide_iv = tk.StringVar(value="3 秒")
+    slide_om = tk.OptionMenu(tb, slide_iv, "2 秒", "3 秒", "5 秒", "8 秒")
+    slide_om.configure(font=F(8), bd=1, highlightthickness=0)
+    slide_om.pack(side="left", padx=2)
     left = tk.Frame(bbar, bg="#E5EDF6")
     left.pack(side="left", fill="both", expand=True, padx=10)
     info_lbl = tk.Label(left, text="", bg="#E5EDF6", fg="#26364A", font=F(9), anchor="w")
@@ -13168,6 +13206,23 @@ def build_imageviewer(win, opts):
             show()
         app.msgbox("删除图片", "确定要将这张图片移到回收站吗？\n" + nm, "warn",
                    [("删除", True, True), ("取消", False, False)], on_result=done, width=380)
+    def save_rot_copy():
+        if not images:
+            return
+        nm, path = images[st["idx"] % len(images)]
+        try:
+            from PIL import Image
+            im = Image.open(path)
+            if st.get("rot"):
+                im = im.rotate(-st["rot"], expand=True)
+            base, _ext = os.path.splitext(nm)
+            outp = os.path.join(app.pics_dir(), base + "_旋转%d.png" % (st.get("rot", 0) % 360))
+            im.save(outp)
+            app.notify("照片查看器", "已保存旋转副本：" + os.path.basename(outp))
+            info_lbl.configure(text="已保存：" + os.path.basename(outp))
+        except Exception as exc:
+            app.msgbox("照片查看器", "保存旋转副本失败：" + str(exc), "error")
+
     def toggle_slide():
         if st["slide"]:
             stop_slide()
@@ -13185,7 +13240,11 @@ def build_imageviewer(win, opts):
             return
         st["idx"] = (st["idx"] + 1) % max(1, len(images))
         show()
-        win.after(2800, slide_next)
+        try:
+            sec = int(str(slide_iv.get()).split()[0])
+        except Exception:
+            sec = 3
+        win.after(max(1000, sec * 1000), slide_next)
     def print_pic():
         if not images:
             return
@@ -17381,7 +17440,15 @@ def build_snipping(win, opts):
         tk.Radiobutton(bar, text=v, variable=delay_var, value=v, bg="#F3F6FA", font=F(9)).pack(side="left")
     cv = tk.Canvas(body, bg="#FFFFFF", highlightthickness=1, highlightbackground="#B8C7D9")
     cv.pack(fill="both", expand=True, pady=(6, 0))
+    hist_lb = tk.Listbox(body, height=2, font=F(8), bg="#FFFFFF")
+    hist_lb.pack(fill="x", pady=(4, 0))
     st = {"img": None, "path": None, "photo": None}
+    def pick_hist(e=None):
+        sel = hist_lb.curselection()
+        if sel:
+            st["path"] = os.path.join(app.pics_dir(), hist_lb.get(sel[0]).strip())
+            status.configure(text="已选择历史截图：" + st["path"])
+    hist_lb.bind("<Double-Button-1>", pick_hist)
     def save_snip(x, y, w, h):
         h = max(8, h); w = max(8, w)
         out = os.path.join(app.pics_dir(), "截图_%s.png" % time.strftime("%Y%m%d_%H%M%S"))
@@ -17404,6 +17471,12 @@ def build_snipping(win, opts):
             app.msgbox("截图工具", "保存截图失败。", "error")
             return
         st["path"] = out
+        try:
+            hist_lb.insert(0, " " + os.path.basename(out))
+            if hist_lb.size() > 12:
+                hist_lb.delete(12, "end")
+        except Exception:
+            pass
         try:
             ph = tk.PhotoImage(master=cv, file=out)
             st["photo"] = ph
@@ -17465,7 +17538,20 @@ def build_snipping(win, opts):
             app.msgbox("截图工具", "截图失败：%s" % exc, "error")
     XPButton(bar, "新建截图", command=start_snip, width=80, height=24).pack(side="left", padx=8, pady=4)
     XPButton(bar, "保存", command=lambda: app.msgbox("截图工具", "当前截图：\\n" + (st["path"] or "还没有截图"), "info"), width=56, height=24).pack(side="left", padx=2, pady=4)
-    XPButton(bar, "复制", command=lambda: status.configure(text="已复制到剪贴板"), width=56, height=24).pack(side="left", padx=2, pady=4)
+    def copy_img():
+        try:
+            app.root.clipboard_clear(); app.root.clipboard_append(st.get("path") or "")
+            status.configure(text="已复制截图到剪贴板：" + (st.get("path") or ""))
+            app.notify("截图工具", "截图已复制到剪贴板。")
+        except Exception as exc:
+            status.configure(text="复制失败：" + str(exc))
+    def edit_paint():
+        if st.get("path") and os.path.exists(st["path"]):
+            app.open_app("paint", path=st["path"], force_new=True)
+        else:
+            app.msgbox("截图工具", "还没有截图可编辑。", "info")
+    XPButton(bar, "复制", command=copy_img, width=56, height=24).pack(side="left", padx=2, pady=4)
+    XPButton(bar, "编辑", command=edit_paint, width=56, height=24).pack(side="left", padx=2, pady=4)
 
 
 def build_stickynotes(win, opts):

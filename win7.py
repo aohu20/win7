@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.05"
+VERSION = "3.06"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4082,6 +4082,40 @@ class Desktop:
         self.app.persist()
 
 # ---------------------------------------------------------------- shared helpers
+def file_history_dir(path):
+    d = os.path.join(winxp_data_dir(), "Win7_Sim", "文件历史", os.path.basename(str(path)))
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def file_history_save(path):
+    try:
+        if not path or not os.path.isfile(path):
+            return
+        d = file_history_dir(path)
+        ts = time.strftime("%Y%m%d-%H%M%S") + "_%03d" % int((time.time() % 1) * 1000)
+        shutil.copy2(path, os.path.join(d, ts))
+        snap = sorted(os.listdir(d))
+        for old in snap[:-10]:
+            try: os.remove(os.path.join(d, old))
+            except Exception: pass
+    except Exception:
+        pass
+
+
+def file_history_list(path):
+    out = []
+    d = file_history_dir(path)
+    try:
+        for nm in sorted(os.listdir(d), reverse=True):
+            fp = os.path.join(d, nm)
+            if os.path.isfile(fp):
+                out.append((nm, fp))
+    except Exception:
+        pass
+    return out
+
+
 def read_text_file(path):
     for enc in ("utf-8", "gbk", "latin-1"):
         try:
@@ -4312,6 +4346,11 @@ def build_notepad(win, opts):
         cursor_pos()
 
     def save_to(path):
+        try:
+            if path and os.path.isfile(path):
+                file_history_save(path)
+        except Exception:
+            pass
         try:
             if st.get("enc") == "gbk":
                 with open(path, "w", encoding="gbk", errors="replace") as fh:
@@ -6783,6 +6822,8 @@ def build_explorer(win, opts):
                 its.append(dict(label="删除", cmd=lambda: do_delete()))
                 if os.path.isfile(it["fs"]) and it["fs"].lower().endswith(".zip"):
                     its.append(dict(label="解压到当前文件夹", cmd=lambda: extract_zip(it["fs"])))
+                if os.path.isfile(it["fs"]):
+                    its.append(dict(label="还原以前的版本", cmd=lambda pth=it["fs"]: restore_previous(pth)))
             if its:
                 its.append(dict(sep=True))
             if it.get("fs"):
@@ -7045,6 +7086,13 @@ def build_explorer(win, opts):
             try:
                 _rbd = os.path.join(winxp_data_dir(), "Win7_Sim", "$Recycle.Bin")
                 os.makedirs(_rbd, exist_ok=True)
+                if bool((app.save or {}).get("recycle_no_trash")):
+                    for pth in ps:
+                        try:
+                            os.remove(pth); okn += 1
+                        except Exception:
+                            pass
+                    stat_lbl.configure(text="已彻底删除：%s" % nm); _exp_refresh(); return
                 for pth in ps:
                     try:
                         _nm = os.path.basename(pth)
@@ -7062,6 +7110,30 @@ def build_explorer(win, opts):
         app.msgbox("删除文件", "确定要把 %s 移入回收站吗？" % nm, "warn",
                    buttons=[("删除", True, True), ("取消", False, False)],
                    on_result=lambda r: real() if r else None)
+
+    def restore_previous(pth):
+        snaps = file_history_list(pth)
+        if not snaps:
+            app.msgbox("以前的版本", "没有找到该文件的历史版本。\n编辑并保存文件后会自动保留最近 10 个版本。", "info")
+            return
+        d = tk.Toplevel(win); d.title("以前的版本 - " + os.path.basename(pth)); d.geometry("420x300"); d.configure(bg="#ECE9D8")
+        lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=10, pady=10)
+        for nm, fp in snaps:
+            lb.insert("end", "  " + nm + "   " + _fmt_size(os.path.getsize(fp)))
+        def do_restore():
+            sel = lb.curselection()
+            if not sel: return
+            nm, fp = snaps[sel[0]]
+            try:
+                file_history_save(pth)
+                shutil.copy2(fp, pth)
+                app.notify("以前的版本", "已还原 %s 到 %s" % (os.path.basename(pth), nm))
+                d.destroy(); navigate(st["view"], push=False)
+            except Exception as exc:
+                app.msgbox("还原失败", str(exc), "error")
+        bf = tk.Frame(d, bg="#ECE9D8"); bf.pack(fill="x", padx=10, pady=(0, 8))
+        XPButton(bf, "还原", command=do_restore, width=72).pack(side="left")
+        XPButton(bf, "取消", command=d.destroy, width=72).pack(side="right")
 
     def show_drive_props(it):
         label = it.get("label", "本地磁盘")
@@ -7300,7 +7372,8 @@ def build_explorer(win, opts):
             panel.set_sections([
                 ("回收站任务", "sys", [("清空回收站", empty_recycle),
                                     ("还原所选项目", lambda: restore_selected()),
-                                    ("还原所有项目", lambda: restore_recycle())]),
+                                    ("还原所有项目", lambda: restore_recycle()),
+                                    ("回收站属性", recycle_props)]),
                 ("其它位置", "sys", [("我的电脑", lambda: navigate(dict(kind="mycomputer")))]),
             ])
         else:
@@ -7344,6 +7417,25 @@ def build_explorer(win, opts):
                 stat_lbl.configure(text="已拖入回收站：" + nm); _exp_refresh()
         except Exception as exc:
             app.msgbox("拖放失败", str(exc), "error")
+
+    def recycle_props():
+        d = tk.Toplevel(win); d.title("回收站 属性"); d.geometry("390x280"); d.configure(bg="#ECE9D8")
+        try: d.transient(app.root); d.grab_set()
+        except Exception: pass
+        tk.Label(d, text="回收站 属性", bg="#ECE9D8", fg="#123A68", font=F(10, True)).pack(anchor="w", padx=12, pady=(10, 4))
+        nv = tk.BooleanVar(value=bool((app.save or {}).get("recycle_no_trash")))
+        tk.Checkbutton(d, text="删除时不将文件移入回收站，而是彻底删除（D）", variable=nv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12, pady=4)
+        tk.Label(d, text="每个磁盘的回收站最大容量：", bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12, pady=(8, 2))
+        pv = tk.StringVar(value=str(int((app.save or {}).get("recycle_cap_pct") or 5)) + "%")
+        tk.OptionMenu(d, pv, "1%", "5%", "10%", "20%").pack(anchor="w", padx=24)
+        def ok():
+            app.save["recycle_no_trash"] = bool(nv.get())
+            try: app.save["recycle_cap_pct"] = int(pv.get().replace("%", ""))
+            except Exception: app.save["recycle_cap_pct"] = 5
+            app.persist(force=True); d.destroy(); app.notify("回收站", "已更新回收站属性：不经过回收站=%s，容量上限 %d%%" % (nv.get(), app.save["recycle_cap_pct"]))
+        bf = tk.Frame(d, bg="#ECE9D8"); bf.pack(fill="x", padx=12, pady=10)
+        XPButton(bf, "确定", command=ok, width=72).pack(side="right")
+        XPButton(bf, "取消", command=d.destroy, width=72).pack(side="right", padx=6)
 
     def empty_recycle():
         if not app.recycle_bin:
@@ -13432,12 +13524,14 @@ def build_zipmgr(win, opts):
                     contents.insert("end", "%-46s %9d" % (zi.filename[:46], zi.file_size))
         except Exception as exc:
             contents.insert("end", "无法读取压缩包: %s" % exc)
-    def _extract_to(p, out):
+    def _extract_to(p, out, pwd=""):
         try:
             os.makedirs(out, exist_ok=True)
             base = os.path.abspath(out)
             cnt = 0
             with zipfile.ZipFile(p) as z:
+                if pwd:
+                    z.setpassword(pwd.encode("utf-8"))
                 for zi in z.infolist():
                     target = os.path.abspath(os.path.join(out, zi.filename))
                     if not (target == base or target.startswith(base + os.sep)):
@@ -13456,9 +13550,32 @@ def build_zipmgr(win, opts):
             refresh()
             msgbox(app, "压缩管理器", "已解压 %d 个文件到：\n%s" % (cnt, out), "info")
             return True
+        except RuntimeError as exc:
+            if "password" in str(exc).lower() or "encrypted" in str(exc).lower():
+                def ok(vals):
+                    _extract_to(p, out, (vals[0] if vals else "") or "")
+                win7_prompt(app, "输入密码", [("压缩包密码:", "")], ok)
+            else:
+                msgbox(app, "压缩管理器", "解压失败：" + str(exc), "error")
+            return False
         except Exception as exc:
             msgbox(app, "压缩管理器", "解压失败：" + str(exc), "error")
             return False
+
+    def test_zip(*args):
+        it = selected_item()
+        if not it or not it[0].lower().endswith(".zip"):
+            msgbox(app, "压缩管理器", "请先选中一个 ZIP 文件。", "warn"); return
+        nm, p, sz = it
+        try:
+            with zipfile.ZipFile(p) as z:
+                bad = z.testzip()
+            if bad:
+                msgbox(app, "测试压缩包", "发现损坏条目：\n" + bad, "error")
+            else:
+                msgbox(app, "测试压缩包", "测试完成：%s\n共 %d 个条目，压缩包完整无损。" % (nm, len(z.namelist())), "info")
+        except Exception as exc:
+            msgbox(app, "测试压缩包", "测试失败：" + str(exc), "error")
 
     def extract(*args):
         it = selected_item()
@@ -13530,7 +13647,7 @@ def build_zipmgr(win, opts):
     files.bind("<<ListboxSelect>>", show_zip)
     bf = tk.Frame(body, bg="#ECE9D8")
     bf.pack(side="bottom", fill="x", pady=(5, 0), before=left)
-    for lab, cb in [("备份我的文档为 ZIP", backup), ("解压选中 ZIP", extract), ("解压到...", extract_to), ("添加到压缩包", add_to_zip), ("刷新", refresh), ("删除选中", delete_sel)]:
+    for lab, cb in [("备份我的文档为 ZIP", backup), ("解压选中 ZIP", extract), ("解压到...", extract_to), ("添加到压缩包", add_to_zip), ("测试压缩包", test_zip), ("刷新", refresh), ("删除选中", delete_sel)]:
         XPButton(bf, lab, command=cb, width=112 if len(lab) > 6 else 78, height=23).pack(side="left", padx=2)
     status.pack(side="bottom", fill="x", padx=8, pady=(0, 4))
     win.extra = {"refresh": refresh, "backup": backup, "extract": extract, "items": []}

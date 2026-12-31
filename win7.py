@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.07"
+VERSION = "3.08"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6726,6 +6726,15 @@ def build_explorer(win, opts):
         return None
 
     def open_item(it):
+        if it.get("fs") and os.path.isfile(it["fs"]) and os.path.abspath(it["fs"]) in [os.path.abspath(x) for x in ((app.save or {}).get("locked_files") or [])]:
+            def _unlock(vals):
+                if ((vals[0] if vals else "") or "") == "1234":
+                    _ls = [x for x in (app.save.get("locked_files") or []) if os.path.abspath(x) != os.path.abspath(it["fs"])]
+                    app.save["locked_files"] = _ls; app.persist(force=True); app.notify("BitLocker", "已解锁，请重新打开文件。")
+                else:
+                    app.msgbox("BitLocker", "该文件已加密锁定，密码错误（演示密码：1234）。", "error")
+            win7_prompt(app, "BitLocker 已锁定", [("输入密码解锁:", "")], _unlock)
+            return
         if it.get("open_view"):
             navigate(it["open_view"])
         elif it.get("action"):
@@ -6824,6 +6833,8 @@ def build_explorer(win, opts):
                     its.append(dict(label="解压到当前文件夹", cmd=lambda: extract_zip(it["fs"])))
                 if os.path.isfile(it["fs"]):
                     its.append(dict(label="还原以前的版本", cmd=lambda pth=it["fs"]: restore_previous(pth)))
+                    _lk = os.path.abspath(it["fs"]) in [os.path.abspath(x) for x in ((app.save or {}).get("locked_files") or [])]
+                    its.append(dict(label=("BitLocker 解锁" if _lk else "BitLocker 加密锁定"), icon="bitlocker", cmd=lambda pth=it["fs"]: toggle_bitlocker(pth)))
             if its:
                 its.append(dict(sep=True))
             if it.get("fs"):
@@ -7110,6 +7121,21 @@ def build_explorer(win, opts):
         app.msgbox("删除文件", "确定要把 %s 移入回收站吗？" % nm, "warn",
                    buttons=[("删除", True, True), ("取消", False, False)],
                    on_result=lambda r: real() if r else None)
+
+    def toggle_bitlocker(pth):
+        locked = list((app.save or {}).get("locked_files") or [])
+        ap = os.path.abspath(pth)
+        if ap in locked:
+            def ok(vals):
+                if ((vals[0] if vals else "") or "") == "1234":
+                    locked.remove(ap); app.save["locked_files"] = locked; app.persist(force=True)
+                    app.notify("BitLocker", "已解锁：" + os.path.basename(pth))
+                else:
+                    app.msgbox("BitLocker", "密码错误（演示密码：1234）。", "error")
+            win7_prompt(app, "解锁 BitLocker", [("密码:", "")], ok)
+        else:
+            locked.append(ap); app.save["locked_files"] = locked; app.persist(force=True)
+            app.notify("BitLocker", "已加密锁定：" + os.path.basename(pth) + "（演示密码 1234）")
 
     def restore_previous(pth):
         snaps = file_history_list(pth)
@@ -11214,6 +11240,47 @@ def wallpaper_list():
     return WALLPAPERS
 
 
+def build_fontmgr(win, opts):
+    import tkinter.font as tkfont
+    app = win.app
+    body, status = w7_tool_shell(win, "字体管理器", "查看系统字体，安装或删除模拟器字体")
+    fd = os.path.join(winxp_data_dir(), "Win7_Sim", "字体"); os.makedirs(fd, exist_ok=True)
+    lb = w7_tool_list(body, height=14, width=56); lb.pack(side="left", fill="both", expand=True)
+    right = tk.Frame(body, bg="#F3F6FA"); right.pack(side="right", fill="y", padx=(8, 0))
+    def refresh():
+        lb.delete(0, "end")
+        fams = sorted(set(tkfont.families(app.root)))
+        for f in fams[:120]: lb.insert("end", "  " + f)
+        for fn in sorted(os.listdir(fd)):
+            if fn.lower().endswith((".ttf", ".otf")): lb.insert("end", "  [已安装] " + fn)
+        status.configure(text="系统字体 %d 个，模拟器已安装字体 %d 个" % (len(fams), len([x for x in os.listdir(fd) if x.lower().endswith((".ttf", ".otf"))])))
+    def install():
+        srcs = [f for f in os.listdir(app.doc_dir()) if f.lower().endswith((".ttf", ".otf"))]
+        if not srcs:
+            app.msgbox("字体管理器", "请先把 .ttf/.otf 字体文件放到“我的文档”。", "info"); return
+        def ok(vals):
+            fn = ((vals[0] if vals else "") or srcs[0]).strip()
+            if fn not in srcs:
+                app.msgbox("字体管理器", "找不到字体文件：" + fn, "warn"); return
+            import shutil as _sh
+            _sh.copy2(os.path.join(app.doc_dir(), fn), os.path.join(fd, fn))
+            refresh(); app.notify("字体管理器", "已安装字体：" + fn)
+        win7_prompt(app, "安装字体", [("我的文档中的字体文件名:", srcs[0])], ok)
+    def delete():
+        s0 = lb.curselection()
+        if not s0: return
+        t = lb.get(s0[0]).strip()
+        if t.startswith("[已安装] "):
+            fn = t.replace("[已安装] ", "")
+            try: os.remove(os.path.join(fd, fn)); refresh(); app.notify("字体管理器", "已删除字体：" + fn)
+            except Exception as exc: app.msgbox("字体管理器", str(exc), "error")
+        else:
+            app.msgbox("字体管理器", "系统字体受保护，无法删除。", "info")
+    for lab, cb in (("安装字体", install), ("删除所选", delete), ("刷新", refresh)):
+        XPButton(right, lab, command=cb, width=88, height=26).pack(pady=4)
+    refresh()
+
+
 def build_volmixer(win, opts):
     app = win.app
     body, status = w7_tool_shell(win, "音量合成器", "分别调节系统和各应用程序的音量")
@@ -14255,6 +14322,7 @@ def build_control(win, opts):
         ("备份和还原", "folder", "创建系统备份、跨系统备份、还原系统；按类型保留 10 天/10 小时/30 天/5 天", lambda: app.open_app("backupmgr")),
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
         ("音量合成器", "volume", "分别调节系统和各应用的音量", lambda: app.open_app("volmixer")),
+        ("字体管理器", "fontviewer", "查看、安装和删除模拟器字体", lambda: app.open_app("fontmgr")),
         ("打印机队列", "printer", "查看、暂停或取消打印任务", lambda: app.open_app("printerqueue")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
         ("AI 模型启动器", "wmp", "选择本地模型或应用商店模型，一键启动并运行文本生成/语音识别/语义相似度", lambda: app.open_app("aihub")),
@@ -21422,6 +21490,7 @@ APP_REG = {
     "display": dict(title="显示 属性", icon="display", w=440, h=480, build=build_display, single=True, resizable=False),
     "personalization": dict(title="个性化", icon="display", w=640, h=480, build=build_personalization, single=True, resizable=False),
     "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
+    "fontmgr": dict(title="字体管理器", icon="fontviewer", w=660, h=460, build=build_fontmgr, single=True, resizable=False),
     "printerqueue": dict(title="打印机队列", icon="printer", w=620, h=460, build=build_printerqueue, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),
     "wordpad": dict(title="文档1 - 写字板", icon="notepad", w=760, h=520, build=build_wordpad, single=False),

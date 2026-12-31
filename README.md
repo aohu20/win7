@@ -1,4 +1,4 @@
-# Windows 7 模拟器（独立云端版 · V3.07）
+# Windows 7 模拟器（独立云端版 · V3.08）
 
 纯 Python + tkinter 单文件桌面模拟器，从《Windows XP 模拟器》中单独拆分的 Windows 7 独立版本，拥有独立仓库、独立更新通道与独立存储位置；V2.1 扩充为 **≈10.96 GB（10.21 GiB）完整资源包**（最低空间要求 9 GB）。
 
@@ -19,6 +19,10 @@ python win7.py
 - `--no-splash` 跳过启动画面
 - `--from-xp <目录>` 从 Windows XP 数据目录直升迁移（配合 `--xp-mode retain|clean` 与可选 `--xp-save <存档>`）
 - `--upd` 启动后检查云端更新
+
+## V3.08 更新（字体管理与BitLocker锁定）
+
+新增“字体管理器”（查看系统字体、从我的文档安装 ttf/otf、删除已装字体）；资源管理器新增 BitLocker 加密锁定/解锁，锁定文件打开时需输入密码；设备管理相关入口联动 BitLocker 服务。
 
 ## V3.07 更新（磁盘格式化与音量合成器打印机）
 

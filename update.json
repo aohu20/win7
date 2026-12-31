@@ -1,15 +1,15 @@
 {
- "version": "3.07",
+ "version": "3.08",
  "date": "2026-12-30",
- "notes": "磁盘属性新增格式化磁盘入口；新增“音量合成器”分别调节系统/媒体播放器/IE/通知音音量与独立静音；新增“打印机队列”查看打印任务、测试页、暂停/继续与取消任务。",
- "size": 337641,
- "sha256": "7e49907ec067e41febe88103fd829587a055d030d395310a0c65e1301154da29",
- "asset": "updates/Win7-3.06-to-3.07-patch.zip",
+ "notes": "新增“字体管理器”（查看系统字体、从我的文档安装 ttf/otf、删除已装字体）；资源管理器新增 BitLocker 加密锁定/解锁，锁定文件打开时需输入密码；设备管理相关入口联动 BitLocker 服务。",
+ "size": 338890,
+ "sha256": "c4e6b63c5446a06ed65ce7fc0f6dadaf1c0496a137ce7ebd0c764c9902f1ef8b",
+ "asset": "updates/Win7-3.07-to-3.08-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.07/updates/Win7-3.06-to-3.07-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.06-to-3.07-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.06-to-3.07-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.06-to-3.07-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.08/updates/Win7-3.07-to-3.08-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.07-to-3.08-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.07-to-3.08-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.07-to-3.08-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.07",
+   "date": "2026-12-30",
+   "notes": "磁盘属性新增格式化磁盘入口；新增“音量合成器”分别调节系统/媒体播放器/IE/通知音音量与独立静音；新增“打印机队列”查看打印任务、测试页、暂停/继续与取消任务。"
+  },
   {
    "version": "3.06",
    "date": "2026-12-30",

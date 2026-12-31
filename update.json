@@ -1,15 +1,15 @@
 {
- "version": "2.84",
+ "version": "2.85",
  "date": "2026-12-30",
- "notes": "计算器扩充科学运算区（平方、立方、阶乘、常用对数、π、e、sin/cos/tan、绝对值），并新增历史记录面板，可查看最近 40 条算式结果与一键清空。",
- "size": 310474,
- "sha256": "f32af1f0ad51ddb26309fcbbb605ca09d4e53bc34ca54ecf118917102e71082b",
- "asset": "updates/Win7-2.83-to-2.84-patch.zip",
+ "notes": "锁屏界面接入用户账户密码：在“用户账户”为 Administrator 设置密码后，锁屏必须输入正确密码才能解锁，密码错误会提示重试；未设置密码时保持单击解锁。",
+ "size": 311148,
+ "sha256": "00b2322536cc5faf81951606330c4ff7e93dd3c583922c06d691404548e98cf4",
+ "asset": "updates/Win7-2.84-to-2.85-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.84/updates/Win7-2.83-to-2.84-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.83-to-2.84-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.83-to-2.84-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.83-to-2.84-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.85/updates/Win7-2.84-to-2.85-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.84-to-2.85-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.84-to-2.85-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.84-to-2.85-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.84",
+   "date": "2026-12-30",
+   "notes": "计算器扩充科学运算区（平方、立方、阶乘、常用对数、π、e、sin/cos/tan、绝对值），并新增历史记录面板，可查看最近 40 条算式结果与一键清空。"
+  },
   {
    "version": "2.83",
    "date": "2026-12-30",

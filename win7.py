@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.84"
+VERSION = "2.85"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22794,21 +22794,64 @@ class XPApp:
         draw_user(c, W // 2 - 44, H // 2 - 150, 88)
         c.create_text(W // 2, H // 2 - 42, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
         c.create_text(W // 2, H // 2 - 14, text=time.strftime("%H:%M  %Y-%m-%d"), fill="#CFE6FF", font=F(11))
-        c.create_text(W // 2, H // 2 + 30, text="已锁定 · 单击或按 Enter 解锁", fill="#E6F2FF", font=F(11))
-        b = c.create_polygon(W // 2 - 80, H // 2 + 62, W // 2 + 80, H // 2 + 62, W // 2 + 90, H // 2 + 100, W // 2 - 90, H // 2 + 100,
+        pw = ""
+        try:
+            _up, _ud = w7_tool_store(self, "用户账户", {})
+            _us = (_ud or {}).get("users") or []
+            if _us and isinstance(_us[0], dict):
+                pw = str(_us[0].get("pw") or "")
+        except Exception:
+            pw = ""
+        pw_entry = None
+        msg_id = None
+        if pw:
+            c.create_text(W // 2, H // 2 + 26, text="输入密码解锁", fill="#E6F2FF", font=F(11))
+            c.create_rectangle(W // 2 - 150, H // 2 + 52, W // 2 + 150, H // 2 + 86, fill="#FFFFFF", outline="#BFE0FF")
+            pw_entry = tk.Entry(c, font=F(12), bg="#FFFFFF", fg="#111111", bd=0, highlightthickness=0, show="●")
+            pw_entry.place(x=W // 2 - 144, y=H // 2 + 56, width=288, height=26)
+            msg_id = c.create_text(W // 2, H // 2 + 104, text="", fill="#FFD2C8", font=F(9))
+            c.create_polygon(W // 2 - 80, H // 2 + 124, W // 2 + 80, H // 2 + 124, W // 2 + 90, H // 2 + 160, W // 2 - 90, H // 2 + 160,
                              fill="#2E7CD6", outline="#BFE0FF", width=2, smooth=True)
-        c.create_text(W // 2, H // 2 + 81, text="解 锁", fill="#FFFFFF", font=F(11, True))
+            c.create_text(W // 2, H // 2 + 142, text="解 锁", fill="#FFFFFF", font=F(11, True))
+        else:
+            c.create_text(W // 2, H // 2 + 30, text="已锁定 · 单击或按 Enter 解锁", fill="#E6F2FF", font=F(11))
+            c.create_polygon(W // 2 - 80, H // 2 + 62, W // 2 + 80, H // 2 + 62, W // 2 + 90, H // 2 + 100, W // 2 - 90, H // 2 + 100,
+                             fill="#2E7CD6", outline="#BFE0FF", width=2, smooth=True)
+            c.create_text(W // 2, H // 2 + 81, text="解 锁", fill="#FFFFFF", font=F(11, True))
 
-        def unlock(e=None):
+        def do_unlock(e=None):
             if self._lock_c is not c:
                 return
+            if pw:
+                got = pw_entry.get() if pw_entry is not None else ""
+                if got != pw:
+                    try:
+                        c.itemconfigure(msg_id, text="密码不正确，请重试。")
+                        pw_entry.delete(0, "end")
+                        pw_entry.focus_set()
+                    except Exception:
+                        pass
+                    return
+            try:
+                if pw_entry is not None:
+                    pw_entry.destroy()
+            except Exception:
+                pass
             c.destroy()
             self._lock_c = None
             self.log_event("安全", "工作站已解锁")
             self.raise_chrome(); self.bring_self_to_front()
-        c.bind("<Button-1>", unlock)
-        c.bind("<Return>", unlock)
-        c.focus_set()
+
+        if pw:
+            c.bind("<Button-1>", lambda e: (pw_entry.focus_set() if pw_entry is not None else None))
+            c.bind("<Return>", do_unlock)
+            if pw_entry is not None:
+                pw_entry.bind("<Return>", do_unlock)
+            c.after(80, lambda: (pw_entry.focus_set() if pw_entry is not None and pw_entry.winfo_exists() else None))
+        else:
+            c.bind("<Button-1>", do_unlock)
+            c.bind("<Return>", do_unlock)
+            c.focus_set()
 
     def alt_tab_cycle(self):
         wins = [w for w in self.mgr.wins if w.alive and w.state != "min"]

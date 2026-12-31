@@ -1,15 +1,15 @@
 {
- "version": "3.34",
+ "version": "3.35",
  "date": "2026-12-30",
- "notes": "关机/重新启动过渡画面背景改用网上素材 assets/img/login_win7.jpg 加重度暗化遮罩，保留旋转光晕、关机提示文字与关机音效；素材缺失回退渐变背景。",
- "size": 354436,
- "sha256": "9ec6d72b0c7d2357d9ff06f9e728ad30906b6fb35d6f70946ad8e9011524abb0",
- "asset": "updates/Win7-3.33-to-3.34-patch.zip",
+ "notes": "锁屏界面改用独立的下载素材 assets/img/lock_win7.jpg（1024×768 Win7 用户登录选择屏）并加暗化遮罩，不再与登录页共用同一张图。",
+ "size": 354583,
+ "sha256": "f5f10155e5c0e12c093417354bef239ab378f3b340c08145e37fefcdfca6519f",
+ "asset": "updates/Win7-3.34-to-3.35-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.34/updates/Win7-3.33-to-3.34-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.33-to-3.34-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.33-to-3.34-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.33-to-3.34-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.35/updates/Win7-3.34-to-3.35-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.34-to-3.35-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.34-to-3.35-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.34-to-3.35-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.34",
+   "date": "2026-12-30",
+   "notes": "关机/重新启动过渡画面背景改用网上素材 assets/img/login_win7.jpg 加重度暗化遮罩，保留旋转光晕、关机提示文字与关机音效；素材缺失回退渐变背景。"
+  },
   {
    "version": "3.33",
    "date": "2026-12-30",

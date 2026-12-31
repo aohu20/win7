@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.55"
+VERSION = "3.56"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets

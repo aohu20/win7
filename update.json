@@ -1,15 +1,15 @@
 {
- "version": "3.55",
+ "version": "3.56",
  "date": "2026-12-30",
- "notes": "重新校准关闭 Windows 选择页的图片点击热区：按原图 508×286 实测像素重新定位 Switch user(167-180)、Log off(182-194)、Restart(196-207)、Sleep(209-220)、Hibernate(222-233)、Shut down(235-245) 六行与列表宽度 88-405px，热区随缩放等比映射；新增鼠标悬停蓝色高亮、按下黄色反馈、松开后触发对应动作（重启/待机/关机/取消）与手型光标。",
- "size": 922588,
- "sha256": "ab7412da2551705bb0a08c6deadae1ff3facedb8ab91dd251fbc7726484528c3",
- "asset": "updates/Win7-3.54-to-3.55-patch.zip",
+ "notes": "文件夹图标统一为 Windows 7 风格：当素材缺失时 draw_icon 的 folder 兜底绘制从带白色纸张的 XP 样式改为 Win7 扁平黄色文件夹（无白纸）；更新补丁同步携带 assets/icons7 下 folder/folderopen/newfolder 全尺寸 PNG，确保本机完整显示 Win7 文件夹图标。",
+ "size": 959499,
+ "sha256": "599d6b8673775ef753025c281a7c26bd10d16a5d1c32106665f26b46639514e7",
+ "asset": "updates/Win7-3.55-to-3.56-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.55/updates/Win7-3.54-to-3.55-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.54-to-3.55-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.54-to-3.55-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.54-to-3.55-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.56/updates/Win7-3.55-to-3.56-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.55-to-3.56-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.55-to-3.56-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.55-to-3.56-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.55",
+   "date": "2026-12-30",
+   "notes": "重新校准关闭 Windows 选择页的图片点击热区：按原图 508×286 实测像素重新定位 Switch user(167-180)、Log off(182-194)、Restart(196-207)、Sleep(209-220)、Hibernate(222-233)、Shut down(235-245) 六行与列表宽度 88-405px，热区随缩放等比映射；新增鼠标悬停蓝色高亮、按下黄色反馈、松开后触发对应动作（重启/待机/关机/取消）与手型光标。"
+  },
   {
    "version": "3.54",
    "date": "2026-12-30",

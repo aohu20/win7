@@ -1,15 +1,15 @@
 {
- "version": "3.00",
+ "version": "3.01",
  "date": "2026-12-30",
- "notes": "画图新增油漆桶、填充矩形、矩形选区与“裁剪到选区”；记事本新增 UTF-8/ANSI(GBK) 编码切换与 Ctrl+P 打印预览；统一文件对话框新增真实文件类型过滤下拉、新建文件夹按钮与保存覆盖确认。",
- "size": 330375,
- "sha256": "01ea67381002037fbafc2c9342c91c2a89e70e55f607774cdf08e45d82e5e4d0",
- "asset": "updates/Win7-2.99-to-3.00-patch.zip",
+ "notes": "Windows Media Player 新增音量循环调节、均衡器预设切换及播放列表保存/载入；照片查看器新增“保存旋转副本”与幻灯片 2/3/5/8 秒间隔；截图工具新增截图历史列表、复制到剪贴板与“编辑”用画图打开。",
+ "size": 330643,
+ "sha256": "25ac503935229b6cbd7d37044372a7421b8af618ef7917a04c1ed26d83452fff",
+ "asset": "updates/Win7-3.00-to-3.01-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.00/updates/Win7-2.99-to-3.00-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.99-to-3.00-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.99-to-3.00-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.99-to-3.00-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.01/updates/Win7-3.00-to-3.01-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.00-to-3.01-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.00-to-3.01-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.00-to-3.01-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.00",
+   "date": "2026-12-30",
+   "notes": "画图新增油漆桶、填充矩形、矩形选区与“裁剪到选区”；记事本新增 UTF-8/ANSI(GBK) 编码切换与 Ctrl+P 打印预览；统一文件对话框新增真实文件类型过滤下拉、新建文件夹按钮与保存覆盖确认。"
+  },
   {
    "version": "2.99",
    "date": "2026-12-30",

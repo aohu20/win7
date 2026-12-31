@@ -1,15 +1,15 @@
 {
- "version": "2.86",
+ "version": "2.87",
  "date": "2026-12-30",
- "notes": "资源管理器新增三种视图（大图标/列表/详细信息）与排序方式（名称/大小/修改日期）：工具栏“视图”按钮可循环切换，详细信息视图显示名称、大小、类型、修改时间四列。",
- "size": 312366,
- "sha256": "4a6d473b36ce3ec7d53da7cca07b7b109bda32a796e9e69d6a29ff62b0314e04",
- "asset": "updates/Win7-2.85-to-2.86-patch.zip",
+ "notes": "任务栏通知区域新增无线网络弹窗：单击网络图标显示可用 Wi-Fi 列表，可点击切换连接、开关无线网络并跳转到网络和共享中心，状态写入事件日志。",
+ "size": 313254,
+ "sha256": "5e5d2357936506b972fea548546b89dead129c62bab5b810070a5ef3bcf159e3",
+ "asset": "updates/Win7-2.86-to-2.87-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.86/updates/Win7-2.85-to-2.86-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.85-to-2.86-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.85-to-2.86-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.85-to-2.86-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.87/updates/Win7-2.86-to-2.87-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.86-to-2.87-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.86-to-2.87-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.86-to-2.87-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.86",
+   "date": "2026-12-30",
+   "notes": "资源管理器新增三种视图（大图标/列表/详细信息）与排序方式（名称/大小/修改日期）：工具栏“视图”按钮可循环切换，详细信息视图显示名称、大小、类型、修改时间四列。"
+  },
   {
    "version": "2.85",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.86"
+VERSION = "2.87"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -2037,8 +2037,10 @@ class Taskbar:
         if x >= tx + 24:
             if x >= tx + 52:
                 self.app.show_clock_popup()
-            else:
+            elif x >= tx + 38:
                 self.app.show_volume_popup()
+            else:
+                self.app.show_network_popup()
 
     def _show_thumb(self, w, bx, bw):
         try:
@@ -23160,6 +23162,59 @@ class XPApp:
         c.bind("<Button-1>", drag)
         c.bind("<B1-Motion>", drag)
         c.bind("<ButtonRelease-1>", lambda e: self.app.persist())
+
+    def show_network_popup(self):
+        c = tk.Canvas(self.root, width=268, height=250, bg="#F4F8FD", highlightthickness=1, highlightbackground="#0A4FA8")
+        self._set_popup(c, self.W - 276, self.H - TASKBAR_H - 254)
+        ssid = str((self.save or {}).get("wifi_ssid") or "HomeWiFi-5G")
+        wifi_on = bool((self.save or {}).get("wifi_enabled", True))
+        nets = ["HomeWiFi-5G", "Office-Secure", "Guest-WiFi"]
+
+        def draw():
+            c.delete("all")
+            c.create_text(14, 16, text="无线网络", anchor="w", fill="#123A68", font=F(10, True))
+            c.create_rectangle(14, 28, 254, 32, fill="#D6E4F2", outline="")
+            y = 44
+            for n in nets:
+                connected = wifi_on and n == ssid
+                c.create_rectangle(10, y, 258, y + 34, fill="#D6E9FF" if connected else "#FFFFFF", outline="#C4D6EA")
+                draw_icon(c, 18, y + 6, 20, "networkcenter")
+                c.create_text(46, y + 11, text=n, anchor="w", fill="#123A68", font=F(9, connected))
+                stt = "已连接" if connected else ("失败" if not wifi_on else "未连接")
+                c.create_text(248, y + 11, text=stt, anchor="e", fill="#2E6B2E" if connected else "#777777", font=F(8))
+                c._hits.append((10, y, 258, y + 34, n, connected))
+                y += 38
+            c.create_rectangle(14, 202, 44, 226, fill="#2E7CD6" if wifi_on else "#B8C4D2", outline="#5A7FA8")
+            if wifi_on:
+                c.create_line(20, 214, 26, 221, 38, 207, fill="#FFFFFF", width=2)
+            c.create_text(54, 214, text="无线网络：" + ("开" if wifi_on else "关"), anchor="w", fill="#123A68", font=F(9))
+            c.create_text(252, 214, text="打开网络和共享中心", anchor="e", fill="#2463B6", font=F(8))
+            c._hits2 = (14, 202, 252, 226, "toggle")
+
+        draw()
+        c._hits = []; c._hits2 = None
+        draw()
+
+        def click(e):
+            for x0, y0, x1, y1, n, connected in reversed(c._hits):
+                if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                    if not wifi_on:
+                        self.save["wifi_enabled"] = True; wifi_on = True
+                    self.save["wifi_ssid"] = n
+                    self.persist(force=True)
+                    self.log_event("网络", "已连接无线网络：" + n)
+                    self.notify("无线网络", "已连接到 %s" % n)
+                    draw(); return
+            if c._hits2:
+                x0, y0, x1, y1, kind = c._hits2
+                if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                    self.save["wifi_enabled"] = not wifi_on
+                    self.persist(force=True)
+                    self.log_event("网络", "无线网络已" + ("开启" if self.save["wifi_enabled"] else "关闭"))
+                    self.hide_popup()
+                    self.open_app("networkcenter")
+
+        c.bind("<Button-1>", click)
 
     # ---- windows
     def open_app(self, app_id, **opts):

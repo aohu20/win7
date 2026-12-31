@@ -1,27 +1,27 @@
 {
- "version": "2.89",
+ "version": "2.90",
  "date": "2026-12-30",
  "repo": "aohu20/win7",
  "files": {
   "win7.py": {
-   "size": 1136151,
-   "sha256": "57abc6ea49b3bc4e3bad4b24aadfff86c991ee70cce8fc991ec330c80fd52293"
+   "size": 1138713,
+   "sha256": "214289c11bc4180549c3d87b9c3cc3c7a7c2399186ab40fbbdc1d5ea36ce37fa"
   },
   "README.md": {
-   "size": 54724,
-   "sha256": "ea8aa40dd6853a17f38000cd012bdcacc2e65fa07a47adcbe37a15c4a2c591df"
+   "size": 54966,
+   "sha256": "dfdd85a9ebf42fa4d8583e6c90c12f3eb2eb6d8287e65ac41760465724cffbcc"
   },
   "使用说明.txt": {
-   "size": 19979,
-   "sha256": "7623320d71f11401e901974bf4e6be1e00c07f386356517d1d1cf0bfb9c55e3e"
+   "size": 20061,
+   "sha256": "5955509280193eddee9a065884d0361808571c4afe3f17328e33e54627bea465"
   },
   "broadcast.txt": {
-   "size": 80,
-   "sha256": "6453cd7613e484beb895beea7c59766da856c499f11b2d76c1a8b04eac716ab4"
+   "size": 98,
+   "sha256": "bda3d7194b66f563a74c81d67d4ff481cfdb41da7cc2ec6700020a666b22bfa4"
   },
   "update.json": {
-   "size": 32666,
-   "sha256": "6459c7c4c615060db3797098738e07a38cbad4f372ef5b16a85ef8e3ae6eab89"
+   "size": 32930,
+   "sha256": "35040597e2d041eea5f9bf017d01bbb28efdd4d5545762dba2924cb03145349a"
   }
  }
 }

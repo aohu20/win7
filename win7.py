@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.89"
+VERSION = "2.90"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -12575,16 +12575,11 @@ def build_zipmgr(win, opts):
                     contents.insert("end", "%-46s %9d" % (zi.filename[:46], zi.file_size))
         except Exception as exc:
             contents.insert("end", "无法读取压缩包: %s" % exc)
-    def extract(*args):
-        it = selected_item()
-        if not it or not it[0].lower().endswith(".zip"):
-            msgbox(app, "压缩管理器", "请先选中一个 ZIP 文件。", "warn")
-            return
-        nm, p, sz = it
-        out = os.path.join(app.doc_dir(), os.path.splitext(nm)[0] + "_解压")
+    def _extract_to(p, out):
         try:
             os.makedirs(out, exist_ok=True)
             base = os.path.abspath(out)
+            cnt = 0
             with zipfile.ZipFile(p) as z:
                 for zi in z.infolist():
                     target = os.path.abspath(os.path.join(out, zi.filename))
@@ -12600,10 +12595,68 @@ def build_zipmgr(win, opts):
                                 if not blk:
                                     break
                                 dst.write(blk)
+                        cnt += 1
             refresh()
-            msgbox(app, "压缩管理器", "已解压到：\n" + out, "info")
+            msgbox(app, "压缩管理器", "已解压 %d 个文件到：\n%s" % (cnt, out), "info")
+            return True
         except Exception as exc:
             msgbox(app, "压缩管理器", "解压失败：" + str(exc), "error")
+            return False
+
+    def extract(*args):
+        it = selected_item()
+        if not it or not it[0].lower().endswith(".zip"):
+            msgbox(app, "压缩管理器", "请先选中一个 ZIP 文件。", "warn")
+            return
+        nm, p, sz = it
+        _extract_to(p, os.path.join(app.doc_dir(), os.path.splitext(nm)[0] + "_解压"))
+
+    def extract_to(*args):
+        it = selected_item()
+        if not it or not it[0].lower().endswith(".zip"):
+            msgbox(app, "压缩管理器", "请先选中一个 ZIP 文件。", "warn")
+            return
+        nm, p, sz = it
+        default = os.path.splitext(nm)[0] + "_解压"
+        def ok(vals):
+            sub = ((vals[0] if vals else "") or default).strip().replace("\\", "/").strip("/")
+            if not sub or ".." in sub.split("/"):
+                msgbox(app, "压缩管理器", "文件夹名称无效。", "warn")
+                return
+            out = os.path.abspath(os.path.join(app.doc_dir(), sub))
+            base = os.path.abspath(app.doc_dir())
+            if not (out == base or out.startswith(base + os.sep)):
+                msgbox(app, "压缩管理器", "只能解压到“我的文档”内部。", "warn")
+                return
+            _extract_to(p, out)
+        win7_prompt(app, "解压到指定文件夹", [("文件夹名称:", default)], ok)
+
+    def add_to_zip(*args):
+        it = selected_item()
+        if not it or not it[0].lower().endswith(".zip"):
+            msgbox(app, "压缩管理器", "请先选中要添加内容的 ZIP 文件。", "warn")
+            return
+        nm, zp, _sz = it
+        cands = []
+        for n0, p0, _s0 in (win.extra.get("items") or []):
+            if os.path.isfile(p0) and os.path.abspath(p0) != os.path.abspath(zp):
+                cands.append(n0)
+        if not cands:
+            msgbox(app, "压缩管理器", "我的文档中没有可添加的文件。", "info")
+            return
+        def ok(vals):
+            fn = (vals[0] if vals else "").strip()
+            if fn not in cands:
+                msgbox(app, "压缩管理器", "找不到文件：%s\n可选：%s" % (fn, "、".join(cands[:8])), "warn")
+                return
+            try:
+                with zipfile.ZipFile(zp, "a", zipfile.ZIP_DEFLATED) as z:
+                    z.write(os.path.join(app.doc_dir(), fn), fn)
+                refresh(); auto_select(nm)
+                msgbox(app, "压缩管理器", "已添加到 %s：\n%s" % (nm, fn), "info")
+            except Exception as exc:
+                msgbox(app, "压缩管理器", "添加失败：" + str(exc), "error")
+        win7_prompt(app, "添加到压缩包", [("文件名:", cands[0])], ok)
     def delete_sel():
         it = selected_item()
         if not it:
@@ -12620,7 +12673,7 @@ def build_zipmgr(win, opts):
     files.bind("<<ListboxSelect>>", show_zip)
     bf = tk.Frame(body, bg="#ECE9D8")
     bf.pack(side="bottom", fill="x", pady=(5, 0), before=left)
-    for lab, cb in [("备份我的文档为 ZIP", backup), ("解压选中 ZIP", extract), ("刷新", refresh), ("删除选中", delete_sel)]:
+    for lab, cb in [("备份我的文档为 ZIP", backup), ("解压选中 ZIP", extract), ("解压到...", extract_to), ("添加到压缩包", add_to_zip), ("刷新", refresh), ("删除选中", delete_sel)]:
         XPButton(bf, lab, command=cb, width=112 if len(lab) > 6 else 78, height=23).pack(side="left", padx=2)
     status.pack(side="bottom", fill="x", padx=8, pady=(0, 4))
     win.extra = {"refresh": refresh, "backup": backup, "extract": extract, "items": []}

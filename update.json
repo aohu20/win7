@@ -1,15 +1,15 @@
 {
- "version": "2.89",
+ "version": "2.90",
  "date": "2026-12-30",
- "notes": "任务计划程序改为后台常驻检查：即使未打开任务窗口，到达设定时间也会自动执行应用任务并发送通知；事件查看器开始记录每次打开程序的操作。",
- "size": 314631,
- "sha256": "fb3bdb9e5e1b9e7262c3b38b0e749b83a0294b0ac067094498f9a736ce0d080e",
- "asset": "updates/Win7-2.88-to-2.89-patch.zip",
+ "notes": "压缩管理器新增“解压到...”指定文件夹与“添加到压缩包”功能：可自定义我的文档内的解压目录，并将我的文档中其他文件追加进选中的 ZIP。",
+ "size": 315431,
+ "sha256": "bd343cef317ceb5669c0b34614c0ede3d79c57af99a0d45fbc547cab365b4c62",
+ "asset": "updates/Win7-2.89-to-2.90-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.89/updates/Win7-2.88-to-2.89-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.88-to-2.89-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.88-to-2.89-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.88-to-2.89-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.90/updates/Win7-2.89-to-2.90-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.89-to-2.90-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.89-to-2.90-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.89-to-2.90-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.89",
+   "date": "2026-12-30",
+   "notes": "任务计划程序改为后台常驻检查：即使未打开任务窗口，到达设定时间也会自动执行应用任务并发送通知；事件查看器开始记录每次打开程序的操作。"
+  },
   {
    "version": "2.88",
    "date": "2026-12-30",

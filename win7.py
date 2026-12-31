@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.30"
+VERSION = "3.31"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -24910,7 +24910,12 @@ class XPApp:
         c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#12253D")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
-        draw_dark_wallpaper(c, W, H, "win7", tint="#0A2342", alpha=0.85, bright=0.7)
+        _im = asset_photo(c, W, H, "img/login_win7.jpg")
+        if _im is not None:
+            c.create_image(0, 0, anchor="nw", image=_im)
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
+        else:
+            draw_dark_wallpaper(c, W, H, "win7", tint="#0A2342", alpha=0.85, bright=0.7)
         c.create_text(W // 2, 54, text="选择要切换的用户", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
         x0 = W // 2 - len(users) * 110 + 110
         for i, u in enumerate(users):
@@ -24963,7 +24968,12 @@ class XPApp:
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         self._lock_c = c
-        draw_dark_wallpaper(c, W, H, "win7", tint="#061C38", alpha=0.78, bright=0.8)
+        _im = asset_photo(c, W, H, "img/login_win7.jpg")
+        if _im is not None:
+            c.create_image(0, 0, anchor="nw", image=_im)
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
+        else:
+            draw_dark_wallpaper(c, W, H, "win7", tint="#061C38", alpha=0.78, bright=0.8)
         draw_user(c, W // 2 - 44, H // 2 - 150, 88)
         c.create_text(W // 2, H // 2 - 42, text="Administrator", fill="#FFFFFF", font=(UI_FONT, 22, "bold"))
         c.create_text(W // 2, H // 2 - 14, text=time.strftime("%H:%M  %Y-%m-%d"), fill="#CFE6FF", font=F(11))
@@ -25651,9 +25661,14 @@ class XPApp:
                 return
             play_sound("logon")
             c.delete("all")
-            for y in range(H):
-                c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
-                                                          y / float(H - 1)))
+            _im = asset_photo(c, W, H, "img/login_win7.jpg")
+            if _im is not None:
+                c.create_image(0, 0, anchor="nw", image=_im)
+                c.create_rectangle(0, 0, W, H, fill="#061426", outline="", stipple="gray50")
+            else:
+                for y in range(H):
+                    c.create_line(0, y, W, y, fill=grad_color([(0.0, "#0A1E38"), (0.5, "#123B6D"), (1.0, "#061426")],
+                                                              y / float(H - 1)))
             draw_win7_flag(c, W // 2, H // 2 - 52, 112, glow=True)
             top_widget(c)
             c.create_text(W // 2, H // 2 + 44, text="欢迎", fill="#FFFFFF", font=(UI_FONT, 24))
@@ -25812,8 +25827,13 @@ class XPApp:
         self._power_c = c
         play_sound("shutdown")
         stops = [(0.0, "#12335C"), (0.45, "#0A1E38"), (1.0, "#020812")]
-        for y in range(H):
-            c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
+        _im = asset_photo(c, W, H, "img/login_win7.jpg")
+        if _im is not None:
+            c.create_image(0, 0, anchor="nw", image=_im)
+            c.create_rectangle(0, 0, W, H, fill="#020812", outline="", stipple="gray75")
+        else:
+            for y in range(H):
+                c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
         cx = W // 2
         for k in range(14):
             t = k / 13.0

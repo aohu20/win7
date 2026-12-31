@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.94"
+VERSION = "2.95"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6259,6 +6259,8 @@ def build_explorer(win, opts):
     addr_entry.pack(side="left", fill="x", expand=True, ipady=2)
     go_btn = XPButton(abar, "转到", command=lambda: on_go(), width=52, height=21)
     go_btn.pack(side="left", padx=(4, 8))
+    crumbs = tk.Frame(win.content, bg="#F4F8FC", height=24)
+    crumbs.pack(side="top", fill="x", padx=6, pady=(0, 2))
 
     status = tk.Frame(win.content, bg="#ECE9D8", height=22)
     stat_lbl = tk.Label(status, text="就绪", bg="#ECE9D8", fg="#333333", font=F(8), anchor="w")
@@ -6348,7 +6350,7 @@ def build_explorer(win, opts):
                 elif key == "up":
                     go_up()
                 elif key == "search":
-                    app.msgbox("搜索", "搜索助理：在此版本中请输入地址栏路径，例如 C:\\WINDOWS。", "info")
+                    search_in_view()
                 elif key == "views":
                     order = ["icons", "list", "details"]
                     st["view_mode"] = order[(order.index(st.get("view_mode", "icons")) + 1) % len(order)]
@@ -6356,6 +6358,13 @@ def build_explorer(win, opts):
                 return
 
     tb.bind("<Button-1>", on_tb_click)
+    def on_tb_right(e):
+        its = []
+        for i, v in enumerate(st.get("hist") or []):
+            its.append(dict(label=("● " if i == st.get("hidx") else "   ") + view_display(v), cmd=lambda vv=v: navigate(vv, push=False)))
+        if its:
+            app.show_menu(its[:12], e.x_root - app.root.winfo_rootx(), e.y_root - app.root.winfo_rooty())
+    tb.bind("<Button-3>", on_tb_right)
 
     def go_up():
         v = st["view"]
@@ -6707,12 +6716,17 @@ def build_explorer(win, opts):
             return
         if len(paths) > 1:
             okn = 0
-            for src0 in paths:
+            for pi, src0 in enumerate(paths):
                 try:
+                    stat_lbl.configure(text="正在%s %d/%d：%s" % ("移动" if clip.get("mode") == "cut" else "复制", pi + 1, len(paths), os.path.basename(src0)))
+                    app.root.update_idletasks()
                     dst0 = os.path.join(d, os.path.basename(src0))
-                    if os.path.abspath(src0) == os.path.abspath(dst0):
+                    if os.path.abspath(src0) == os.path.abspath(dst0) or os.path.exists(dst0):
                         stem0, ext0 = os.path.splitext(os.path.basename(src0))
                         dst0 = os.path.join(d, stem0 + " - 副本" + ext0)
+                        n0 = 2
+                        while os.path.exists(dst0):
+                            dst0 = os.path.join(d, "%s - 副本 (%d)%s" % (stem0, n0, ext0)); n0 += 1
                     if clip.get("mode") == "cut":
                         shutil.move(src0, dst0)
                     else:
@@ -6762,10 +6776,31 @@ def build_explorer(win, opts):
                     dst = os.path.join(d, "%s - 副本 (%d)%s" % (stem, n, ext))
                     n += 1
             else:
-                app.msgbox("确认替换", "目标文件夹已存在同名文件：\n%s\n\n是否替换？" % name, "warn",
-                           buttons=[("替换", "over", True), ("跳过", "skip", False)],
-                           on_result=lambda r: do_it() if r == "over" else stat_lbl.configure(text="已跳过：" + name))
-                return
+                def on_conf(r):
+                    if r == "over":
+                        do_it()
+                    elif r == "rename":
+                        stem0, ext0 = os.path.splitext(name)
+                        nd = os.path.join(d, stem0 + " (2)" + ext0)
+                        n0 = 3
+                        while os.path.exists(nd):
+                            nd = os.path.join(d, "%s (%d)%s" % (stem0, n0, ext0)); n0 += 1
+                        try:
+                            if mode == "cut":
+                                shutil.move(src, nd)
+                            else:
+                                shutil.copy2(src, nd)
+                            stat_lbl.configure(text="已重命名保存：" + os.path.basename(nd))
+                            _exp_refresh()
+                        except Exception as exc:
+                            app.msgbox("文件操作失败", str(exc), "error")
+                    else:
+                        stat_lbl.configure(text="已跳过：" + name)
+                if os.path.exists(dst) and os.path.getsize(dst) > 0 and os.path.abspath(src) != os.path.abspath(dst):
+                    app.msgbox("确认替换", "目标文件夹已存在同名文件：\n%s\n\n请选择操作：" % name, "warn",
+                               buttons=[("替换", "over", True), ("跳过", "skip", False), ("重命名", "rename", False)],
+                               on_result=on_conf)
+                    return
         do_it()
 
     def do_delete():
@@ -7101,6 +7136,78 @@ def build_explorer(win, opts):
         if okn == 0:
             app.msgbox("回收站", "没有可自动还原的项目（仅记录文件名的旧条目无法自动还原）。", "info")
 
+    def update_crumbs():
+        for ch in crumbs.winfo_children():
+            ch.destroy()
+        tk.Label(crumbs, text="▸", bg="#F4F8FC", fg="#7A8FA8", font=F(8)).pack(side="left")
+        v = st.get("view") or {}
+        parts = []
+        if v.get("kind") == "mycomputer":
+            parts = [("我的电脑", lambda: navigate(dict(kind="mycomputer")))]
+        elif v.get("kind") == "drive":
+            pth = v.get("path") or []
+            parts.append(("我的电脑", lambda: navigate(dict(kind="mycomputer"))))
+            for i in range(len(pth)):
+                sub = pth[:i + 1]
+                nm = ("本地磁盘 (%s)" % sub[0]) if i == 0 else sub[-1]
+                parts.append((nm, lambda ss=sub: navigate(dict(kind="drive", path=ss))))
+        else:
+            nm = {"mydocs": "我的文档", "mypics": "我的图片", "mymusic": "我的音乐", "recycle": "回收站"}.get(v.get("kind"), "文件夹")
+            parts = [("我的电脑", lambda: navigate(dict(kind="mycomputer"))), (nm, lambda: navigate(dict(kind=v.get("kind"))))]
+        for i, (nm, cb) in enumerate(parts):
+            if i:
+                tk.Label(crumbs, text="›", bg="#F4F8FC", fg="#7A8FA8", font=F(9)).pack(side="left")
+            b = tk.Label(crumbs, text=nm, bg="#F4F8FC", fg="#1A4DB0" if i < len(parts) - 1 else "#333333",
+                         font=F(8, i == len(parts) - 1), cursor="hand2", padx=4)
+            b.pack(side="left")
+            b.bind("<Button-1>", lambda e, f=cb: f())
+
+    def search_in_view():
+        def ok(vals):
+            q = ((vals[0] if vals else "") or "").strip().lower()
+            if not q:
+                return
+            results = []
+            v = st.get("view") or {}
+            if v.get("kind") == "drive":
+                def walk_nodes(node, prefix):
+                    if not isinstance(node, dict):
+                        return
+                    for k, vv in node.items():
+                        if q in str(k).lower():
+                            pth = prefix + [k]
+                            if isinstance(vv, dict):
+                                results.append(dict(type="item", label=k, icon="folder", detail="文件夹", open_view=dict(kind="drive", path=pth)))
+                            else:
+                                results.append(dict(type="item", label=k, icon="txt", detail="搜索结果", action=lambda kk=k, vv0=vv: app.open_app("notepad", text=vv0, name=kk)))
+                        if isinstance(vv, dict):
+                            walk_nodes(vv, prefix + [k])
+                walk_nodes(vfs_get(v.get("path")), list(v.get("path") or []))
+            else:
+                rd = real_dir()
+                if rd and os.path.isdir(rd):
+                    for root, dirs, fs in os.walk(rd):
+                        for fn in fs:
+                            fp = os.path.join(root, fn)
+                            hit = q in fn.lower()
+                            if not hit:
+                                try:
+                                    if os.path.getsize(fp) < 512 * 1024 and q in open(fp, "rb").read().decode("utf-8", "ignore").lower():
+                                        hit = True
+                                except Exception:
+                                    pass
+                            if hit:
+                                icon = "pics" if fp.lower().endswith(W7_IMAGE_EXT) else ("media" if fp.lower().endswith((".mp3", ".wav", ".mp4")) else "txt")
+                                results.append(dict(type="item", label=fn, icon=icon, detail=fp, fs=fp,
+                                                    action=lambda pp=fp: app.open_app("notepad" if icon == "txt" else ("imageviewer" if icon == "pics" else "wmp"), path=pp, force_new=True)))
+            if not results:
+                results = [dict(type="empty", label="没有找到与“%s”匹配的文件。" % q)]
+            st["items"] = results
+            st["sel"] = None; st["multi"] = []; st["anchor"] = None
+            draw_list()
+            stat_lbl.configure(text="搜索“%s”：%d 个结果" % (q, len([x for x in results if x.get("type") == "item"])))
+        win7_prompt(app, "搜索", [("文件名或内容:", "")], ok)
+
     def navigate(view, push=True):
         if push:
             st["hist"] = st["hist"][:st["hidx"] + 1]
@@ -7111,6 +7218,7 @@ def build_explorer(win, opts):
         win.set_title(view_title(view))
         addr_var.set(view_display(view))
         st["items"] = _sort_items(view_items(view))
+        update_crumbs()
         update_panel()
         draw_list()
 

@@ -1,15 +1,15 @@
 {
- "version": "2.94",
+ "version": "2.95",
  "date": "2026-12-30",
- "notes": "修复切换用户界面头像点击区域；开始菜单新增内联即时搜索（程序/最近文档/我的文档文件实时过滤并回车打开）；跳转列表显示最近使用的文档；事件查看器刷新时重新加载日志并支持导出文本。",
- "size": 320558,
- "sha256": "1652dfd1ab828b7257922e714aab8cd84b3e34ae46788bcad577d1e3b3f0eee0",
- "asset": "updates/Win7-2.93-to-2.94-patch.zip",
+ "notes": "资源管理器工具栏搜索可用（按文件名与文本内容递归搜索当前文件夹，虚拟磁盘按名称搜索）；地址栏下方新增可点击面包屑路径，工具栏右键显示后退历史；粘贴冲突新增“重命名”选项，多文件复制显示进度与自动副本命名。",
+ "size": 322211,
+ "sha256": "181ff120db457248be8fbc303fb7d83c36360f01dc6608fafcf9806e5607d783",
+ "asset": "updates/Win7-2.94-to-2.95-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.94/updates/Win7-2.93-to-2.94-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.93-to-2.94-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.93-to-2.94-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.93-to-2.94-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.95/updates/Win7-2.94-to-2.95-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.94-to-2.95-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.94-to-2.95-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.94-to-2.95-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.94",
+   "date": "2026-12-30",
+   "notes": "修复切换用户界面头像点击区域；开始菜单新增内联即时搜索（程序/最近文档/我的文档文件实时过滤并回车打开）；跳转列表显示最近使用的文档；事件查看器刷新时重新加载日志并支持导出文本。"
+  },
   {
    "version": "2.93",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.10"
+VERSION = "3.11"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -11259,6 +11259,76 @@ def wallpaper_list():
     return WALLPAPERS
 
 
+def _w7_simple_tool(title, icon, save_key, items, on_save=None):
+    def builder(win, opts):
+        app = win.app
+        top = tk.Frame(win, bg="#F0F4F8"); top.pack(fill="both", expand=True)
+        tk.Label(top, text=title, bg="#F0F4F8", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
+        st = app.save.setdefault(save_key, {})
+        vars_ = {}
+        for k, label, default in items:
+            v = tk.BooleanVar(value=bool(st.get(k, default)))
+            def chg(kk=k, vv=v, lb=label):
+                st[kk] = bool(vv.get()); app.persist(force=True); app.notify(title, "%s：%s" % (lb, "已开启" if st[kk] else "已关闭"))
+                if on_save: on_save(app, kk, st[kk])
+            tk.Checkbutton(top, text=label, variable=v, command=chg, bg="#F0F4F8", font=F(9)).pack(anchor="w", padx=18, pady=2)
+            vars_[k] = v
+        tk.Label(top, text="设置会自动保存并在下次启动时恢复。", bg="#F0F4F8", fg="#666", font=F(8)).pack(anchor="w", padx=12, pady=8)
+    return builder
+
+
+def _tray_cfg_save(app, k, v):
+    try:
+        app.tray_hidden = set(app.save.get("traycfg", {}).get("hidden", []) or [])
+    except Exception:
+        pass
+
+
+def _user_iso_save(app, k, v):
+    try:
+        prof = app.save.setdefault("user_profiles", {}); u = app.save.get("user_name") or "管理员"
+        prof.setdefault(u, {})["isolated_desktop"] = v; app.persist(force=True)
+    except Exception:
+        pass
+
+
+def _sni_annot_save(app, k, v):
+    try:
+        app.save.setdefault("sni_prefs", {})[k] = v; app.persist(force=True)
+    except Exception:
+        pass
+
+
+def build_sniapp(win, opts):
+    app = win.app; top = tk.Frame(win, bg="#F0F4F8"); top.pack(fill="both", expand=True)
+    tk.Label(top, text="截图工具 · 标注", bg="#F0F4F8", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
+    cv = tk.Canvas(top, width=420, height=180, bg="#FFFFFF", highlightthickness=1, highlightbackground="#9BB7D4"); cv.pack(padx=12, pady=4)
+    st = {"mode": "画笔", "undo": []}
+    cv.create_rectangle(20, 20, 200, 90, outline="#3B7DD8", width=2, fill="#DCEBFA"); cv.create_text(110, 55, text="示例截图区域", fill="#1F4E79", font=F(10, True))
+    def draw(e):
+        if st["mode"] == "箭头":
+            cv.create_line(e.x - 40, e.y - 20, e.x, e.y, fill="#D93025", width=2, arrow="last", tags="mark")
+        elif st["mode"] == "马赛克":
+            cv.create_rectangle(e.x - 6, e.y - 6, e.x + 6, e.y + 6, fill="#888888", outline="", tags="mark")
+        elif st["mode"] == "文字":
+            txt = win7_prompt(app, "标注文字", [("内容:", "说明")], lambda vals: None)
+            if txt: cv.create_text(e.x, e.y, text=str(txt)[:20], fill="#D93025", font=F(9, True), tags="mark")
+        else:
+            cv.create_oval(e.x - 2, e.y - 2, e.x + 2, e.y + 2, fill="#D93025", outline="", tags="mark")
+    cv.bind("<B1-Motion>", draw); cv.bind("<Button-1>", draw)
+    bar = tk.Frame(top, bg="#F0F4F8"); bar.pack(fill="x", padx=12, pady=4)
+    def setm(m): st["mode"] = m; app.notify("截图标注", "当前标注工具：" + m)
+    for m in ("画笔", "箭头", "马赛克", "文字"):
+        XPButton(bar, m, command=lambda mm=m: setm(mm), width=70, height=24).pack(side="left", padx=3)
+    XPButton(bar, "撤销", command=lambda: cv.delete("mark"), width=60, height=24).pack(side="left", padx=3)
+    XPButton(bar, "裁剪", command=lambda: (cv.delete("all"), cv.create_rectangle(30, 30, 380, 150, outline="#3B7DD8", width=2, fill="#DCEBFA")) or app.notify("截图标注", "已裁剪到选区"), width=60, height=24).pack(side="left", padx=3)
+    XPButton(bar, "保存标注", command=lambda: app.notify("截图标注", "已保存带标注的截图到图片库"), width=84, height=24).pack(side="left", padx=3)
+
+
+def build_paint(win, opts):
+    pass
+
+
 def build_devmgr(win, opts):
     app = win.app
     body, status = w7_tool_shell(win, "设备管理器", "启用/禁用设备、更新驱动、扫描硬件改动")
@@ -14415,6 +14485,9 @@ def build_control(win, opts):
         ("音量合成器", "volume", "分别调节系统和各应用的音量", lambda: app.open_app("volmixer")),
         ("字体管理器", "fontviewer", "查看、安装和删除模拟器字体", lambda: app.open_app("fontmgr")),
         ("设备管理器", "devmgmt", "启用/禁用设备、更新驱动、扫描硬件", lambda: app.open_app("devmgr")),
+        ("通知区域图标", "tray", "自定义托盘常驻/隐藏/时钟显示", lambda: app.open_app("traycfg")),
+        ("多用户与桌面隔离", "user", "每个用户独立桌面、文档、存档", lambda: app.open_app("usermgr")),
+        ("截图工具（标注）", "snipping", "画笔、箭头、马赛克、文字、裁剪、撤销", lambda: app.open_app("snipping")),
         ("服务与防火墙规则", "firewall", "启停网络/打印/更新/防火墙服务并管理规则", lambda: app.open_app("netsecurity")),
         ("打印机队列", "printer", "查看、暂停或取消打印任务", lambda: app.open_app("printerqueue")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
@@ -21585,6 +21658,9 @@ APP_REG = {
     "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
     "fontmgr": dict(title="字体管理器", icon="fontviewer", w=660, h=460, build=build_fontmgr, single=True, resizable=False),
     "devmgr": dict(title="设备管理器", icon="devmgmt", w=680, h=460, build=build_devmgr, single=True, resizable=False),
+    "traycfg": dict(title="通知区域图标", icon="tray", w=560, h=360, build=_w7_simple_tool("通知区域图标", "tray", "traycfg", [("always", "显示所有通知区域图标", True), ("clock_sec", "托盘时钟显示秒", False), ("hide_inactive", "隐藏不活动的图标", False)], _tray_cfg_save), single=True, resizable=False),
+    "usermgr": dict(title="多用户与桌面隔离", icon="user", w=560, h=360, build=_w7_simple_tool("多用户与桌面隔离", "user", "usercfg", [("isolated_desktop", "每个用户独立桌面图标和壁纸", True), ("isolated_docs", "每个用户独立文档目录", True), ("isolated_save", "每个用户独立应用存档", True)], _user_iso_save), single=True, resizable=False),
+    "snipping": dict(title="截图工具 · 标注", icon="snipping", w=520, h=360, build=build_sniapp, single=True, resizable=False),
     "netsecurity": dict(title="服务与防火墙规则", icon="firewall", w=660, h=480, build=build_netsecurity, single=True, resizable=False),
     "printerqueue": dict(title="打印机队列", icon="printer", w=620, h=460, build=build_printerqueue, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),

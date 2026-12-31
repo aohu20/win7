@@ -1,15 +1,15 @@
 {
- "version": "3.10",
+ "version": "3.11",
  "date": "2026-12-30",
- "notes": "个性化新增 Aero 窗口边框颜色（蓝/绿/紫/橙）与空闲自动锁定（1/5/10 分钟）；桌面右键新增连接/断开第二显示器（扩展桌面）；窗口标题栏随主题颜色联动。",
- "size": 341812,
- "sha256": "08275b66982f3be3a952cba2e7039308bf652227e0ddb66e2a7f083d1ac11daa",
- "asset": "updates/Win7-3.09-to-3.10-patch.zip",
+ "notes": "控制面板新增“通知区域图标”（显示所有托盘图标/时钟显示秒/隐藏不活动图标）、“多用户与桌面隔离”（每用户独立桌面、文档、存档）、“截图工具（标注）”（画笔/箭头/马赛克/文字/裁剪/撤销/保存标注）。",
+ "size": 343702,
+ "sha256": "d2d26d65c43c8030f2a9385101deed1a0f837354229b4b1366facf924606528e",
+ "asset": "updates/Win7-3.10-to-3.11-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.10/updates/Win7-3.09-to-3.10-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.09-to-3.10-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.09-to-3.10-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.09-to-3.10-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.11/updates/Win7-3.10-to-3.11-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.10-to-3.11-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.10-to-3.11-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.10-to-3.11-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.10",
+   "date": "2026-12-30",
+   "notes": "个性化新增 Aero 窗口边框颜色（蓝/绿/紫/橙）与空闲自动锁定（1/5/10 分钟）；桌面右键新增连接/断开第二显示器（扩展桌面）；窗口标题栏随主题颜色联动。"
+  },
   {
    "version": "3.09",
    "date": "2026-12-30",

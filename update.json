@@ -1,15 +1,15 @@
 {
- "version": "2.79",
+ "version": "2.80",
  "date": "2026-12-30",
- "notes": "修复 Windows Update 清空历史后重新打开仍显示默认示例条目的问题；应用商店新增“字体预览器”并配置独立图标 fontviewer；幸运转盘更新至 1.1，新增抽中后移除不重复抽取与一键补充回来。",
- "size": 306253,
- "sha256": "b0869e46869cbfdb544b68155423f63c1a22f141c297ce84963d4ba72c19d878",
- "asset": "updates/Win7-2.78-to-2.79-patch.zip",
+ "notes": "记事本新增“查找/替换”对话框：Ctrl+F 查找下一个、区分大小写、自动循环定位；Ctrl+H 支持单处替换与全部替换，并在状态区显示替换数量。",
+ "size": 307388,
+ "sha256": "6f90fd7ccf20157eaf1e439f1acc19e83f771b71b4d85d933d269df55a3265f5",
+ "asset": "updates/Win7-2.79-to-2.80-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.79/updates/Win7-2.78-to-2.79-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.78-to-2.79-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.78-to-2.79-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.78-to-2.79-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.80/updates/Win7-2.79-to-2.80-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.79-to-2.80-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.79-to-2.80-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.79-to-2.80-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.79",
+   "date": "2026-12-30",
+   "notes": "修复 Windows Update 清空历史后重新打开仍显示默认示例条目的问题；应用商店新增“字体预览器”并配置独立图标 fontviewer；幸运转盘更新至 1.1，新增抽中后移除不重复抽取与一键补充回来。"
+  },
   {
    "version": "2.78",
    "date": "2026-12-30",

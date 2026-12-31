@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.79"
+VERSION = "2.80"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4129,6 +4129,97 @@ def build_notepad(win, opts):
         else:
             status.pack_forget()
 
+    def find_dialog(replace=False):
+        dlg = tk.Toplevel(app.root)
+        dlg.title("替换" if replace else "查找")
+        dlg.transient(app.root)
+        dlg.resizable(False, False)
+        dlg.configure(bg="#ECE9D8")
+        fvar = tk.StringVar(value=(text.get("sel.first", "sel.last").strip() if text.tag_ranges("sel") else ""))
+        rvar = tk.StringVar()
+        casev = tk.BooleanVar(value=False)
+        tk.Label(dlg, text="查找内容(N):", bg="#ECE9D8", font=F(9)).grid(row=0, column=0, sticky="e", padx=(10, 4), pady=(10, 4))
+        ef = tk.Entry(dlg, textvariable=fvar, width=30, font=F(9))
+        ef.grid(row=0, column=1, columnspan=2, sticky="we", padx=(0, 10), pady=(10, 4))
+        er = None
+        if replace:
+            tk.Label(dlg, text="替换为(P):", bg="#ECE9D8", font=F(9)).grid(row=1, column=0, sticky="e", padx=(10, 4), pady=4)
+            er = tk.Entry(dlg, textvariable=rvar, width=30, font=F(9))
+            er.grid(row=1, column=1, columnspan=2, sticky="we", padx=(0, 10), pady=4)
+        tk.Checkbutton(dlg, text="区分大小写(C)", variable=casev, bg="#ECE9D8", font=F(9)).grid(row=2 if replace else 1, column=1, sticky="w", pady=2)
+        st_msg = tk.Label(dlg, text="", bg="#ECE9D8", fg="#8A2A1E", font=F(8), anchor="w")
+        st_msg.grid(row=4, column=0, columnspan=3, sticky="we", padx=10, pady=(4, 0))
+
+        def find_next(quiet=False):
+            term = fvar.get()
+            if not term:
+                st_msg.configure(text="请输入查找内容。")
+                return False
+            if casev.get():
+                p = text.search(term, "insert", stopindex="end")
+                if not p:
+                    p = text.search(term, "1.0", stopindex="end")
+            else:
+                p = text.search(term, "insert", stopindex="end", nocase=True)
+                if not p:
+                    p = text.search(term, "1.0", stopindex="end", nocase=True)
+            if not p:
+                st_msg.configure(text="找不到“%s”。" % term)
+                return False
+            end = "%s+%dc" % (p, len(term))
+            text.tag_remove("sel", "1.0", "end")
+            text.tag_add("sel", p, end)
+            text.mark_set("insert", end)
+            text.see(p)
+            st_msg.configure(text="")
+            return True
+
+        def replace_one():
+            term = fvar.get(); rep = rvar.get()
+            if not term:
+                st_msg.configure(text="请输入查找内容。")
+                return
+            if text.tag_ranges("sel") and text.get("sel.first", "sel.last") == term:
+                text.delete("sel.first", "sel.last")
+                text.insert("insert", rep)
+            find_next()
+
+        def replace_all():
+            term = fvar.get(); rep = rvar.get()
+            if not term:
+                st_msg.configure(text="请输入查找内容。")
+                return
+            cnt = 0
+            pos = "1.0"
+            while True:
+                p = text.search(term, pos, stopindex="end", nocase=not casev.get())
+                if not p:
+                    break
+                end = "%s+%dc" % (p, len(term))
+                text.delete(p, end)
+                text.insert(p, rep)
+                pos = "%s+%dc" % (p, len(rep))
+                cnt += 1
+            st_msg.configure(text="已替换 %d 处。" % cnt if cnt else "找不到“%s”。" % term)
+            return cnt
+
+        btns = tk.Frame(dlg, bg="#ECE9D8")
+        btns.grid(row=3, column=0, columnspan=3, sticky="e", padx=10, pady=8)
+        XPButton(btns, "查找下一个(F)", command=find_next, width=92, height=25).pack(side="left", padx=2)
+        if replace:
+            XPButton(btns, "替换(R)", command=replace_one, width=68, height=25).pack(side="left", padx=2)
+            XPButton(btns, "全部替换(A)", command=replace_all, width=84, height=25).pack(side="left", padx=2)
+        XPButton(btns, "关闭", command=dlg.destroy, width=60, height=25).pack(side="left", padx=2)
+        dlg.bind("<Return>", lambda e: find_next())
+        dlg.bind("<Escape>", lambda e: dlg.destroy())
+        dlg.update_idletasks()
+        try:
+            dlg.geometry("+%d+%d" % (app.root.winfo_rootx() + win.geo[0] + 80, app.root.winfo_rooty() + win.geo[1] + 80))
+        except Exception:
+            pass
+        ef.focus_set(); ef.select_range(0, "end")
+        return dlg
+
     def before_close():
         if not st["dirty"]:
             return True
@@ -4171,6 +4262,9 @@ def build_notepad(win, opts):
             dict(sep=True),
             dict(label="全选(A)", shortcut="Ctrl+A", cmd=lambda: text.tag_add("sel", "1.0", "end")),
             dict(label="时间/日期(D)", shortcut="F5", cmd=insert_time),
+            dict(sep=True),
+            dict(label="查找(F)...", shortcut="Ctrl+F", cmd=lambda: find_dialog(False)),
+            dict(label="替换(R)...", shortcut="Ctrl+H", cmd=lambda: find_dialog(True)),
         ]
 
     def menus_format():
@@ -4189,7 +4283,7 @@ def build_notepad(win, opts):
         ("查看(V)", menus_view),
         ("帮助(H)", [dict(label="关于记事本", cmd=lambda: msgbox(
             app, "关于记事本",
-            "Windows 7 记事本（Python 复刻版）\n\n版本 6.1 (Build 7601)\n单文件 tkinter 实现：支持新建、打开、保存、\n撤销、查找替换之外的常用编辑功能。", "info"))]),
+            "Windows 7 记事本（Python 复刻版）\n\n版本 6.1 (Build 7601)\n单文件 tkinter 实现：支持新建、打开、保存、\n撤销、查找、替换、自动换行与字数统计。", "info"))]),
     ])
     status.pack(side="bottom", fill="x")
     body.pack(side="top", fill="both", expand=True)
@@ -4202,6 +4296,8 @@ def build_notepad(win, opts):
     text.bind("<Control-s>", lambda e: (save(), "break")[1])
     text.bind("<Control-Shift-KeyPress-S>", lambda e: (save_as(), "break")[1])
     text.bind("<Control-Shift-KeyPress-s>", lambda e: (save_as(), "break")[1])
+    text.bind("<Control-f>", lambda e: (find_dialog(False), "break")[1])
+    text.bind("<Control-h>", lambda e: (find_dialog(True), "break")[1])
     text.bind("<F5>", lambda e: (insert_time(), "break")[1])
     text.bind("<Control-MouseWheel>", lambda e: (cycle_font(), "break")[1])
 

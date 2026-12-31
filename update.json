@@ -1,15 +1,15 @@
 {
- "version": "3.39",
+ "version": "3.40",
  "date": "2026-12-30",
- "notes": "启动加载阶段改用独立的下载素材 assets/img/boot_loading_win7.jpg（竖版黑底“正在启动 Windows”实拍图 456×811），进度条与“正在启动...”文字照常叠加，素材缺失回退原启动图。",
- "size": 355071,
- "sha256": "a0467894ecf20db8383614e911eb73d4c7987b5155742e1ff89204b4a28d04fe",
- "asset": "updates/Win7-3.38-to-3.39-patch.zip",
+ "notes": "新增真实崩溃处理：未捕获异常（主线程、子线程、Tk 回调）弹出标准蓝屏界面（STOP: 0x000000EA + 异常摘要），自动生成崩溃报告保存到 诊断/crash_时间.txt，后台线程上传云端 ntfy 主题 aohu20-win7-crash，6 秒后自动重启程序；safe_mode 与截图模式不触发。",
+ "size": 356593,
+ "sha256": "7078b469ec210a6114cd9a35f91013e75d4370d5719d09b88c6c06472832278f",
+ "asset": "updates/Win7-3.39-to-3.40-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.39/updates/Win7-3.38-to-3.39-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.38-to-3.39-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.38-to-3.39-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.38-to-3.39-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.40/updates/Win7-3.39-to-3.40-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.39-to-3.40-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.39-to-3.40-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.39-to-3.40-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.39",
+   "date": "2026-12-30",
+   "notes": "启动加载阶段改用独立的下载素材 assets/img/boot_loading_win7.jpg（竖版黑底“正在启动 Windows”实拍图 456×811），进度条与“正在启动...”文字照常叠加，素材缺失回退原启动图。"
+  },
   {
    "version": "3.38",
    "date": "2026-12-30",

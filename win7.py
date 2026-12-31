@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.39"
+VERSION = "3.40"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -22168,6 +22168,40 @@ def win7_log(msg):
         pass
 
 
+WIN7_CRASH_TOPIC = "https://ntfy.sh/aohu20-win7-crash"
+
+
+def win7_crash_report(where, exc_type, exc, tb):
+    import traceback, platform, urllib.request
+    body = "".join(traceback.format_exception(exc_type, exc, tb))
+    report = ("【Win7 崩溃报告】\n版本：V%s\n时间：%s\n位置：%s\n系统：%s %s\nPython：%s\n异常：%s: %s\n\n%s" % (
+        VERSION, time.strftime("%Y-%m-%d %H:%M:%S"), where, platform.system(), platform.release(), sys.version.split()[0],
+        getattr(exc_type, "__name__", str(exc_type)), str(exc), body))
+    path = os.path.join(win7_diag_dir(), "crash_%s.txt" % time.strftime("%Y%m%d_%H%M%S"))
+    try:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(report)
+    except Exception:
+        pass
+    try:
+        win7_log_exc("crash:" + where, exc_type, exc, tb)
+    except Exception:
+        pass
+    def _up():
+        try:
+            data = report.encode("utf-8", "replace")[:3800]
+            req = urllib.request.Request(WIN7_CRASH_TOPIC, data=data, method="POST",
+                                         headers={"Title": "Win7 Crash V" + VERSION, "Priority": "5", "Tags": "rotating_light", "Filename": "win7_crash.txt"})
+            urllib.request.urlopen(req, timeout=8).read()
+        except Exception:
+            pass
+    try:
+        threading.Thread(target=_up, daemon=True).start()
+    except Exception:
+        pass
+    return path
+
+
 def win7_log_exc(where, exc_type, exc, tb):
     try:
         import traceback
@@ -23473,6 +23507,10 @@ class XPApp:
             def ex_hook(t, v, tb):
                 win7_log_exc("main", t, v, tb)
                 try:
+                    self._w7_bsod("main", t, v, tb)
+                except Exception:
+                    pass
+                try:
                     sys.__excepthook__(t, v, tb)
                 except Exception:
                     pass
@@ -23480,6 +23518,10 @@ class XPApp:
             try:
                 def th_hook(args):
                     win7_log_exc("thread:" + str(getattr(args.thread, "name", "?")), args.exc_type, args.exc_value, args.exc_traceback)
+                    try:
+                        self.root.after(0, lambda: self._w7_bsod("thread:" + str(getattr(args.thread, "name", "?")), args.exc_type, args.exc_value, args.exc_traceback))
+                    except Exception:
+                        pass
                 threading.excepthook = th_hook
             except Exception:
                 pass
@@ -23495,10 +23537,46 @@ class XPApp:
     def _report_cb_exception(self, exc_type, exc, tb):
         win7_log_exc("tk-callback", exc_type, exc, tb)
         try:
-            if not self.opts.get("shot"):
-                self.notify("程序异常已记录", "%s：%s（详见 诊断/win7.log）" % (exc_type.__name__, str(exc)[:80]))
+            self._w7_bsod("tk-callback", exc_type, exc, tb)
         except Exception:
             pass
+
+    def _w7_bsod(self, where, exc_type, exc, tb):
+        if getattr(self, "_crash_shown", False):
+            return
+        if getattr(self, "safe_mode", False) or self.opts.get("shot"):
+            return
+        self._crash_shown = True
+        try:
+            path = win7_crash_report(where, exc_type, exc, tb)
+        except Exception:
+            path = ""
+        try:
+            W, H = self.W, self.H
+            c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2A7A")
+            c.place(x=0, y=0, width=W, height=H)
+            top_widget(c)
+            c.create_rectangle(0, 0, W, H, fill="#0A2A7A", outline="")
+            en = ("A problem has been detected and Windows has been shut down to prevent damage to your computer.\n\n"
+                  "The system encountered an unexpected error: %s: %s\n\n"
+                  "If this is the first time you've seen this Stop error screen, restart your computer.\n\n"
+                  "Technical information:\n\n*** STOP: 0x000000EA (0x%08X, 0x00000000, 0x00000000, 0x00000000)\n\n"
+                  "Crash report saved and uploaded to cloud." % (getattr(exc_type, "__name__", "Exception"), str(exc)[:120], (abs(hash(str(exc))) & 0xFFFFFFFF)))
+            if path:
+                en += "\n本地报告：" + path
+            c.create_text(int(W * 0.08), int(H * 0.10), text=en, anchor="nw", fill="#FFFFFF", font=("DejaVu Sans Mono", 11), width=int(W * 0.84))
+            c.create_text(int(W * 0.08), H - 46, text="收集错误数据并发送到云端… 6 秒后自动重新启动", anchor="w", fill="#D8E6FF", font=F(10))
+            self.root.after(6000, lambda: self._crash_reboot())
+        except Exception:
+            try: self.restart_self()
+            except Exception: pass
+
+    def _crash_reboot(self):
+        try:
+            self.restart_self()
+        except Exception:
+            try: os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
+            except Exception: pass
 
     def _w7_activity(self, _e=None):
         self._w7_idle = time.time()

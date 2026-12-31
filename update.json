@@ -1,15 +1,15 @@
 {
- "version": "3.08",
+ "version": "3.09",
  "date": "2026-12-30",
- "notes": "新增“字体管理器”（查看系统字体、从我的文档安装 ttf/otf、删除已装字体）；资源管理器新增 BitLocker 加密锁定/解锁，锁定文件打开时需输入密码；设备管理相关入口联动 BitLocker 服务。",
- "size": 338890,
- "sha256": "c4e6b63c5446a06ed65ce7fc0f6dadaf1c0496a137ce7ebd0c764c9902f1ef8b",
- "asset": "updates/Win7-3.07-to-3.08-patch.zip",
+ "notes": "新增设备管理器增强（启用/禁用设备、更新驱动、扫描硬件改动）；新增“服务与防火墙规则”（网络/打印/更新/防火墙服务启停，停用网络服务后浏览器/网络中心不可用，停用打印服务后打印机队列不可用；支持添加/删除阻止规则）。",
+ "size": 340735,
+ "sha256": "41315ee6bd4436c254ae041ef2ca217d60d6fad0843276233233a029809bfa90",
+ "asset": "updates/Win7-3.08-to-3.09-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.08/updates/Win7-3.07-to-3.08-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.07-to-3.08-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.07-to-3.08-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.07-to-3.08-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.09/updates/Win7-3.08-to-3.09-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.08-to-3.09-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.08-to-3.09-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.08-to-3.09-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.08",
+   "date": "2026-12-30",
+   "notes": "新增“字体管理器”（查看系统字体、从我的文档安装 ttf/otf、删除已装字体）；资源管理器新增 BitLocker 加密锁定/解锁，锁定文件打开时需输入密码；设备管理相关入口联动 BitLocker 服务。"
+  },
   {
    "version": "3.07",
    "date": "2026-12-30",

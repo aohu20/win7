@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.08"
+VERSION = "3.09"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -11240,6 +11240,69 @@ def wallpaper_list():
     return WALLPAPERS
 
 
+def build_devmgr(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "设备管理器", "启用/禁用设备、更新驱动、扫描硬件改动")
+    saved = app.save.setdefault("dev_disabled", [])
+    devices = [("网络适配器", "Realtek PCIe GbE Family Controller", "networkcenter"), ("显示适配器", "Standard VGA Graphics Adapter", "display"),
+               ("磁盘驱动器", "ST500DM002 ATA Device", "hd"), ("声音设备", "Realtek High Definition Audio", "volume"),
+               ("键盘", "标准 PS/2 键盘", "osk"), ("鼠标", "HID-compliant mouse", "computer")]
+    lb = w7_tool_list(body, height=12, width=62); lb.pack(fill="both", expand=True, pady=4)
+    def refresh():
+        lb.delete(0, "end")
+        for cat, nm, ic in devices:
+            lb.insert("end", "  [%s] %-40s %s" % (cat, nm, "已禁用" if nm in saved else "正常工作"))
+        status.configure(text="设备 %d 个 · 已禁用 %d 个" % (len(devices), len(saved)))
+    def cur():
+        sel = lb.curselection(); return devices[sel[0]] if sel else None
+    def toggle():
+        it = cur()
+        if not it: return
+        if it[1] in saved: saved.remove(it[1]); app.notify("设备管理器", "已启用：" + it[1])
+        else: saved.append(it[1]); app.notify("设备管理器", "已禁用：" + it[1])
+        app.persist(force=True); refresh()
+    def update():
+        it = cur()
+        if it: app.notify("设备管理器", "已检查并更新驱动：" + it[1])
+    def scan():
+        app.notify("设备管理器", "已扫描硬件改动，发现 6 个设备。")
+    bar = tk.Frame(body, bg="#F3F6FA"); bar.pack(fill="x")
+    for lab, cb in (("启用/禁用", toggle), ("更新驱动程序", update), ("扫描硬件改动", scan)):
+        XPButton(bar, lab, command=cb, width=96, height=24).pack(side="left", padx=3, pady=4)
+    refresh()
+
+
+def build_netsecurity(win, opts):
+    app = win.app
+    body, status = w7_tool_shell(win, "服务与防火墙规则", "启停系统服务并管理防火墙出站规则")
+    sv = app.save.setdefault("services_state", {"网络": True, "打印": True, "更新": True, "防火墙": True})
+    sf = tk.Frame(body, bg="#F3F6FA"); sf.pack(fill="x", pady=4)
+    tk.Label(sf, text="系统服务：", bg="#F3F6FA", font=F(9, True)).pack(side="left")
+    for nm in ("网络", "打印", "更新", "防火墙"):
+        v = tk.BooleanVar(value=bool(sv.get(nm, True)))
+        def tog(n=nm, vv=v):
+            sv[n] = bool(vv.get()); app.persist(force=True); status.configure(text="%s服务已%s" % (n, "启动" if sv[n] else "停止"))
+        tk.Checkbutton(sf, text=nm, variable=v, command=tog, bg="#F3F6FA", font=F(9)).pack(side="left", padx=4)
+    rules = app.save.setdefault("fw_rules", [{"name": "Windows Media Player", "path": "wmp.exe", "action": "允许"}])
+    lb = w7_tool_list(body, height=10, width=62); lb.pack(fill="both", expand=True, pady=4)
+    def refresh():
+        lb.delete(0, "end")
+        for r in rules: lb.insert("end", "  %-8s %-24s %s" % (r.get("action"), r.get("name"), r.get("path")))
+        status.configure(text="防火墙：%s · 规则 %d 条" % ("已启用" if sv.get("防火墙", True) else "已关闭", len(rules)))
+    def add():
+        def ok(vals):
+            nm = ((vals[0] if vals else "") or "新规则").strip(); pth = ((vals[1] if len(vals) > 1 else "") or "*.exe").strip()
+            rules.append({"name": nm, "path": pth, "action": "阻止"}); app.persist(force=True); refresh(); app.notify("防火墙", "已添加阻止规则：" + nm)
+        win7_prompt(app, "新建防火墙规则", [("名称:", "自定义程序"), ("程序:", "app.exe")], ok)
+    def drop():
+        sel = lb.curselection()
+        if sel: rules.pop(sel[0]); app.persist(force=True); refresh()
+    bf = tk.Frame(body, bg="#F3F6FA"); bf.pack(fill="x")
+    XPButton(bf, "新建阻止规则", command=add, width=96, height=24).pack(side="left", padx=3, pady=4)
+    XPButton(bf, "删除所选规则", command=drop, width=96, height=24).pack(side="left", padx=3, pady=4)
+    refresh()
+
+
 def build_fontmgr(win, opts):
     import tkinter.font as tkfont
     app = win.app
@@ -14323,6 +14386,8 @@ def build_control(win, opts):
         ("显示", "display", "更改桌面壁纸与显示设置", lambda: app.open_app("display")),
         ("音量合成器", "volume", "分别调节系统和各应用的音量", lambda: app.open_app("volmixer")),
         ("字体管理器", "fontviewer", "查看、安装和删除模拟器字体", lambda: app.open_app("fontmgr")),
+        ("设备管理器", "devmgmt", "启用/禁用设备、更新驱动、扫描硬件", lambda: app.open_app("devmgr")),
+        ("服务与防火墙规则", "firewall", "启停网络/打印/更新/防火墙服务并管理规则", lambda: app.open_app("netsecurity")),
         ("打印机队列", "printer", "查看、暂停或取消打印任务", lambda: app.open_app("printerqueue")),
         ("Win7 应用商店", "gear", "从独立云端下载安装应用（55 款）与 10 个 AI 模型（SHA256 校验）", lambda: app.open_app("appstore")),
         ("AI 模型启动器", "wmp", "选择本地模型或应用商店模型，一键启动并运行文本生成/语音识别/语义相似度", lambda: app.open_app("aihub")),
@@ -21491,6 +21556,8 @@ APP_REG = {
     "personalization": dict(title="个性化", icon="display", w=640, h=480, build=build_personalization, single=True, resizable=False),
     "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
     "fontmgr": dict(title="字体管理器", icon="fontviewer", w=660, h=460, build=build_fontmgr, single=True, resizable=False),
+    "devmgr": dict(title="设备管理器", icon="devmgmt", w=680, h=460, build=build_devmgr, single=True, resizable=False),
+    "netsecurity": dict(title="服务与防火墙规则", icon="firewall", w=660, h=480, build=build_netsecurity, single=True, resizable=False),
     "printerqueue": dict(title="打印机队列", icon="printer", w=620, h=460, build=build_printerqueue, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),
     "wordpad": dict(title="文档1 - 写字板", icon="notepad", w=760, h=520, build=build_wordpad, single=False),
@@ -24811,6 +24878,16 @@ class XPApp:
             pass
 
     def open_app(self, app_id, **opts):
+        try:
+            _sv = (self.save or {}).get("services_state") or {}
+            if app_id in ("networkcenter", "ie", "homegroup") and _sv.get("网络") is False:
+                if not opts.get("_force_svc"):
+                    self.msgbox("服务", "Network Location Awareness 服务已停止，无法打开该网络功能。\n请到“服务与防火墙规则”中启动“网络”服务。", "error"); return None
+            if app_id == "printerqueue" and _sv.get("打印") is False:
+                if not opts.get("_force_svc"):
+                    self.msgbox("服务", "Print Spooler 服务已停止，打印机队列不可用。", "error"); return None
+        except Exception:
+            pass
         d = APP_REG[app_id]
         _pol = (self.save or {}).get("gpedit") or {}
         _feat = (self.save or {}).get("windows_features") or {}

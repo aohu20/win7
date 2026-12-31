@@ -1,15 +1,15 @@
 {
- "version": "3.44",
+ "version": "3.45",
  "date": "2026-12-30",
- "notes": "崩溃蓝屏改用网上下载的 Windows 7 BSOD 截图素材 assets/img/bsod_win7.jpg（1280×720），底部蓝条叠加异常摘要与上传校验状态，素材缺失回退原绘制蓝屏；校验完成或超时后不再等待 3 秒，立即自动重启。",
- "size": 358907,
- "sha256": "426c15980f67895a94337e526ea3fca653dd3139dbe271b618b9851227a926b9",
- "asset": "updates/Win7-3.43-to-3.44-patch.zip",
+ "notes": "根据云端崩溃报告修复：asset_photo(c, rel, w, h) 调用参数顺序写错（把 W,H 当成文件路径、图片名当成宽高）导致切换用户、锁屏、欢迎过渡页、关机/重启时抛出 TypeError: join() argument must be str... 并触发蓝屏；已修正这 4 处参数顺序，素材正常加载。",
+ "size": 359311,
+ "sha256": "910d574547358f68f5524f467b804bb9107b881fa744899106259c2973d6de72",
+ "asset": "updates/Win7-3.44-to-3.45-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.44/updates/Win7-3.43-to-3.44-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.43-to-3.44-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.43-to-3.44-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.43-to-3.44-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.45/updates/Win7-3.44-to-3.45-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.44-to-3.45-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.44-to-3.45-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.44-to-3.45-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.44",
+   "date": "2026-12-30",
+   "notes": "崩溃蓝屏改用网上下载的 Windows 7 BSOD 截图素材 assets/img/bsod_win7.jpg（1280×720），底部蓝条叠加异常摘要与上传校验状态，素材缺失回退原绘制蓝屏；校验完成或超时后不再等待 3 秒，立即自动重启。"
+  },
   {
    "version": "3.43",
    "date": "2026-12-30",

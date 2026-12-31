@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.44"
+VERSION = "3.45"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25077,7 +25077,7 @@ class XPApp:
         c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#12253D")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
-        _im = asset_photo(c, W, H, "img/switch_win7.jpg")
+        _im = asset_photo(c, "img/switch_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
             c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
@@ -25135,7 +25135,7 @@ class XPApp:
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c)
         self._lock_c = c
-        _im = asset_photo(c, W, H, "img/lock_win7.jpg")
+        _im = asset_photo(c, "img/lock_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
             c.create_rectangle(0, 0, W, H, fill="#000000", outline="", stipple="gray50")
@@ -25828,7 +25828,7 @@ class XPApp:
                 return
             play_sound("logon")
             c.delete("all")
-            _im = asset_photo(c, W, H, "img/welcome_win7.jpg")
+            _im = asset_photo(c, "img/welcome_win7.jpg", W, H)
             if _im is not None:
                 c.create_image(0, 0, anchor="nw", image=_im)
                 c.create_rectangle(0, 0, W, H, fill="#061426", outline="", stipple="gray50")
@@ -25994,7 +25994,7 @@ class XPApp:
         self._power_c = c
         play_sound("shutdown")
         stops = [(0.0, "#12335C"), (0.45, "#0A1E38"), (1.0, "#020812")]
-        _im = asset_photo(c, W, H, "img/power_win7.jpg")
+        _im = asset_photo(c, "img/power_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
             c.create_rectangle(0, 0, W, H, fill="#020812", outline="", stipple="gray75")

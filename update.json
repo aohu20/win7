@@ -1,15 +1,15 @@
 {
- "version": "2.92",
+ "version": "2.93",
  "date": "2026-12-30",
- "notes": "任务栏支持同程序窗口按钮合并与窗口列表、按钮过多自动截断；右键任务栏可切换自动隐藏与小图标模式；通知区域新增隐藏图标折叠面板。",
- "size": 317411,
- "sha256": "d0623aff0a482d7a8fdbcac9ff545957a02bc31476c0058d47fc6924a6482fac",
- "asset": "updates/Win7-2.91-to-2.92-patch.zip",
+ "notes": "任务栏缩略图新增“关闭”与“桌面预览”按钮（Aero Peek 临时隐藏窗口）；窗口打开增加滑入动画并可在设置中关闭；开始菜单电源菜单新增“切换用户”，支持选择账户与密码验证。",
+ "size": 318897,
+ "sha256": "8cf1514964cef0445c2844d9b8eb7da84cbc024af821a732c8cf1df5ba028af7",
+ "asset": "updates/Win7-2.92-to-2.93-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.92/updates/Win7-2.91-to-2.92-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.91-to-2.92-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.91-to-2.92-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.91-to-2.92-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.93/updates/Win7-2.92-to-2.93-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.92-to-2.93-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.92-to-2.93-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.92-to-2.93-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.92",
+   "date": "2026-12-30",
+   "notes": "任务栏支持同程序窗口按钮合并与窗口列表、按钮过多自动截断；右键任务栏可切换自动隐藏与小图标模式；通知区域新增隐藏图标折叠面板。"
+  },
   {
    "version": "2.91",
    "date": "2026-12-30",

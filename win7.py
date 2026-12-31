@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.92"
+VERSION = "2.93"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1320,6 +1320,26 @@ class XPWindow:
         self._bind_events()
         self._draw_frame()
         self.canvas.place(x=x, y=y)
+        self._anim_open(x, y)
+
+    def _anim_open(self, tx, ty):
+        try:
+            if not bool((self.app.save or {}).get("win_anim", True)):
+                return
+            start_y = min(self.app.H - TASKBAR_H - 30, ty + 18)
+            def step(i=0):
+                if not self.alive or self.state != "normal":
+                    return
+                if i >= 6:
+                    self.canvas.place_configure(x=tx, y=ty)
+                    return
+                yy = int(start_y + (ty - start_y) * (i + 1) / 6.0)
+                self.canvas.place_configure(x=tx, y=yy)
+                self.app.root.after(14, lambda: step(i + 1))
+            self.canvas.place_configure(y=start_y)
+            self.app.root.after(10, step)
+        except Exception:
+            pass
 
     # ---- drawing
     def _btn_boxes(self):
@@ -2016,6 +2036,7 @@ class Taskbar:
             dict(label="层叠窗口", cmd=app.cascade_windows),
             dict(label="最小化所有窗口", cmd=app.minimize_all_windows),
             dict(label="显示桌面", cmd=app.show_desktop),
+            dict(label="Aero Peek 桌面预览", cmd=app.aero_peek),
             dict(label="跳转列表", sub=_jump),
             dict(label="自动隐藏任务栏", checked=bool(app.save.get("taskbar_autohide")), cmd=self.toggle_autohide),
             dict(label="小图标模式", checked=bool(app.save.get("taskbar_small")), cmd=lambda: (app.save.__setitem__("taskbar_small", not app.save.get("taskbar_small")), app.persist(force=True), self.sync())),
@@ -2094,6 +2115,21 @@ class Taskbar:
             c.create_rectangle(8, 28, tw - 8, th - 24, fill="#FFFFFF", outline="#B8CCE0")
             draw_icon(c, tw // 2 - 16, 48, 32, w.icon)
             c.create_text(tw // 2, th - 36, text="%dx%d  %s" % (w.w, w.h, "已最大化" if w.state == "max" else ("已最小化" if w.state == "min" else "正在运行")), fill="#45678B", font=F(8))
+            c.create_rectangle(tw - 62, 8, tw - 8, 23, fill="#D9534F", outline="#FFFFFF")
+            c.create_text(tw - 35, 15, text="关闭", fill="#FFFFFF", font=F(7, True))
+            c.create_rectangle(8, th - 22, 78, th - 5, fill="#2E74D6", outline="#BFE0FF")
+            c.create_text(43, th - 13, text="桌面预览", fill="#FFFFFF", font=F(7, True))
+            def th_click(e):
+                if e.x >= tw - 64 and e.y <= 26:
+                    self._hide_thumb()
+                    try:
+                        w.close()
+                    except Exception:
+                        pass
+                elif e.x <= 82 and e.y >= th - 25:
+                    self._hide_thumb()
+                    self.app.aero_peek()
+            c.bind("<Button-1>", th_click)
             self._thumb_win = top
         except Exception:
             self._thumb_win = None
@@ -2333,6 +2369,7 @@ class StartMenu:
             ("right", "控制面板", "control", lambda: app.open_app("control")),
             ("right", "系统备份与还原", "folder", lambda: app.open_app("backupmgr")),
             ("right", "锁定(L)", "logoff", app.lock_screen),
+            ("right", "切换用户", "useraccounts", app.switch_user),
             ("right", "运行...", "run", app.show_run_dialog),
             ("right", "Windows Update", "ie", lambda: app.check_update(False)),
             ("right", "Windows 7 信息", "win7", lambda: app.show_win7_assistant_info()),
@@ -23093,6 +23130,60 @@ class XPApp:
                buttons=[("打开文件夹", "open", True), ("不执行操作", "none", False)],
                on_result=lambda r: self.open_app("mycomputer") if r == "open" else None)
 
+    def switch_user(self):
+        try:
+            self.close_all_menus(); self.hide_popup()
+            if getattr(self.start, "visible", False):
+                self.start.hide()
+        except Exception:
+            pass
+        try:
+            _p, _d = w7_tool_store(self, "用户账户", {})
+            users = (_d or {}).get("users") or [{"name": "Administrator", "pw": ""}]
+        except Exception:
+            users = [{"name": "Administrator", "pw": ""}]
+        W, H = self.W, self.H
+        c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#12253D")
+        c.place(x=0, y=0, width=W, height=H)
+        top_widget(c)
+        draw_dark_wallpaper(c, W, H, "win7", tint="#0A2342", alpha=0.85, bright=0.7)
+        c.create_text(W // 2, 54, text="选择要切换的用户", fill="#FFFFFF", font=(UI_FONT, 18, "bold"))
+        x0 = W // 2 - len(users) * 110 + 110
+        for i, u in enumerate(users):
+            cx = x0 + i * 220
+            c.create_oval(cx - 44, 130, cx + 44, 218, fill="#2E74C8", outline="#CFE8FF", width=2)
+            c.create_oval(cx - 18, 154, cx + 18, 190, fill="#EAF4FF", outline="")
+            c.create_text(cx, 236, text=str(u.get("name") or "用户"), fill="#FFFFFF", font=F(11, True))
+            c.create_text(cx, 258, text=str(u.get("type") or "管理员"), fill="#BFD8F2", font=F(8))
+            c.tag_bind(c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="", outline="", width=1), "<Button-1>", lambda e, uu=u: choose(uu))
+            # rectangle transparent doesn't catch events; add big invisible oval instead
+        c.create_text(W // 2, H - 60, text="单击用户头像切换 · 按 Esc 取消", fill="#CFE6FF", font=F(9))
+        def close(e=None):
+            c.destroy(); self.raise_chrome(); self.bring_self_to_front()
+        def choose(u):
+            pw = str(u.get("pw") or "")
+            if pw:
+                def ok(vals):
+                    if (vals[0] if vals else "") == pw:
+                        close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+                    else:
+                        self.msgbox("切换用户", "密码不正确。", "error")
+                win7_prompt(self, "切换用户", [("密码:", "")], ok)
+            else:
+                close(); self.save["current_user"] = u.get("name"); self.persist(force=True); self.notify("用户", "已切换到 %s" % u.get("name")); self.log_event("安全", "切换用户到 %s" % u.get("name"))
+        # clickable user items redrawn with filled transparent-ish rect
+        for i, u in enumerate(users):
+            cx = x0 + i * 220
+            c.create_rectangle(cx - 90, 118, cx + 90, 278, fill="#1B3A5C", outline="#5FA5E8", width=1)
+            c.create_oval(cx - 30, 140, cx + 30, 200, fill="#EAF4FF", outline="#7FB0E0")
+            c.create_oval(cx - 15, 150, cx + 15, 180, fill="#7FA6CC", outline="")
+            c.create_text(cx, 222, text=str(u.get("name") or "用户"), fill="#FFFFFF", font=F(10, True))
+            c.create_text(cx, 246, text=str(u.get("type") or "管理员") + ("  🔒" if u.get("pw") else ""), fill="#BFD8F2", font=F(8))
+            c.tag_bind(c.find_all()[-3], "<Button-1>", lambda e, uu=u: choose(uu))
+        c.bind("<Escape>", close)
+        c.bind("<Button-1>", lambda e: None)
+        c.focus_set()
+
     def lock_screen(self):
         if getattr(self, "_lock_c", None) is not None:
             return
@@ -23272,6 +23363,29 @@ class XPApp:
         top_widget(c)
 
     # ---- popups
+    def _aero_peek_restore(self, e=None):
+        if not getattr(self, "_peek_wins", None):
+            return
+        for w, geo in list(self._peek_wins):
+            try:
+                if w.alive and w.state != "min":
+                    w.canvas.place(x=geo[0], y=geo[1], width=geo[2], height=geo[3])
+            except Exception:
+                pass
+        self._peek_wins = []
+
+    def aero_peek(self):
+        if getattr(self, "_peek_wins", None):
+            self._aero_peek_restore()
+            return
+        self._peek_wins = []
+        for w in self.mgr.wins:
+            if w.alive and w.state != "min":
+                self._peek_wins.append((w, list(w.geo)))
+                w.canvas.place_forget()
+        self.root.after(2500, self._aero_peek_restore)
+        self.root.bind_all("<ButtonPress-1>", self._aero_peek_restore, add="+")
+
     def show_notification_center(self):
         try:
             self.hide_popup()

@@ -1,15 +1,15 @@
 {
- "version": "2.85",
+ "version": "2.86",
  "date": "2026-12-30",
- "notes": "锁屏界面接入用户账户密码：在“用户账户”为 Administrator 设置密码后，锁屏必须输入正确密码才能解锁，密码错误会提示重试；未设置密码时保持单击解锁。",
- "size": 311148,
- "sha256": "00b2322536cc5faf81951606330c4ff7e93dd3c583922c06d691404548e98cf4",
- "asset": "updates/Win7-2.84-to-2.85-patch.zip",
+ "notes": "资源管理器新增三种视图（大图标/列表/详细信息）与排序方式（名称/大小/修改日期）：工具栏“视图”按钮可循环切换，详细信息视图显示名称、大小、类型、修改时间四列。",
+ "size": 312366,
+ "sha256": "4a6d473b36ce3ec7d53da7cca07b7b109bda32a796e9e69d6a29ff62b0314e04",
+ "asset": "updates/Win7-2.85-to-2.86-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.85/updates/Win7-2.84-to-2.85-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.84-to-2.85-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.84-to-2.85-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.84-to-2.85-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.86/updates/Win7-2.85-to-2.86-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.85-to-2.86-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.85-to-2.86-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.85-to-2.86-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.85",
+   "date": "2026-12-30",
+   "notes": "锁屏界面接入用户账户密码：在“用户账户”为 Administrator 设置密码后，锁屏必须输入正确密码才能解锁，密码错误会提示重试；未设置密码时保持单击解锁。"
+  },
   {
    "version": "2.84",
    "date": "2026-12-30",

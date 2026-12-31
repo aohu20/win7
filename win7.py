@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.85"
+VERSION = "2.86"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -5898,7 +5898,7 @@ def build_explorer(win, opts):
     app = win.app
     vfs = app.vfs
     _v0 = opts.get("view", "mycomputer")
-    st = dict(view=(_v0 if isinstance(_v0, dict) else dict(kind=_v0)), hist=[], hidx=-1, sel=None, multi=[], anchor=None, hits=[], items=[])
+    st = dict(view=(_v0 if isinstance(_v0, dict) else dict(kind=_v0)), hist=[], hidx=-1, sel=None, multi=[], anchor=None, hits=[], items=[], view_mode="icons", sort_key="name")
     addr_var = tk.StringVar()
 
     def vfs_get(path):
@@ -6072,7 +6072,16 @@ def build_explorer(win, opts):
                      dict(label="删除", shortcut="Delete", cmd=lambda: do_delete()),
                      dict(label="重命名", shortcut="F2", cmd=lambda: do_rename())]),
         ("查看(V)", [dict(label="刷新", shortcut="F5", cmd=lambda: navigate(st["view"], push=False)),
-                     dict(label="大图标", checked=True, cmd=lambda: None), dict(label="列表", cmd=lambda: None)]),
+                     dict(sep=True),
+                     dict(label="大图标", checked=(st["view_mode"] == "icons"), cmd=lambda: (st.__setitem__("view_mode", "icons"), draw_list())),
+                     dict(label="列表", checked=(st["view_mode"] == "list"), cmd=lambda: (st.__setitem__("view_mode", "list"), draw_list())),
+                     dict(label="详细信息", checked=(st["view_mode"] == "details"), cmd=lambda: (st.__setitem__("view_mode", "details"), draw_list())),
+                     dict(sep=True),
+                     dict(label="排序方式", sub=[
+                         dict(label="名称", checked=(st["sort_key"] == "name"), cmd=lambda: (st.__setitem__("sort_key", "name"), navigate(st["view"], push=False))),
+                         dict(label="大小", checked=(st["sort_key"] == "size"), cmd=lambda: (st.__setitem__("sort_key", "size"), navigate(st["view"], push=False))),
+                         dict(label="修改日期", checked=(st["sort_key"] == "date"), cmd=lambda: (st.__setitem__("sort_key", "date"), navigate(st["view"], push=False))),
+                     ])]),
         ("收藏(A)", [dict(label="我的文档", icon="docs", cmd=lambda: navigate(dict(kind="mydocs"))),
                      dict(label="我的电脑", icon="computer", cmd=lambda: navigate(dict(kind="mycomputer")))]),
         ("帮助(H)", [dict(label="关于 Windows", cmd=lambda: app.open_app("sysprops"))]),
@@ -6132,6 +6141,10 @@ def build_explorer(win, opts):
                     go_up()
                 elif key == "search":
                     app.msgbox("搜索", "搜索助理：在此版本中请输入地址栏路径，例如 C:\\WINDOWS。", "info")
+                elif key == "views":
+                    order = ["icons", "list", "details"]
+                    st["view_mode"] = order[(order.index(st.get("view_mode", "icons")) + 1) % len(order)]
+                    draw_list()
                 return
 
     tb.bind("<Button-1>", on_tb_click)
@@ -6161,6 +6174,54 @@ def build_explorer(win, opts):
 
     addr_entry.bind("<Return>", lambda e: on_go())
 
+    def _sort_items(items):
+        if any(x.get("type") == "header" for x in items):
+            return items
+        its = [x for x in items if x.get("type") == "item"]
+        if not its:
+            return items
+        def st_key(x):
+            p = x.get("fs")
+            try:
+                if p and os.path.exists(p):
+                    stt = os.stat(p)
+                    return (stt.st_size, stt.st_mtime)
+            except Exception:
+                pass
+            return (0, 0)
+        k = st.get("sort_key", "name")
+        if k == "size":
+            its.sort(key=lambda x: (-st_key(x)[0], str(x.get("label", "")).lower()))
+        elif k == "date":
+            its.sort(key=lambda x: (-st_key(x)[1], str(x.get("label", "")).lower()))
+        else:
+            its.sort(key=lambda x: str(x.get("label", "")).lower())
+        return its
+
+    def _meta(it):
+        p = it.get("fs") or ""
+        sz = ""; mt = ""; typ = ""
+        try:
+            if p and os.path.exists(p):
+                stt = os.stat(p)
+                if os.path.isdir(p):
+                    typ = "文件夹"
+                else:
+                    sz = _fmt_size(stt.st_size)
+                    ext = os.path.splitext(p)[1].lower().lstrip(".")
+                    typ = (ext.upper() + " 文件") if ext else "文件"
+                mt = time.strftime("%Y-%m-%d %H:%M", time.localtime(stt.st_mtime))
+        except Exception:
+            pass
+        if not typ:
+            if it.get("open_view"):
+                typ = "文件夹"
+            elif it.get("dl") is not None:
+                typ = "下载文件"
+            else:
+                typ = "磁盘" if it.get("icon") in ("hd", "floppy", "cd") else "系统对象"
+        return sz, typ, mt
+
     def draw_list():
         lc.update_idletasks()
         W = lc.winfo_width()
@@ -6168,39 +6229,75 @@ def build_explorer(win, opts):
             W = 520
         lc.delete("all")
         st["hits"] = []
-        x = 14
-        y = 10
-        CELLW = 92
-        ROWH = 86
         items = st["items"]
-        in_row = False
-        for it in items:
-            if it["type"] == "header":
-                if in_row:
-                    y += ROWH
-                    x = 14
-                    in_row = False
-                lc.create_text(14, y + 4, text=it["label"], anchor="nw", fill="#1A4DB0", font=F(9, True))
-                y += 26
-                continue
-            if it["type"] == "empty":
-                lc.create_text(20, y + 6, text=it["label"], anchor="nw", fill="#666666", font=F(9))
-                y += 22
-                continue
-            if x + CELLW > W:
-                x = 14
-                y += ROWH
-            sel = it is st["sel"] or it in st.get("multi", [])
-            if sel:
-                lc.create_rectangle(x + 2, y - 2, x + CELLW - 2, y + 74, fill="#316AC5", outline="")
-            draw_icon(lc, x + (CELLW - 44) // 2, y, 44, it["icon"])
-            f = F(9)
-            txt = wrap_label(it["label"], f, CELLW - 6, 2)
-            lc.create_text(x + CELLW / 2, y + 48, text=txt, anchor="n", justify="center",
-                           fill="#FFFFFF" if sel else "#000000", font=f)
-            st["hits"].append((x, y - 2, x + CELLW, y + 74, it))
-            x += CELLW
-            in_row = True
+        mode = st.get("view_mode", "icons")
+        if mode == "details":
+            heads = [("名称", 14, 270), ("大小", 290, 100), ("类型", 394, 140), ("修改日期", 540, 140)]
+            lc.create_rectangle(0, 0, max(W, 700), 24, fill="#F0F4FA", outline="#D0D8E4")
+            for h, hx, _hw in heads:
+                lc.create_text(hx, 12, text=h, anchor="w", fill="#24466E", font=F(9, True))
+            y = 26
+            for it in items:
+                if it["type"] in ("header", "empty"):
+                    lc.create_text(14, y + 10, text=it.get("label", ""), anchor="w", fill="#1A4DB0" if it["type"] == "header" else "#666666", font=F(9, True if it["type"] == "header" else False))
+                    y += 24
+                    continue
+                sel = it is st["sel"] or it in st.get("multi", [])
+                if sel:
+                    lc.create_rectangle(2, y, max(W, 700) - 2, y + 22, fill="#316AC5", outline="")
+                draw_icon(lc, 14, y + 3, 16, it["icon"])
+                fg = "#FFFFFF" if sel else "#000000"
+                sz, typ, mt = _meta(it)
+                lc.create_text(36, y + 11, text=str(it.get("label", ""))[:46], anchor="w", fill=fg, font=F(9))
+                lc.create_text(290, y + 11, text=sz, anchor="w", fill=fg, font=F(9))
+                lc.create_text(394, y + 11, text=typ, anchor="w", fill=fg, font=F(9))
+                lc.create_text(540, y + 11, text=mt, anchor="w", fill=fg, font=F(9))
+                st["hits"].append((2, y, max(W, 700), y + 22, it))
+                y += 23
+        elif mode == "list":
+            y = 8
+            for it in items:
+                if it["type"] == "header":
+                    lc.create_text(14, y + 8, text=it["label"], anchor="w", fill="#1A4DB0", font=F(9, True)); y += 22; continue
+                if it["type"] == "empty":
+                    lc.create_text(14, y + 8, text=it["label"], anchor="w", fill="#666666", font=F(9)); y += 22; continue
+                sel = it is st["sel"] or it in st.get("multi", [])
+                if sel:
+                    lc.create_rectangle(2, y, max(W, 300) - 2, y + 22, fill="#316AC5", outline="")
+                draw_icon(lc, 12, y + 2, 18, it["icon"])
+                lc.create_text(36, y + 11, text=str(it.get("label", ""))[:60], anchor="w", fill="#FFFFFF" if sel else "#000000", font=F(9))
+                st["hits"].append((2, y, max(W, 300), y + 22, it))
+                y += 23
+        else:
+            x = 14
+            y = 10
+            CELLW = 92
+            ROWH = 86
+            in_row = False
+            for it in items:
+                if it["type"] == "header":
+                    if in_row:
+                        y += ROWH; x = 14; in_row = False
+                    lc.create_text(14, y + 4, text=it["label"], anchor="nw", fill="#1A4DB0", font=F(9, True))
+                    y += 26
+                    continue
+                if it["type"] == "empty":
+                    lc.create_text(20, y + 6, text=it["label"], anchor="nw", fill="#666666", font=F(9))
+                    y += 22
+                    continue
+                if x + CELLW > W:
+                    x = 14; y += ROWH
+                sel = it is st["sel"] or it in st.get("multi", [])
+                if sel:
+                    lc.create_rectangle(x + 2, y - 2, x + CELLW - 2, y + 74, fill="#316AC5", outline="")
+                draw_icon(lc, x + (CELLW - 44) // 2, y, 44, it["icon"])
+                f = F(9)
+                txt = wrap_label(it["label"], f, CELLW - 6, 2)
+                lc.create_text(x + CELLW / 2, y + 48, text=txt, anchor="n", justify="center",
+                               fill="#FFFFFF" if sel else "#000000", font=f)
+                st["hits"].append((x, y - 2, x + CELLW, y + 74, it))
+                x += CELLW
+                in_row = True
         n_show = sum(1 for it in items if it["type"] == "item")
         nsel = len(st.get("multi", []))
         if nsel > 1:
@@ -6767,7 +6864,7 @@ def build_explorer(win, opts):
         st["sel"] = None
         win.set_title(view_title(view))
         addr_var.set(view_display(view))
-        st["items"] = view_items(view)
+        st["items"] = _sort_items(view_items(view))
         update_panel()
         draw_list()
 

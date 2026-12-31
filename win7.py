@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.48"
+VERSION = "3.49"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -26020,10 +26020,9 @@ class XPApp:
         self._power_c = c
         play_sound("shutdown")
         stops = [(0.0, "#12335C"), (0.45, "#0A1E38"), (1.0, "#020812")]
-        _im = asset_photo(c, "img/power_win7.jpg", W, H)
+        _im = asset_photo(c, "img/shutdown_win7.jpg", W, H)
         if _im is not None:
             c.create_image(0, 0, anchor="nw", image=_im)
-            c.create_rectangle(0, 0, W, H, fill="#020812", outline="", stipple="gray75")
         else:
             for y in range(H):
                 c.create_line(0, y, W, y, fill=grad_color(stops, y / float(H - 1)))
@@ -26041,12 +26040,13 @@ class XPApp:
             pending = winxp_pending_update()
         except Exception:
             pending = None
-        if pending:
-            c.create_text(cx, H // 2 + 46, text="\u6b63\u5728\u5b89\u88c5\u66f4\u65b0\uff0c\u8bf7\u52ff\u5173\u95ed\u8ba1\u7b97\u673a...",
-                          fill="#FFFFFF", font=F(13))
-        else:
-            c.create_text(cx, H // 2 + 46, text="Windows 正在关机..." if not restart else "Windows 正在重新启动...",
-                          fill="#FFFFFF", font=F(13))
+        if _im is None:
+            if pending:
+                c.create_text(cx, H // 2 + 46, text="\u6b63\u5728\u5b89\u88c5\u66f4\u65b0\uff0c\u8bf7\u52ff\u5173\u95ed\u8ba1\u7b97\u673a...",
+                              fill="#FFFFFF", font=F(13))
+            else:
+                c.create_text(cx, H // 2 + 46, text="Windows 正在关机..." if not restart else "Windows 正在重新启动...",
+                              fill="#FFFFFF", font=F(13))
 
         _prog = c.create_text(cx, H - 40, text="正在关闭后台服务并备份…", fill="#BFD8F2", font=F(9))
         _res = {"done": False, "applied": False}

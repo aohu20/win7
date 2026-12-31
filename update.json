@@ -1,15 +1,15 @@
 {
- "version": "3.48",
+ "version": "3.49",
  "date": "2026-12-30",
- "notes": "关机选择页（待机/关机/重启）改为完全使用网上下载的 Shut Down Windows 原版对话框素材，不再叠加自绘的渐变标题栏和三个圆形按钮；点击图片中的 Restart/Sleep/Shut down 行分别触发重启/待机/关机，Esc 或点击其它行取消；素材缺失时才回退原自绘界面。",
- "size": 891041,
- "sha256": "9a875540d343734c85fe0a61a8917a359879b9242f14ec8059b02c319ca7d3e3",
- "asset": "updates/Win7-3.47-to-3.48-patch.zip",
+ "notes": "关机/重启过渡画面改用新下载的 Windows 7 “Shutting down...” 蓝色关机画面素材 assets/img/shutdown_win7.jpg（1280×720），整屏直接显示素材，不再叠加暗化遮罩和自绘关机文字；素材缺失才回退绘制界面。补丁包含该素材。",
+ "size": 919718,
+ "sha256": "7655cea4537128714a6b9d3fa9c08fd49c762af9d78437cd22394f5e0619633d",
+ "asset": "updates/Win7-3.48-to-3.49-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.48/updates/Win7-3.47-to-3.48-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.47-to-3.48-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.47-to-3.48-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.47-to-3.48-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.49/updates/Win7-3.48-to-3.49-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.48-to-3.49-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.48-to-3.49-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.48-to-3.49-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.48",
+   "date": "2026-12-30",
+   "notes": "关机选择页（待机/关机/重启）改为完全使用网上下载的 Shut Down Windows 原版对话框素材，不再叠加自绘的渐变标题栏和三个圆形按钮；点击图片中的 Restart/Sleep/Shut down 行分别触发重启/待机/关机，Esc 或点击其它行取消；素材缺失时才回退原自绘界面。"
+  },
   {
    "version": "3.47",
    "date": "2026-12-30",

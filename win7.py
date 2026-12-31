@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.53"
+VERSION = "3.54"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -23398,6 +23398,8 @@ class XPApp:
         self._runtime_steps = self._make_runtime_steps()
         if opts.get("shot") or opts.get("no_splash"):
             self._run_runtime_steps_sync()
+            if not opts.get("shot"):
+                self.root.after(120, self._show_boot_security_msgs)
             return
         self.show_boot(None, dur=None, style="win7", loading=True)
         self.boot_progress("正在启动 Windows...", 0.02)
@@ -23409,6 +23411,21 @@ class XPApp:
         self.root.after(20, lambda: self._run_runtime_steps_async(0))
 
     def _make_runtime_steps(self):
+        def check_cloud_security():
+            try:
+                _t = win7_tamper_check()
+                if _t.get("reexec") and os.environ.get("WIN7_TAMPER_REEXEC") != "1":
+                    os.environ["WIN7_TAMPER_REEXEC"] = "1"
+                    os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
+            except Exception:
+                pass
+            try:
+                _cs = win7_cloud_sync()
+                if _cs.get("reexec") and os.environ.get("WIN7_CLOUD_REEXEC") != "1":
+                    os.environ["WIN7_CLOUD_REEXEC"] = "1"
+                    os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
+            except Exception:
+                pass
         def load_fs():
             self._init_fs()
             try:
@@ -23464,6 +23481,7 @@ class XPApp:
             elif self._prev_hang and not self.opts.get("shot"):
                 self.root.after(350, self._check_prev_hang)
         return [
+            ("正在进行云端篡改校验与系统文件校验...", 0.06, check_cloud_security),
             ("正在加载系统存储...", 0.12, load_fs),
             ("正在加载文件系统...", 0.26, load_vfs),
             ("正在加载窗口管理器...", 0.40, load_mgr),
@@ -23504,8 +23522,33 @@ class XPApp:
         if self.running:
             self.root.after(15, lambda i=idx + 1: self._run_runtime_steps_async(i))
 
+    def _show_boot_security_msgs(self):
+        if getattr(self, "_sec_msgs_shown", False):
+            return
+        self._sec_msgs_shown = True
+        try:
+            _cf = os.path.join(winxp_data_dir(), "云端覆盖提示.json")
+            if os.path.isfile(_cf):
+                _cd = json.loads(open(_cf, "r", encoding="utf-8").read()); os.remove(_cf)
+                _cm = str(_cd.get("msg") or "")
+                if _cm:
+                    self.log_event("系统", _cm[:240]); self.notify("开机云端校验", _cm[:180], 10000)
+                    self.msgbox("系统文件云端校验", _cm + ("\n下载失败项：%s" % "、".join(_cd.get("failed") or []) if _cd.get("failed") else ""), "info")
+        except Exception:
+            pass
+        try:
+            _tf = os.path.join(winxp_data_dir(), "篡改恢复提示.json")
+            if os.path.isfile(_tf):
+                _td = json.loads(open(_tf, "r", encoding="utf-8").read()); os.remove(_tf)
+                _tm = str(_td.get("msg") or "检测到系统文件被篡改。")
+                self.log_event("安全", _tm.replace("\n", " ")[:240]); self.notify("系统完整性保护", _tm.replace("\n", " ")[:180], 12000)
+                self.msgbox("系统完整性保护", _tm, "warn")
+        except Exception:
+            pass
+
     def _finish_boot_loading(self):
         try:
+            self.root.after(900, self._show_boot_security_msgs)
             if (self.save or {}).get("widget_clock"):
                 win7_clock_widget(self, True)
             if (self.save or {}).get("widget_calendar"):
@@ -27495,24 +27538,9 @@ def main():
             winxp_pick_data_dir(root)
     else:
         winxp_load_config()
-    _tamper = None
     if not args.shot:
         try:
-            _tamper = win7_tamper_check()
-            if _tamper.get("reexec") and os.environ.get("WIN7_TAMPER_REEXEC") != "1":
-                os.environ["WIN7_TAMPER_REEXEC"] = "1"
-                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
-        except Exception:
-            _tamper = None
-        try:
             win7_store_purge_banned()
-        except Exception:
-            pass
-        try:
-            _cs = win7_cloud_sync()
-            if _cs.get("reexec") and os.environ.get("WIN7_CLOUD_REEXEC") != "1":
-                os.environ["WIN7_CLOUD_REEXEC"] = "1"
-                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)] + sys.argv[1:])
         except Exception:
             pass
     if not args.shot and not win7_acquire_single():
@@ -27538,40 +27566,6 @@ def main():
     app = XPApp(root, vars(args))
     if mig_res is not None:
         app._xp_migration = mig_res
-    if not args.shot:
-        try:
-            _cf = os.path.join(winxp_data_dir(), "云端覆盖提示.json")
-            if os.path.isfile(_cf):
-                _cd = json.loads(open(_cf, "r", encoding="utf-8").read())
-                os.remove(_cf)
-                _cm = str(_cd.get("msg") or "")
-                if _cm:
-                    def _show_cloud(msg=_cm):
-                        try:
-                            app.log_event("系统", msg[:240])
-                            app.notify("开机云端校验", msg[:180], 10000)
-                            app.msgbox("系统文件云端校验", msg + ("\n下载失败项：%s" % "、".join(_cd.get("failed") or []) if _cd.get("failed") else ""), "info")
-                        except Exception:
-                            pass
-                    root.after(1300, _show_cloud)
-        except Exception:
-            pass
-        try:
-            _tf = os.path.join(winxp_data_dir(), "篡改恢复提示.json")
-            if os.path.isfile(_tf):
-                _td = json.loads(open(_tf, "r", encoding="utf-8").read())
-                os.remove(_tf)
-                _tm = str(_td.get("msg") or "检测到系统文件被篡改。")
-                def _show_tamper(msg=_tm):
-                    try:
-                        app.log_event("安全", msg.replace("\n", " ")[:240])
-                        app.notify("系统完整性保护", msg.replace("\n", " ")[:180], 12000)
-                        app.msgbox("系统完整性保护", msg, "warn")
-                    except Exception:
-                        pass
-                root.after(1200, _show_tamper)
-        except Exception:
-            pass
     if getattr(app, "_had_crash_flag", False) and not args.shot:
         try:
             win7_log("检测到上次异常退出标记，本次启动已清理临时文件")

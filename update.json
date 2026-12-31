@@ -1,15 +1,15 @@
 {
- "version": "3.53",
+ "version": "3.54",
  "date": "2026-12-30",
- "notes": "补齐关闭 Windows 选择页素材兜底：shutdown_dialog.jpg 缺失时改用下载的 boot_win7.jpg 全屏素材并保留关机/重启/待机点击区域与 Esc 取消，不再回退任何自绘蓝色对话框。",
- "size": 921053,
- "sha256": "bb130f4ba40b80a9cdf8fc76779458fb50217da09d16cac97a1223abcb8d826c",
- "asset": "updates/Win7-3.52-to-3.53-patch.zip",
+ "notes": "开机云端篡改检测提前到加载画面阶段：原先 win7_tamper_check 与 win7_cloud_sync 在窗口创建前同步阻塞执行，期间没有启动画面；现改为进入加载画面后作为第一个启动步骤（“正在进行云端篡改校验与系统文件校验...”）执行，完成后再加载系统存储/桌面，校验提示延后到桌面加载完成后弹出；no_splash 模式也执行检测。",
+ "size": 921569,
+ "sha256": "4de6b451b0aeeb9ec42dfc8e867ecd58f74882dd424ee4ec7b4e30e4589dc352",
+ "asset": "updates/Win7-3.53-to-3.54-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.53/updates/Win7-3.52-to-3.53-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.52-to-3.53-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.52-to-3.53-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.52-to-3.53-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.54/updates/Win7-3.53-to-3.54-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.53-to-3.54-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.53-to-3.54-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.53-to-3.54-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.53",
+   "date": "2026-12-30",
+   "notes": "补齐关闭 Windows 选择页素材兜底：shutdown_dialog.jpg 缺失时改用下载的 boot_win7.jpg 全屏素材并保留关机/重启/待机点击区域与 Esc 取消，不再回退任何自绘蓝色对话框。"
+  },
   {
    "version": "3.52",
    "date": "2026-12-30",

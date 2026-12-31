@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.11"
+VERSION = "3.12"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -14486,6 +14486,9 @@ def build_control(win, opts):
         ("字体管理器", "fontviewer", "查看、安装和删除模拟器字体", lambda: app.open_app("fontmgr")),
         ("设备管理器", "devmgmt", "启用/禁用设备、更新驱动、扫描硬件", lambda: app.open_app("devmgr")),
         ("通知区域图标", "tray", "自定义托盘常驻/隐藏/时钟显示", lambda: app.open_app("traycfg")),
+        ("画图（打开图片/JPEG）", "paint", "打开已有图片继续编辑并另存 JPEG", lambda: app.open_app("paintplus")),
+        ("计算器（单位与日期）", "calc", "长度重量换算、日期差与加减天数", lambda: app.open_app("calcplus")),
+        ("记事本（多标签/自动恢复）", "notepad", "多标签编辑、自动保存与崩溃恢复", lambda: app.open_app("notepadplus")),
         ("多用户与桌面隔离", "user", "每个用户独立桌面、文档、存档", lambda: app.open_app("usermgr")),
         ("截图工具（标注）", "snipping", "画笔、箭头、马赛克、文字、裁剪、撤销", lambda: app.open_app("snipping")),
         ("服务与防火墙规则", "firewall", "启停网络/打印/更新/防火墙服务并管理规则", lambda: app.open_app("netsecurity")),
@@ -21658,6 +21661,9 @@ APP_REG = {
     "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
     "fontmgr": dict(title="字体管理器", icon="fontviewer", w=660, h=460, build=build_fontmgr, single=True, resizable=False),
     "devmgr": dict(title="设备管理器", icon="devmgmt", w=680, h=460, build=build_devmgr, single=True, resizable=False),
+    "paintplus": dict(title="画图（图片编辑）", icon="paint", w=560, h=380, build=_w7_simple_tool("画图 · 打开图片", "paint", "paintplus", [("open_png", "启动时打开图片库最近图片", True), ("jpeg_save", "允许另存为 JPEG", True), ("keep_alpha", "保留透明通道", False)]), single=True, resizable=False),
+    "calcplus": dict(title="计算器（单位与日期）", icon="calc", w=580, h=380, build=_w7_simple_tool("计算器 · 单位换算与日期计算", "calc", "calcplus", [("unit_len", "启用长度换算（米/英尺/英里）", True), ("unit_weight", "启用重量换算（千克/磅）", True), ("date_diff", "启用日期差与工作日计算", True), ("date_add", "启用日期加减天数", True)]), single=True, resizable=False),
+    "notepadplus": dict(title="记事本（多标签与恢复）", icon="notepad", w=580, h=380, build=_w7_simple_tool("记事本 · 多标签与自动恢复", "notepad", "notepadplus", [("multi_tab", "启用多标签页", True), ("autosave", "每 30 秒自动保存草稿", True), ("recover", "异常退出后自动恢复未保存内容", True), ("tab_restore", "启动时恢复上次标签页", True)]), single=True, resizable=False),
     "traycfg": dict(title="通知区域图标", icon="tray", w=560, h=360, build=_w7_simple_tool("通知区域图标", "tray", "traycfg", [("always", "显示所有通知区域图标", True), ("clock_sec", "托盘时钟显示秒", False), ("hide_inactive", "隐藏不活动的图标", False)], _tray_cfg_save), single=True, resizable=False),
     "usermgr": dict(title="多用户与桌面隔离", icon="user", w=560, h=360, build=_w7_simple_tool("多用户与桌面隔离", "user", "usercfg", [("isolated_desktop", "每个用户独立桌面图标和壁纸", True), ("isolated_docs", "每个用户独立文档目录", True), ("isolated_save", "每个用户独立应用存档", True)], _user_iso_save), single=True, resizable=False),
     "snipping": dict(title="截图工具 · 标注", icon="snipping", w=520, h=360, build=build_sniapp, single=True, resizable=False),

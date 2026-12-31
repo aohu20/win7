@@ -1,15 +1,15 @@
 {
- "version": "3.31",
+ "version": "3.32",
  "date": "2026-12-30",
- "notes": "锁屏界面背景改用网上素材 assets/img/login_win7.jpg 加暗化遮罩，保留用户名、时间、密码解锁与按钮；素材缺失回退原绘制背景。",
- "size": 354081,
- "sha256": "70741284b34b9dd431c543af734dd31e5b01eaa3a9743c75d03786a8147dc59f",
- "asset": "updates/Win7-3.30-to-3.31-patch.zip",
+ "notes": "切换用户选择界面背景改用网上素材 assets/img/login_win7.jpg 加暗化遮罩，保留用户头像列表与点击切换；素材缺失回退原绘制背景。",
+ "size": 354158,
+ "sha256": "966eb0bdeb9f364e3bbc7763b09f4f9cb5987519f187904aa69e58f6af2fc711",
+ "asset": "updates/Win7-3.31-to-3.32-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.31/updates/Win7-3.30-to-3.31-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.30-to-3.31-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.30-to-3.31-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.30-to-3.31-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.32/updates/Win7-3.31-to-3.32-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.31-to-3.32-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.31-to-3.32-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.31-to-3.32-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.31",
+   "date": "2026-12-30",
+   "notes": "锁屏界面背景改用网上素材 assets/img/login_win7.jpg 加暗化遮罩，保留用户名、时间、密码解锁与按钮；素材缺失回退原绘制背景。"
+  },
   {
    "version": "3.30",
    "date": "2026-12-30",

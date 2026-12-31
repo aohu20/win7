@@ -1,15 +1,15 @@
 {
- "version": "3.29",
+ "version": "3.30",
  "date": "2026-12-30",
- "notes": "关机选择页面顶部改用网上下载的 Windows 7 原版“Shut Down Windows”对话框素材 assets/img/shutdown_dialog.jpg（620×349），下方保留待机/关闭/重启三个可点击按钮和取消按钮；素材缺失时回退原绘制样式。",
- "size": 353662,
- "sha256": "0d31871ae511ec809af68359d5c00eb732120df603de49e2004aa9a8fffac831",
- "asset": "updates/Win7-3.28-to-3.29-patch.zip",
+ "notes": "登录界面背景改用网上下载的 Windows 7 登录屏幕素材 assets/img/login_win7.jpg（1366×768，蓝底 Welcome 登录框），保留用户名文字、密码输入框与点击/Enter 登录热区；素材缺失回退原绘制背景。",
+ "size": 353932,
+ "sha256": "3ada2b6c4b182d59c48581693447235db8d24bc5609ad8483a476b9cbba69207",
+ "asset": "updates/Win7-3.29-to-3.30-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.29/updates/Win7-3.28-to-3.29-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.28-to-3.29-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.28-to-3.29-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.28-to-3.29-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.30/updates/Win7-3.29-to-3.30-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.29-to-3.30-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.29-to-3.30-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.29-to-3.30-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.29",
+   "date": "2026-12-30",
+   "notes": "关机选择页面顶部改用网上下载的 Windows 7 原版“Shut Down Windows”对话框素材 assets/img/shutdown_dialog.jpg（620×349），下方保留待机/关闭/重启三个可点击按钮和取消按钮；素材缺失时回退原绘制样式。"
+  },
   {
    "version": "3.28",
    "date": "2026-12-30",

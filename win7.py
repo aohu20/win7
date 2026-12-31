@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.29"
+VERSION = "3.30"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -24846,7 +24846,11 @@ class XPApp:
         c = tk.Canvas(self.root, width=W, height=H, highlightthickness=0, bd=0, bg="#0A2342")
         c.place(x=0, y=0, width=W, height=H)
         top_widget(c); self._login_c = c
-        draw_dark_wallpaper(c, W, H, "win7", tint="#0B2B55", alpha=0.8, bright=0.85)
+        _lg = asset_photo(c, "img/login_win7.jpg", W, H)
+        if _lg is not None:
+            c.create_image(0, 0, anchor="nw", image=_lg)
+        else:
+            draw_dark_wallpaper(c, W, H, "win7", tint="#0B2B55", alpha=0.8, bright=0.85)
         c.create_oval(W // 2 - 46, H // 2 - 150, W // 2 + 46, H // 2 - 58, fill="#2E74C8", outline="#CFE8FF", width=2)
         c.create_oval(W // 2 - 20, H // 2 - 130, W // 2 + 20, H // 2 - 90, fill="#EAF4FF", outline="")
         c.create_text(W // 2, H // 2 - 32, text=str(_u.get("name") or "Administrator"), fill="#FFFFFF", font=(UI_FONT, 22, "bold"))

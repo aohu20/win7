@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.81"
+VERSION = "2.82"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -3347,8 +3347,39 @@ class Desktop:
         self.align_grid = True
         self.show_icons = True
         self._pos = {}
+        self._slideshow_id = None
         self.draw_wallpaper()
         self.reload_icons()
+        self.restart_slideshow()
+
+    def restart_slideshow(self):
+        try:
+            if self._slideshow_id:
+                self.app.root.after_cancel(self._slideshow_id)
+        except Exception:
+            pass
+        self._slideshow_id = None
+        if not (self.app.save or {}).get("wallpaper_slideshow"):
+            return
+        try:
+            interval = max(10, int((self.app.save or {}).get("wallpaper_interval") or 60))
+        except Exception:
+            interval = 60
+
+        def step():
+            if not getattr(self.app, "running", True):
+                return
+            try:
+                keys = [k for _n, k in wallpaper_list()]
+                if not keys:
+                    return
+                idx = keys.index(self.wallpaper) if self.wallpaper in keys else -1
+                self.set_wallpaper(keys[(idx + 1) % len(keys)])
+            except Exception:
+                pass
+            self._slideshow_id = self.app.root.after(interval * 1000, step)
+
+        self._slideshow_id = self.app.root.after(interval * 1000, step)
 
     def draw_wallpaper(self):
         self.c.delete("wall")
@@ -10178,11 +10209,25 @@ def build_display(win, opts):
     draw_preview(cur_key)
     tk.Label(p1, text="选择一个背景图片，或单击“浏览”查找其他图片。", bg="#FFFFFF", fg="#666666", font=F(8)).place(x=16, y=200)
     XPButton(p1, "应用壁纸", command=lambda: apply(), width=80).place(x=316, y=196)
+    slide_v = tk.BooleanVar(value=bool((app.save or {}).get("wallpaper_slideshow")))
+    tk.Checkbutton(p1, text="自动轮播壁纸", variable=slide_v, bg="#FFFFFF", font=F(9)).place(x=16, y=222)
+    tk.Label(p1, text="间隔：", bg="#FFFFFF", font=F(9)).place(x=160, y=224)
+    int_v = tk.StringVar(value=str(int((app.save or {}).get("wallpaper_interval") or 60)) + " 秒")
+    opt = tk.OptionMenu(p1, int_v, "15 秒", "30 秒", "60 秒", "300 秒")
+    opt.configure(font=F(8), bd=1, highlightthickness=0)
+    opt.place(x=210, y=220, width=82)
 
     def apply():
         sel = lb.curselection()
         if sel:
             app.desktop.set_wallpaper(walls[sel[0]][1])
+        try:
+            app.save["wallpaper_slideshow"] = bool(slide_v.get())
+            app.save["wallpaper_interval"] = int(str(int_v.get()).split()[0])
+        except Exception:
+            app.save["wallpaper_interval"] = 60
+        app.persist(force=True)
+        app.desktop.restart_slideshow()
 
     c2 = tk.Canvas(p2, bg="#FFFFFF", highlightthickness=0, bd=0)
     c2.place(x=0, y=0, relwidth=1.0, relheight=1.0)

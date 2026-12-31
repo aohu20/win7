@@ -1,15 +1,15 @@
 {
- "version": "2.81",
+ "version": "2.82",
  "date": "2026-12-30",
- "notes": "资源管理器新增多选与批量文件操作：Ctrl+单击切换选择、Shift+单击连续选择、Ctrl+A 全选、Delete 批量移入回收站；复制/剪切支持多文件并在状态栏显示已选对象数量。",
- "size": 308424,
- "sha256": "582e397503e451c13fe7c66cc138716db065cdbd81f8784b12634d5e4122eeff",
- "asset": "updates/Win7-2.80-to-2.81-patch.zip",
+ "notes": "显示属性新增壁纸自动轮播：可勾选自动轮播并选择 15/30/60/300 秒间隔，到时会自动切换下一张壁纸并保存设置。",
+ "size": 309019,
+ "sha256": "37ed2a9879fb1fb48ca7f4771cb7b588a2195cd6459638c1bce157a02c351aba",
+ "asset": "updates/Win7-2.81-to-2.82-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.81/updates/Win7-2.80-to-2.81-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.80-to-2.81-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.80-to-2.81-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.80-to-2.81-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.82/updates/Win7-2.81-to-2.82-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.81-to-2.82-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.81-to-2.82-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.81-to-2.82-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.81",
+   "date": "2026-12-30",
+   "notes": "资源管理器新增多选与批量文件操作：Ctrl+单击切换选择、Shift+单击连续选择、Ctrl+A 全选、Delete 批量移入回收站；复制/剪切支持多文件并在状态栏显示已选对象数量。"
+  },
   {
    "version": "2.80",
    "date": "2026-12-30",

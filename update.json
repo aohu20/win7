@@ -1,15 +1,15 @@
 {
- "version": "3.27",
+ "version": "3.28",
  "date": "2026-12-30",
- "notes": "Win7 启动画面改用网上素材图片 assets/img/boot_win7.jpg（黑底 Windows 7 徽标+进度条），按窗口高度等比铺满居中显示；加载进度条继续叠加；素材缺失时仍回退原有绘制动画。",
- "size": 353104,
- "sha256": "c7a070ed67a98cf41bdbed24cb2b0f7991cbb3672d1455acf2a70e2e60406fc3",
- "asset": "updates/Win7-3.26-to-3.27-patch.zip",
+ "notes": "开机画面素材替换为高清 1024×768 原创黑底 Starting Windows 启动画面（下载自网络），按 4:3 等比居中显示，替换原先 352×265 的低清素材。",
+ "size": 353324,
+ "sha256": "2cf4839935163ae32bb08856b13b69e7ae960eb4c632544d19ec4812086912aa",
+ "asset": "updates/Win7-3.27-to-3.28-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.27/updates/Win7-3.26-to-3.27-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.26-to-3.27-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.26-to-3.27-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.26-to-3.27-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.28/updates/Win7-3.27-to-3.28-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.27-to-3.28-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.27-to-3.28-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.27-to-3.28-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.27",
+   "date": "2026-12-30",
+   "notes": "Win7 启动画面改用网上素材图片 assets/img/boot_win7.jpg（黑底 Windows 7 徽标+进度条），按窗口高度等比铺满居中显示；加载进度条继续叠加；素材缺失时仍回退原有绘制动画。"
+  },
   {
    "version": "3.26",
    "date": "2026-12-30",

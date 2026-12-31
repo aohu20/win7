@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.27"
+VERSION = "3.28"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -26257,7 +26257,7 @@ class XPApp:
         cx, cy = W // 2, H // 2
         if style == "win7":
             _bh = H
-            _bw = max(1, int(H * 352.0 / 265.0))
+            _bw = max(1, int(H * 4.0 / 3.0))
             _bg = asset_photo(c, "img/boot_win7.jpg", _bw, _bh)
             if _bg is not None:
                 c.create_rectangle(0, 0, W, H, fill="#000000", outline="")

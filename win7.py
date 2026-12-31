@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.82"
+VERSION = "2.83"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -4962,6 +4962,8 @@ class ToolBtn(tk.Canvas):
             c.create_rectangle(7, 10, 22, 22, outline="#000000", width=2)
         elif t == "ellipse":
             c.create_oval(6, 11, 23, 22, outline="#000000", width=2)
+        elif t == "text":
+            c.create_text(15, 15, text="A", fill="#123A68", font=("DejaVu Sans", 13, "bold"))
 
 
 PAINT_PALETTE = ["#000000", "#808080", "#800000", "#808000", "#008000", "#008080", "#000080", "#800080",
@@ -4973,7 +4975,7 @@ PAINT_PALETTE = ["#000000", "#808080", "#800000", "#808000", "#008000", "#008080
 def build_paint(win, opts):
     app = win.app
     CW, CH = 620, 440
-    st = dict(tool="pencil", fg="#000000", bg="#FFFFFF", width=1, ops=[], start=None, pts=None, preview=None)
+    st = dict(tool="pencil", fg="#000000", bg="#FFFFFF", width=1, ops=[], redo=[], start=None, pts=None, preview=None)
     tool_btns = {}
 
     # palette bar
@@ -4996,7 +4998,7 @@ def build_paint(win, opts):
             b.draw()
 
     tools = [("pencil", "铅笔"), ("brush", "刷子"), ("eraser", "橡皮"), ("line", "直线"),
-             ("rect", "矩形"), ("ellipse", "椭圆")]
+             ("rect", "矩形"), ("ellipse", "椭圆"), ("text", "文字")]
     tg = tk.Frame(left, bg="#ECE9D8")
     tg.pack(side="top", padx=4, pady=(2, 2))
     for i, (t, _name) in enumerate(tools):
@@ -5060,6 +5062,9 @@ def build_paint(win, opts):
         elif t == "oval":
             cv.create_oval(op["a"][0], op["a"][1], op["b"][0], op["b"][1], outline=op["col"],
                            width=op["w"], tags=("draw",))
+        elif t == "text":
+            cv.create_text(op["a"][0], op["a"][1], text=op.get("text", ""), anchor="nw", fill=op["col"],
+                           font=F(12), tags=("draw",), width=max(40, CW - op["a"][0] - 4))
 
     def redraw_all():
         cv.delete("draw")
@@ -5071,6 +5076,16 @@ def build_paint(win, opts):
 
     def on_press(e):
         x, y = cpos(e)
+        if st["tool"] == "text":
+            def ok_text(vals):
+                t = ((vals[0] if vals else "") or "").strip()
+                if not t:
+                    return
+                op = dict(t="text", a=(x, y), text=t, col=st["fg"], w=1)
+                st["ops"].append(op); st["redo"] = []
+                render_op(op)
+            win7_prompt(app, "文字工具", [("文字:", "")], ok_text)
+            return
         st["start"] = (x, y)
         st["pts"] = [(x, y)]
 
@@ -5114,6 +5129,7 @@ def build_paint(win, opts):
             if len(pts) == 1 and (x0, y0) == (x, y):
                 render_op(op)
             st["ops"].append(op)
+            st["redo"] = []
         else:
             cv.delete("preview")
             st["preview"] = None
@@ -5130,7 +5146,10 @@ def build_paint(win, opts):
                     return
                 op = dict(t="rect" if tool == "rect" else "oval", a=pa, b=pb, col=col, w=w)
             st["ops"].append(op)
+            st["redo"] = []
             render_op(op)
+        if st["ops"] and st["ops"][-1].get("t") != "text":
+            st["redo"] = []
         st["start"] = None
         st["pts"] = None
 
@@ -5179,13 +5198,19 @@ def build_paint(win, opts):
     pal.bind("<Button-3>", pal_rclick)
 
     def clear_all():
+        st["redo"] = list(reversed(st["ops"])) + st["redo"]
         st["ops"] = []
         cv.delete("draw")
         cv.delete("preview")
 
     def undo():
         if st["ops"]:
-            st["ops"].pop()
+            st["redo"].append(st["ops"].pop())
+            redraw_all()
+
+    def redo():
+        if st.get("redo"):
+            st["ops"].append(st["redo"].pop())
             redraw_all()
 
     def do_save():
@@ -5213,6 +5238,8 @@ def build_paint(win, opts):
                     d.rectangle([op["a"], op["b"]], outline=op["col"], width=op["w"])
                 elif t == "oval":
                     d.ellipse([op["a"], op["b"]], outline=op["col"], width=op["w"])
+                elif t == "text":
+                    d.text((op["a"][0], op["a"][1]), op.get("text", ""), fill=op["col"])
             try:
                 img.save(path)
             except Exception as ex:
@@ -5232,14 +5259,17 @@ def build_paint(win, opts):
         ]),
         ("编辑", lambda: [
             dict(label="撤销", shortcut="Ctrl+Z", cmd=undo),
+            dict(label="重做", shortcut="Ctrl+Y", cmd=redo),
             dict(label="清除图像", cmd=clear_all),
         ]),
         ("帮助", [dict(label="关于画图", cmd=lambda: msgbox(
             app, "关于画图",
-            "画图（Python 复刻版）\n\n铅笔、刷子、橡皮、直线、矩形、椭圆；\n28 色调色板、5 档线宽、撤销、导出 PNG。", "info"))]),
+            "画图（Python 复刻版）\n\n铅笔、刷子、橡皮、直线、矩形、椭圆、文字；\n28 色调色板、5 档线宽、撤销/重做、导出 PNG。", "info"))]),
     ])
     win.canvas.bind("<Control-z>", lambda e: undo())
     win.content.bind("<Control-z>", lambda e: undo())
+    win.canvas.bind("<Control-y>", lambda e: redo())
+    win.content.bind("<Control-y>", lambda e: redo())
     draw_pal()
 
 # ---------------------------------------------------------------- virtual fs

@@ -1,15 +1,15 @@
 {
- "version": "2.97",
+ "version": "2.98",
  "date": "2026-12-30",
- "notes": "资源管理器左侧面板新增“库”（文档/图片/音乐/视频）与“计算机”导航树；视图新增“缩略图”，图片文件显示真实缩略图；磁盘右键属性新增容量使用条、检查磁盘与碎片整理入口。",
- "size": 325411,
- "sha256": "0ac2a43cc796e18f386d84a46b01e16d06f2115b4201a9d545ed1f55593fb826",
- "asset": "updates/Win7-2.96-to-2.97-patch.zip",
+ "notes": "新增“个性化”控制面板：主题包可同时切换壁纸、声音方案、指针与显示风格；支持默认/大号/黑色/精确鼠标指针方案；支持高对比度边框与 100%/125%/150% DPI 缩放并持久化。",
+ "size": 327280,
+ "sha256": "7a2396ee0e77dc4817c3f6dbead0c1691b52f41e8e48a57b32b67fbba19eaafb",
+ "asset": "updates/Win7-2.97-to-2.98-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.97/updates/Win7-2.96-to-2.97-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.96-to-2.97-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.96-to-2.97-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.96-to-2.97-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v2.98/updates/Win7-2.97-to-2.98-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-2.97-to-2.98-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.97-to-2.98-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-2.97-to-2.98-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "2.97",
+   "date": "2026-12-30",
+   "notes": "资源管理器左侧面板新增“库”（文档/图片/音乐/视频）与“计算机”导航树；视图新增“缩略图”，图片文件显示真实缩略图；磁盘右键属性新增容量使用条、检查磁盘与碎片整理入口。"
+  },
   {
    "version": "2.96",
    "date": "2026-12-30",

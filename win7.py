@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.97"
+VERSION = "2.98"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -1355,6 +1355,14 @@ class XPWindow:
         W, H = self.w, self.h
         TH = self.TH
         act = self.active
+        if bool((self.app.save or {}).get("high_contrast")):
+            c.create_rectangle(0, 0, W, H, fill="#000000", outline="#FFFF00", width=2, tags=("frame",))
+            c.create_rectangle(2, 2, W - 2, TH, fill="#000000", outline="#FFFF00", tags=("frame",))
+            c.create_line(2, TH + 1, W - 2, TH + 1, fill="#FFFF00", tags=("frame",))
+            draw_icon(c, 8, 6, 17, self.icon, tags=("frame",))
+            c.create_text(30, 16, text=truncate(self.title, F(9), max(20, W - 112)), anchor="w", fill="#FFFF00", font=F(9), tags=("frame",))
+            self._draw_title_buttons_win7()
+            return
         edge = [(0.0, "#C6E0FB"), (0.35, "#9CC0E8"), (1.0, "#6F97C4")] if act else \
                [(0.0, "#E6EDF5"), (0.35, "#C8D4E2"), (1.0, "#A7B5C6")]
         for y in range(H):
@@ -3953,7 +3961,7 @@ class Desktop:
                 ]),
                 dict(sep=True),
                 dict(label="屏幕分辨率(C)", icon="display", cmd=lambda: self.app.open_app("display")),
-                dict(label="个性化(R)", icon="display", cmd=lambda: self.app.open_app("display")),
+                dict(label="个性化(R)", icon="display", cmd=lambda: self.app.open_app("personalization")),
             ]
         self.app.show_menu(items, rx, ry)
 
@@ -10913,6 +10921,80 @@ def wallpaper_list():
     if FORCE_DRAWN:
         return [("Windows 7（自绘）", "win7"), ("晨曦（自绘）", "dawn")]
     return WALLPAPERS
+
+
+def build_personalization(win, opts):
+    app = win.app
+    body = tk.Frame(win.content, bg="#F3F7FC")
+    body.pack(fill="both", expand=True)
+    hdr = tk.Frame(body, bg="#DCE9F8", height=46); hdr.pack(fill="x")
+    tk.Label(hdr, text="个性化", bg="#DCE9F8", fg="#123A68", font=F(14, True)).pack(side="left", padx=14, pady=8)
+    nb = ttk.Notebook(body); nb.pack(fill="both", expand=True, padx=10, pady=8)
+    t1 = tk.Frame(nb, bg="#FFFFFF"); t2 = tk.Frame(nb, bg="#FFFFFF"); t3 = tk.Frame(nb, bg="#FFFFFF")
+    nb.add(t1, text="主题"); nb.add(t2, text="鼠标指针"); nb.add(t3, text="显示与辅助")
+    themes = ["Windows 7 默认", "Aero 蓝色", "经典", "高对比度", "自然绿", "日落橙"]
+    tv = tk.StringVar(value=str((app.save or {}).get("theme_pkg") or "Windows 7 默认"))
+    tk.Label(t1, text="选择一个主题包，将同时切换壁纸、声音方案、指针与显示风格：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=14, pady=(12, 6))
+    for nm in themes:
+        tk.Radiobutton(t1, text=nm, variable=tv, value=nm, bg="#FFFFFF", font=F(9), anchor="w").pack(anchor="w", padx=24, pady=2)
+    def apply_theme():
+        nm = tv.get()
+        app.save["theme_pkg"] = nm
+        hc = (nm == "高对比度")
+        app.save["high_contrast"] = hc
+        app.save["cursor_scheme"] = "大号" if nm == "经典" else ("黑色" if hc else "默认")
+        app.save["sound_scheme"] = "无声" if nm == "经典" else ("默认" if nm != "高对比度" else "提示音")
+        try:
+            walls = [k for _n, k in wallpaper_list()]
+            if walls:
+                pick = {"Aero 蓝色": 0, "经典": 1, "自然绿": 3, "日落橙": 5}.get(nm, 0) % len(walls)
+                if nm == "高对比度":
+                    app.desktop.set_wallpaper(walls[-1])
+                else:
+                    app.desktop.set_wallpaper(walls[pick])
+        except Exception:
+            pass
+        app.persist(force=True)
+        app.apply_visual_prefs()
+        for w in list(app.mgr.wins):
+            try:
+                if w.alive:
+                    w._draw_frame()
+            except Exception:
+                pass
+        app.notify("个性化", "已应用主题包：" + nm)
+    XPButton(t1, "应用主题", command=apply_theme, width=96).pack(anchor="w", padx=24, pady=12)
+    t1_note = tk.Label(t1, text="当前主题：" + str((app.save or {}).get("theme_pkg") or "Windows 7 默认"), bg="#FFFFFF", fg="#555555", font=F(8))
+    t1_note.pack(anchor="w", padx=24)
+
+    cs = tk.StringVar(value=str((app.save or {}).get("cursor_scheme") or "默认"))
+    tk.Label(t2, text="选择鼠标指针方案：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=14, pady=(12, 6))
+    for nm in ("默认", "大号", "黑色", "精确"):
+        tk.Radiobutton(t2, text=nm, variable=cs, value=nm, bg="#FFFFFF", font=F(9), anchor="w").pack(anchor="w", padx=24, pady=2)
+    def apply_cursor():
+        app.save["cursor_scheme"] = cs.get(); app.persist(force=True); app.apply_visual_prefs()
+        app.notify("鼠标指针", "已切换指针方案：" + cs.get())
+    XPButton(t2, "应用指针", command=apply_cursor, width=96).pack(anchor="w", padx=24, pady=12)
+
+    hcv = tk.BooleanVar(value=bool((app.save or {}).get("high_contrast")))
+    tk.Checkbutton(t3, text="启用高对比度（黑色背景 + 黄色边框）", variable=hcv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(14, 6))
+    tk.Label(t3, text="界面缩放比例（DPI）：", bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=16, pady=(8, 2))
+    dv = tk.StringVar(value=str(int((app.save or {}).get("ui_scale") or 100)) + "%")
+    tk.OptionMenu(t3, dv, "100%", "125%", "150%").pack(anchor="w", padx=24)
+    def apply_disp():
+        app.save["high_contrast"] = bool(hcv.get())
+        try:
+            app.save["ui_scale"] = int(str(dv.get()).replace("%", ""))
+        except Exception:
+            app.save["ui_scale"] = 100
+        app.persist(force=True); app.apply_visual_prefs()
+        for w in list(app.mgr.wins):
+            try:
+                if w.alive: w._draw_frame()
+            except Exception:
+                pass
+        app.notify("显示", "已应用高对比度/缩放设置（部分界面重启后完全生效）")
+    XPButton(t3, "应用显示设置", command=apply_disp, width=112).pack(anchor="w", padx=24, pady=12)
 
 
 def build_display(win, opts):
@@ -20888,6 +20970,7 @@ APP_REG = {
     "wmp": dict(title="Windows Media Player 12", icon="wmp", w=544, h=456, build=build_wmp, single=True, resizable=False),
     "sysprops": dict(title="系统属性", icon="sysprops", w=420, h=470, build=build_sysprops, single=True, resizable=False),
     "display": dict(title="显示 属性", icon="display", w=440, h=480, build=build_display, single=True, resizable=False),
+    "personalization": dict(title="个性化", icon="display", w=640, h=480, build=build_personalization, single=True, resizable=False),
     "solitaire": dict(title="纸牌", icon="solitaire", w=600, h=505, build=build_solitaire, single=True, resizable=False),
     "wordpad": dict(title="文档1 - 写字板", icon="notepad", w=760, h=520, build=build_wordpad, single=False),
     "spreadsheet": dict(title="工作簿1 - 表格", icon="docs", w=900, h=560, build=build_spreadsheet, single=False),
@@ -23532,6 +23615,25 @@ class XPApp:
             pass
         try:
             self.root.after(15000, self._task_tick)
+        except Exception:
+            pass
+
+    def apply_visual_prefs(self):
+        try:
+            scheme = str((self.save or {}).get("cursor_scheme") or "默认")
+            cur = {"默认": "arrow", "大号": "hand2", "黑色": "crosshair", "精确": "tcross"}.get(scheme, "arrow")
+            for c in (getattr(getattr(self, "desktop", None), "c", None), getattr(getattr(self, "taskbar", None), "c", None)):
+                if c is not None:
+                    try:
+                        c.configure(cursor=cur)
+                    except Exception:
+                        pass
+            self.root.configure(cursor=cur)
+        except Exception:
+            pass
+        try:
+            sc = float((self.save or {}).get("ui_scale") or 100) / 100.0
+            self.root.tk.call("tk", "scaling", 1.333 * sc)
         except Exception:
             pass
 

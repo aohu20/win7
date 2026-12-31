@@ -1,15 +1,15 @@
 {
- "version": "3.13",
+ "version": "3.14",
  "date": "2026-12-30",
- "notes": "新增“媒体播放器（0.5/1.5/2.0 倍速、SRT 字幕自动加载与描边）”、“IE（多标签、收藏夹 HTML 导入导出、下载队列暂停继续与断点续传）”、“事件查看器（清空日志、最近 1 小时/24 小时/仅警告错误筛选、导出 CSV）”。",
- "size": 345627,
- "sha256": "5315a443a561548faa4eb25a019b6125cee373b89c5646d23f7edc4688594dd0",
- "asset": "updates/Win7-3.12-to-3.13-patch.zip",
+ "notes": "新增“文件历史与还原点”（保存前自动保留最多 10 版历史、右键还原、更新前自动还原点、跨系统备份保留 30 天）与“任务计划与磁盘清理”（每周清理临时文件、关机自动备份保留 10 小时、每日检查更新、每月优化系统盘）。",
+ "size": 346195,
+ "sha256": "a546754ed17c0ceca69e47636010a046581ab2fc1540d00430f30679e3b19352",
+ "asset": "updates/Win7-3.13-to-3.14-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.13/updates/Win7-3.12-to-3.13-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.12-to-3.13-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.12-to-3.13-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.12-to-3.13-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.14/updates/Win7-3.13-to-3.14-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.13-to-3.14-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.13-to-3.14-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.13-to-3.14-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.13",
+   "date": "2026-12-30",
+   "notes": "新增“媒体播放器（0.5/1.5/2.0 倍速、SRT 字幕自动加载与描边）”、“IE（多标签、收藏夹 HTML 导入导出、下载队列暂停继续与断点续传）”、“事件查看器（清空日志、最近 1 小时/24 小时/仅警告错误筛选、导出 CSV）”。"
+  },
   {
    "version": "3.12",
    "date": "2026-12-30",

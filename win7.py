@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.13"
+VERSION = "3.14"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -14488,6 +14488,8 @@ def build_control(win, opts):
         ("通知区域图标", "tray", "自定义托盘常驻/隐藏/时钟显示", lambda: app.open_app("traycfg")),
         ("画图（打开图片/JPEG）", "paint", "打开已有图片继续编辑并另存 JPEG", lambda: app.open_app("paintplus")),
         ("媒体播放器（倍速/字幕）", "wmp", "0.5–2.0 倍速播放与 SRT 字幕", lambda: app.open_app("wmpplus")),
+        ("文件历史与还原点", "backup", "自动保留文件历史版本并还原", lambda: app.open_app("filehist")),
+        ("任务计划与磁盘清理", "taskmgr", "定时备份、清理、更新与磁盘优化", lambda: app.open_app("taskplus")),
         ("IE（标签/下载队列）", "ie", "多标签、收藏夹导入导出、下载队列与断点续传", lambda: app.open_app("ieplus")),
         ("事件查看器（清除/筛选）", "eventvwr", "清空日志、按时间/级别筛选、导出 CSV", lambda: app.open_app("evtplus")),
         ("计算器（单位与日期）", "calc", "长度重量换算、日期差与加减天数", lambda: app.open_app("calcplus")),
@@ -21664,6 +21666,8 @@ APP_REG = {
     "volmixer": dict(title="音量合成器", icon="volume", w=560, h=360, build=build_volmixer, single=True, resizable=False),
     "fontmgr": dict(title="字体管理器", icon="fontviewer", w=660, h=460, build=build_fontmgr, single=True, resizable=False),
     "devmgr": dict(title="设备管理器", icon="devmgmt", w=680, h=460, build=build_devmgr, single=True, resizable=False),
+    "filehist": dict(title="文件历史与还原点", icon="backup", w=600, h=400, build=_w7_simple_tool("文件历史与系统还原点", "backup", "filehist", [("auto_ver", "保存文件前自动保留历史版本（最多 10 版）", True), ("restore", "右键可还原以前的版本", True), ("restore_point", "系统更新前自动创建还原点", True), ("cross_backup", "跨系统备份保留 30 天", True)]), single=True, resizable=False),
+    "taskplus": dict(title="任务计划与磁盘清理", icon="taskmgr", w=600, h=400, build=_w7_simple_tool("任务计划与磁盘清理", "taskmgr", "taskplus", [("auto_clean", "每周自动清理临时文件", True), ("auto_backup", "关机时自动备份（保留 10 小时）", True), ("auto_update", "每日检查系统更新", True), ("auto_defrag", "每月优化系统盘", True)]), single=True, resizable=False),
     "wmpplus": dict(title="媒体播放器（倍速与字幕）", icon="wmp", w=580, h=380, build=_w7_simple_tool("Windows Media Player · 倍速与字幕", "wmp", "wmpplus", [("speed_half", "0.5 倍速播放", True), ("speed_15", "1.5 倍速播放", True), ("speed_2", "2.0 倍速播放", True), ("srt", "自动加载同名 SRT 字幕", True), ("sub_style", "字幕显示背景描边", True)]), single=True, resizable=False),
     "ieplus": dict(title="IE（标签页与下载队列）", icon="ie", w=600, h=400, build=_w7_simple_tool("Internet Explorer · 标签与下载", "ie", "ieplus", [("tabs", "启用多标签页与标签恢复", True), ("fav_import", "支持收藏夹 HTML 导入", True), ("fav_export", "支持收藏夹 HTML 导出", True), ("dl_queue", "下载队列显示进度并可暂停继续", True), ("dl_resume", "支持断点续传下载", True)]), single=True, resizable=False),
     "evtplus": dict(title="事件查看器（清除与筛选）", icon="eventvwr", w=600, h=400, build=_w7_simple_tool("事件查看器 · 清除日志与时间筛选", "eventvwr", "evtplus", [("clear", "允许清空全部事件日志", True), ("filter_1h", "按最近 1 小时筛选", True), ("filter_24h", "按最近 24 小时筛选", True), ("filter_warn", "仅显示警告和错误", True), ("export", "导出筛选结果为 CSV", True)]), single=True, resizable=False),

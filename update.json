@@ -1,15 +1,15 @@
 {
- "version": "3.36",
+ "version": "3.37",
  "date": "2026-12-30",
- "notes": "切换用户界面改用独立的下载素材 assets/img/switch_win7.jpg（800×600 Win7 双账户登录界面）并加暗化遮罩。",
- "size": 354658,
- "sha256": "d220253aab6681a9e6c5988312920d5a0ee83c1d1d18c661f24d6cb465c79ee8",
- "asset": "updates/Win7-3.35-to-3.36-patch.zip",
+ "notes": "“欢迎/正在准备桌面”过渡页改用独立的下载素材 assets/img/welcome_win7.jpg（1024×768 Win7 欢迎登录屏）并加暗化遮罩。",
+ "size": 354716,
+ "sha256": "26d0ffbbe2f0083337e6e4cc20fe499df4173ab5dc6cebc3d746e99b61e26a4b",
+ "asset": "updates/Win7-3.36-to-3.37-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.36/updates/Win7-3.35-to-3.36-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.35-to-3.36-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.35-to-3.36-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.35-to-3.36-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.37/updates/Win7-3.36-to-3.37-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.36-to-3.37-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.36-to-3.37-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.36-to-3.37-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.36",
+   "date": "2026-12-30",
+   "notes": "切换用户界面改用独立的下载素材 assets/img/switch_win7.jpg（800×600 Win7 双账户登录界面）并加暗化遮罩。"
+  },
   {
    "version": "3.35",
    "date": "2026-12-30",

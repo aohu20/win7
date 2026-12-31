@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.60"
+VERSION = "3.61"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -131,6 +131,32 @@ def draw_asset_icon(c, x, y, s, kind, tags=()):
     return True
 
 
+WIN7_CRITICAL_IMGS = (
+    "img/boot_win7.jpg", "img/boot_loading_win7.jpg", "img/boot_logo.jpg",
+    "img/login_win7.jpg", "img/switch_win7.jpg", "img/lock_win7.jpg",
+    "img/welcome_win7.jpg", "img/shutdown_dialog.jpg", "img/shutdown_win7.jpg",
+    "img/bsod_win7.jpg",
+)
+_WIN7_ASSET_REPAIR = {"running": False}
+
+
+def _win7_trigger_asset_repair():
+    if _WIN7_ASSET_REPAIR.get("running"):
+        return
+    _WIN7_ASSET_REPAIR["running"] = True
+    def _job():
+        try:
+            win7_cloud_sync()
+        except Exception:
+            pass
+        finally:
+            _WIN7_ASSET_REPAIR["running"] = False
+    try:
+        threading.Thread(target=_job, daemon=True).start()
+    except Exception:
+        _WIN7_ASSET_REPAIR["running"] = False
+
+
 def asset_photo(c, rel, w=None, h=None):
     """Load assets/<rel>; scaled to w x h with Pillow when available, otherwise native size."""
     if FORCE_DRAWN:
@@ -142,6 +168,10 @@ def asset_photo(c, rel, w=None, h=None):
         return img
     p = os.path.join(assets_root(), rel)
     if not os.path.isfile(p):
+        if rel in WIN7_CRITICAL_IMGS:
+            _win7_trigger_asset_repair()
+            if rel != "img/bsod_win7.jpg":
+                return asset_photo(c, "img/bsod_win7.jpg", w, h)
         return None
     try:
         if w and h:

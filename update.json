@@ -1,15 +1,15 @@
 {
- "version": "3.60",
+ "version": "3.61",
  "date": "2026-12-30",
- "notes": "性能优化 + 移除兜底自绘：桌面壁纸按(壁纸,宽,高)缓存并跳过重复重绘；reload_icons 30ms 级去抖合并重复刷新；切换壁纸不再重画桌面图标；任务栏时钟在窗口最小化时降频到 2 秒；开机动画帧间隔改为 80ms。全屏系统页移除兜底自绘：启动/加载、登录、切换用户、锁屏、注销欢迎、关机选择、关机/重启、待机、蓝屏在素材缺失时只显示黑屏，不再绘制自绘界面；注销欢迎页改为下载素材显示。",
- "size": 955653,
- "sha256": "6b7cb393c8bf0bd28136b1959c37724dad4794985990eb6df2bd575dd7c0c0d6",
- "asset": "updates/Win7-3.59-to-3.60-patch.zip",
+ "notes": "缺失素材时显示蓝屏并自动重新下载：asset_photo 检测到启动、登录、锁屏、切换用户、欢迎、关机选择、关机/重启、蓝屏素材缺失时，显示下载的 bsod_win7.jpg 蓝屏并后台触发 win7_cloud_sync 重新下载缺失素材；system_images.json 改为全量重新生成，纳入全部 img 系统素材，确保云端校验能下载补齐。",
+ "size": 956166,
+ "sha256": "6c29781a29e6772d93c5ef26a182c6304a7a562aa675f6856150f944ce9e023a",
+ "asset": "updates/Win7-3.60-to-3.61-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.60/updates/Win7-3.59-to-3.60-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.59-to-3.60-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.59-to-3.60-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.59-to-3.60-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.61/updates/Win7-3.60-to-3.61-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.60-to-3.61-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.60-to-3.61-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.60-to-3.61-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.60",
+   "date": "2026-12-30",
+   "notes": "性能优化 + 移除兜底自绘：桌面壁纸按(壁纸,宽,高)缓存并跳过重复重绘；reload_icons 30ms 级去抖合并重复刷新；切换壁纸不再重画桌面图标；任务栏时钟在窗口最小化时降频到 2 秒；开机动画帧间隔改为 80ms。全屏系统页移除兜底自绘：启动/加载、登录、切换用户、锁屏、注销欢迎、关机选择、关机/重启、待机、蓝屏在素材缺失时只显示黑屏，不再绘制自绘界面；注销欢迎页改为下载素材显示。"
+  },
   {
    "version": "3.59",
    "date": "2026-12-30",

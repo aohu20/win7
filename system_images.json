@@ -1,8 +1,8 @@
 {
- "version": "3.60",
+ "version": "3.61",
  "date": "2026-12-30",
  "repo": "aohu20/win7",
- "count": 575,
+ "count": 585,
  "files": {
   "icons/calc_16.png": {
    "size": 716,
@@ -2084,13 +2084,33 @@
    "size": 5591,
    "sha256": "6e494ab003ea4c7f40332391bb954f2757223711a4cc954c64fca0af34242d98"
   },
+  "img/boot_loading_win7.jpg": {
+   "size": 11657,
+   "sha256": "f0744a4cf8983ec994b56409549b21362e95fc188b175bbb3ee3a5577579ed52"
+  },
   "img/boot_logo.jpg": {
    "size": 17891,
    "sha256": "1a35378f1ef1ed4e49d509541f3d71c2c0a817e5a11e80b846782ac5caecbcfc"
   },
+  "img/boot_win7.jpg": {
+   "size": 16128,
+   "sha256": "bda0450f3d663f3062e5556198bf8d8540679e631ea5d1965aa3d575108f4366"
+  },
+  "img/bsod_win7.jpg": {
+   "size": 335372,
+   "sha256": "ed0f1a916c872d5140fc0eee657cefcbd86b496d9215eab2ef26e95fd6c5495e"
+  },
   "img/flag.png": {
    "size": 59474,
    "sha256": "ece6c0422466ba36e8a43a6e1cc78d52c211861a4a036e97d0d11d025c1f9f4f"
+  },
+  "img/lock_win7.jpg": {
+   "size": 37743,
+   "sha256": "d4331bb05079d676a8afc9c92afc5784046cc57e90b007ab96d55e3dc1d13117"
+  },
+  "img/login_win7.jpg": {
+   "size": 47211,
+   "sha256": "c6dc47ae22087fb178dcb53fb1f0fa322860d5e045da76ff92dd6e045ee1aaef"
   },
   "img/logo.png": {
    "size": 103112,
@@ -2100,6 +2120,18 @@
    "size": 51849,
    "sha256": "302787ef98a27e553076dbd67e80c6f5b5d0bbdb60fb07ec7351b6ea76061c15"
   },
+  "img/power_win7.jpg": {
+   "size": 28149,
+   "sha256": "7c37bc825fbc119fa7e531198831cfa094d4afba1bde1af97a116710faa20a83"
+  },
+  "img/shutdown_dialog.jpg": {
+   "size": 23710,
+   "sha256": "2af3ef687a6e79da709a8b3be66051f2849824a69241258d4982929130efc33f"
+  },
+  "img/shutdown_win7.jpg": {
+   "size": 31033,
+   "sha256": "780d0c41c99ae3a2d4a5746262170f0cc270305acc35e1b97f16d2a88e4dc042"
+  },
   "img/start.png": {
    "size": 7106,
    "sha256": "d9fdc2061868a6bef8f56b5b1d45a4808cbc3572b2e64feb9da9bd7242296544"
@@ -2107,6 +2139,14 @@
   "img/start_hover.png": {
    "size": 6967,
    "sha256": "a606653778abd614466652da7665cc8eeb9088fc1197400a9ce684cd20eb1126"
+  },
+  "img/switch_win7.jpg": {
+   "size": 27972,
+   "sha256": "aa75aadb344172e562366316cc58d8baa241aef72a3eaea8d092ce6eb09a5ed1"
+  },
+  "img/welcome_win7.jpg": {
+   "size": 34624,
+   "sha256": "b5482c94a40f4132cba352bb025f666b57f5ce62704e1035f604556d75c22aac"
   },
   "wallpaper/ascent.jpg": {
    "size": 158230,

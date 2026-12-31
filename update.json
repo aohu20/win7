@@ -1,15 +1,15 @@
 {
- "version": "3.20",
+ "version": "3.21",
  "date": "2026-12-30",
- "notes": "新增“文本文件统计”：统计我的文档/桌面/图片中 txt/md/log 的字符数与行数。",
- "size": 351815,
- "sha256": "5a0dd4963708baea2585a8d8577d6b6649c931bf4ed409b1c701df0b2e53a4f5",
- "asset": "updates/Win7-3.19-to-3.20-patch.zip",
+ "notes": "新增“重复文件查找”：按 MD5 扫描我的文档、桌面、图片中的重复文件并列出。",
+ "size": 351876,
+ "sha256": "b3733e21f0a0eba5ec44c7b3d030a9a8d5763535a47e8ffadc43a33a474346cd",
+ "asset": "updates/Win7-3.20-to-3.21-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.20/updates/Win7-3.19-to-3.20-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.19-to-3.20-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.19-to-3.20-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.19-to-3.20-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.21/updates/Win7-3.20-to-3.21-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.20-to-3.21-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.20-to-3.21-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.20-to-3.21-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.20",
+   "date": "2026-12-30",
+   "notes": "新增“文本文件统计”：统计我的文档/桌面/图片中 txt/md/log 的字符数与行数。"
+  },
   {
    "version": "3.19",
    "date": "2026-12-30",

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "2.87"
+VERSION = "2.88"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -6593,30 +6593,68 @@ def build_explorer(win, opts):
                    on_result=lambda r: real() if r else None)
 
     def show_props(pth):
+        import hashlib
         try:
             stt = os.stat(pth)
             fsz = stt.st_size
             mt = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stt.st_mtime))
+            ct = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stt.st_ctime))
             ro = "只读" if not (stt.st_mode & 0o200) else "可读写"
         except Exception:
-            fsz, mt, ro = 0, "", ""
+            fsz, mt, ct, ro = 0, "", "", ""
         d = tk.Toplevel(win)
         d.title(os.path.basename(pth) + " 属性")
-        d.geometry("420x300")
+        d.geometry("470x400")
         d.configure(bg="#ECE9D8")
         try:
             d.transient(app.root)
             d.grab_set()
         except Exception:
             pass
-        tk.Label(d, text=os.path.basename(pth), bg="#ECE9D8", fg="#123A68", font=F(10, True), anchor="w").pack(fill="x", padx=12, pady=(10, 4))
+        hdr = tk.Frame(d, bg="#ECE9D8")
+        hdr.pack(fill="x", padx=12, pady=(10, 4))
+        ic = tk.Canvas(hdr, width=36, height=36, bg="#ECE9D8", highlightthickness=0)
+        ic.pack(side="left", padx=(0, 8))
+        draw_icon(ic, 2, 2, 32, "txt" if os.path.splitext(pth)[1].lower() in (".txt", ".md", ".log", ".ini", ".py") else "dl")
+        tk.Label(hdr, text=os.path.basename(pth), bg="#ECE9D8", fg="#123A68", font=F(10, True), anchor="w").pack(side="left", fill="x")
+        nb = ttk.Notebook(d)
+        nb.pack(fill="both", expand=True, padx=12, pady=4)
+        t1 = tk.Frame(nb, bg="#FFFFFF")
+        t2 = tk.Frame(nb, bg="#FFFFFF")
+        t3 = tk.Frame(nb, bg="#FFFFFF")
+        nb.add(t1, text="常规")
+        nb.add(t2, text="安全")
+        nb.add(t3, text="详细信息")
+
         info = "类型：%s\n位置：%s\n大小：%s（%d 字节）\n修改时间：%s\n属性：%s\n" % (
             os.path.splitext(pth)[1].lower() or "文件", os.path.dirname(pth), _fmt_size(fsz), fsz, mt, ro)
-        tk.Label(d, text=info, bg="#FFFFFF", fg="#222222", font=F(9), justify="left", anchor="nw", relief="solid", bd=1).pack(fill="both", expand=True, padx=12, pady=6)
+        box = tk.Text(t1, bg="#FFFFFF", fg="#222222", font=F(9), relief="solid", bd=1, highlightthickness=0, height=8, wrap="word")
+        box.pack(fill="both", expand=True, padx=10, pady=10)
+        box.insert("1.0", info); box.configure(state="disabled")
         rv = tk.BooleanVar(value=not (os.stat(pth).st_mode & 0o200) if os.path.exists(pth) else False)
         hv = tk.BooleanVar(value=os.path.abspath(pth) in [os.path.abspath(x) for x in ((app.save or {}).get("file_hidden") or [])])
-        tk.Checkbutton(d, text="只读(R)", variable=rv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12)
-        tk.Checkbutton(d, text="隐藏(H)", variable=hv, bg="#ECE9D8", font=F(9)).pack(anchor="w", padx=12)
+        tk.Checkbutton(t1, text="只读(R)", variable=rv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=14)
+        tk.Checkbutton(t1, text="隐藏(H)", variable=hv, bg="#FFFFFF", font=F(9)).pack(anchor="w", padx=14)
+
+        sec = "安全设置\n\n对象名称：%s\n\n组或用户名              权限\n" % pth
+        sec += "Administrator           完全控制\nSYSTEM                  完全控制\nUsers                   读取和执行\nEveryone                读取\n"
+        tb2 = tk.Text(t2, bg="#FFFFFF", fg="#222222", font=F(9), relief="solid", bd=1, highlightthickness=0, wrap="word")
+        tb2.pack(fill="both", expand=True, padx=10, pady=10)
+        tb2.insert("1.0", sec); tb2.configure(state="disabled")
+
+        h = "无法计算"
+        try:
+            if os.path.isfile(pth) and fsz <= 8 * 1024 * 1024:
+                with open(pth, "rb") as fh:
+                    h = hashlib.sha256(fh.read()).hexdigest()
+        except Exception:
+            pass
+        ext = os.path.splitext(pth)[1].lower()
+        detail = ("文件名：%s\n扩展名：%s\n文件大小：%s（%d 字节）\n创建时间：%s\n修改时间：%s\n完整路径：%s\nSHA256：%s\n" %
+                  (os.path.basename(pth), ext or "（无）", _fmt_size(fsz), fsz, ct, mt, os.path.abspath(pth), h))
+        tb3 = tk.Text(t3, bg="#FFFFFF", fg="#222222", font=F(9), relief="solid", bd=1, highlightthickness=0, wrap="word")
+        tb3.pack(fill="both", expand=True, padx=10, pady=10)
+        tb3.insert("1.0", detail); tb3.configure(state="disabled")
 
         def ok():
             try:
@@ -23191,7 +23229,6 @@ class XPApp:
             c.create_text(252, 214, text="打开网络和共享中心", anchor="e", fill="#2463B6", font=F(8))
             c._hits2 = (14, 202, 252, 226, "toggle")
 
-        draw()
         c._hits = []; c._hits2 = None
         draw()
 

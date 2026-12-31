@@ -1,15 +1,15 @@
 {
- "version": "3.28",
+ "version": "3.29",
  "date": "2026-12-30",
- "notes": "开机画面素材替换为高清 1024×768 原创黑底 Starting Windows 启动画面（下载自网络），按 4:3 等比居中显示，替换原先 352×265 的低清素材。",
- "size": 353324,
- "sha256": "2cf4839935163ae32bb08856b13b69e7ae960eb4c632544d19ec4812086912aa",
- "asset": "updates/Win7-3.27-to-3.28-patch.zip",
+ "notes": "关机选择页面顶部改用网上下载的 Windows 7 原版“Shut Down Windows”对话框素材 assets/img/shutdown_dialog.jpg（620×349），下方保留待机/关闭/重启三个可点击按钮和取消按钮；素材缺失时回退原绘制样式。",
+ "size": 353662,
+ "sha256": "0d31871ae511ec809af68359d5c00eb732120df603de49e2004aa9a8fffac831",
+ "asset": "updates/Win7-3.28-to-3.29-patch.zip",
  "urls": [
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.28/updates/Win7-3.27-to-3.28-patch.zip",
-  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.27-to-3.28-patch.zip",
-  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.27-to-3.28-patch.zip",
-  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.27-to-3.28-patch.zip"
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@v3.29/updates/Win7-3.28-to-3.29-patch.zip",
+  "https://cdn.jsdelivr.net/gh/aohu20/win7@main/updates/Win7-3.28-to-3.29-patch.zip",
+  "https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.28-to-3.29-patch.zip",
+  "https://ghfast.top/https://raw.githubusercontent.com/aohu20/win7/main/updates/Win7-3.28-to-3.29-patch.zip"
  ],
  "full_asset": "Win7-2.1-part1.zip",
  "full_size": 10964529373,
@@ -52,6 +52,11 @@
   }
  ],
  "history": [
+  {
+   "version": "3.28",
+   "date": "2026-12-30",
+   "notes": "开机画面素材替换为高清 1024×768 原创黑底 Starting Windows 启动画面（下载自网络），按 4:3 等比居中显示，替换原先 352×265 的低清素材。"
+  },
   {
    "version": "3.27",
    "date": "2026-12-30",

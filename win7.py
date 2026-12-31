@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.28"
+VERSION = "3.29"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25695,12 +25695,21 @@ class XPApp:
         pw, ph = 446, 306
         px = (W - pw) // 2
         py = (H - ph) // 2 - 10
-        grad_round(c, px, py, px + pw, py + 48, 9, [(0.0, "#5A9EF9"), (0.4, "#2E74EA"), (1.0, "#1B58D2")],
-                   outline="#7FB2FF")
-        grad_round(c, px, py + 40, px + pw, py + ph, 7, [(0.0, "#3F80DE"), (0.25, "#2F69CC"), (1.0, "#153D8A")],
-                   outline="#0E2F6E")
-        c.create_text(px + 18, py + 24, text="关闭 Windows", anchor="w", fill="#FFFFFF", font=F(13, True))
-        ys = py + 138
+        _sdw, _sdh = 620, 349
+        _sd = asset_photo(c, "img/shutdown_dialog.jpg", _sdw, _sdh)
+        if _sd is not None:
+            c.create_image(W // 2, int(H * 0.40), image=_sd)
+            pw, ph = _sdw, 260
+            px = (W - pw) // 2
+            py = int(H * 0.40) + _sdh // 2 + 14
+            ys = py + 44
+        else:
+            grad_round(c, px, py, px + pw, py + 48, 9, [(0.0, "#5A9EF9"), (0.4, "#2E74EA"), (1.0, "#1B58D2")],
+                       outline="#7FB2FF")
+            grad_round(c, px, py + 40, px + pw, py + ph, 7, [(0.0, "#3F80DE"), (0.25, "#2F69CC"), (1.0, "#153D8A")],
+                       outline="#0E2F6E")
+            c.create_text(px + 18, py + 24, text="关闭 Windows", anchor="w", fill="#FFFFFF", font=F(13, True))
+            ys = py + 138
         opts = [("standby", "待机(S)", "#E8A31E", "#FFD36A", px + 86),
                 ("off", "关闭计算机(U)", "#D94436", "#FF8A78", px + 223),
                 ("restart", "重新启动(R)", "#3FA83A", "#8FE07F", px + 360)]

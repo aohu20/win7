@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.52"
+VERSION = "3.53"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -25950,6 +25950,22 @@ class XPApp:
             c.bind("<Button-1>", _sd_click)
             c.bind("<Escape>", lambda e: self.cancel_shutdown())
             return
+        if _sd is None:
+            _alt = asset_photo(c, "img/boot_win7.jpg", W, H)
+            if _alt is not None:
+                c.create_image(0, 0, anchor="nw", image=_alt)
+                c._hits = [(W // 2 - 160, H // 2 - 40, W // 2 + 160, H // 2 + 10, "off"),
+                           (W // 2 - 160, H // 2 + 10, W // 2 + 160, H // 2 + 60, "restart"),
+                           (W // 2 - 160, H // 2 + 60, W // 2 + 160, H // 2 + 110, "standby")]
+                def _alt_click(e):
+                    for x0, y0, x1, y1, key in c._hits:
+                        if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                            if key == "off": self.power_off(False)
+                            elif key == "restart": self.power_off(True)
+                            elif key == "standby": self.do_standby()
+                            return
+                    self.cancel_shutdown()
+                c.bind("<Button-1>", _alt_click); c.bind("<Escape>", lambda e: self.cancel_shutdown()); return
         if _sd is not None:
             c.create_image(W // 2, int(H * 0.40), image=_sd)
             pw, ph = _sdw, 260

@@ -25,7 +25,7 @@ from html.parser import HTMLParser
 from tkinter import font as tkfont
 import tkinter.ttk as ttk
 
-VERSION = "3.62"
+VERSION = "3.63"
 TASKBAR_H = 30
 
 # ---------------------------------------------------------------- real XP assets
@@ -893,6 +893,18 @@ def draw_icon(c, x, y, s, kind, tags=()):
         oval(4, 4, 44, 44, "#2F7D4E", "#174A2A", 2)
         oval(8, 8, 40, 40, "#3FA866", "#1D6B3B", 1)
         txt(24, 25, "¥$", 14, "#FFFFFF", True, "DejaVu Sans")
+
+    elif kind == "typingtest":
+        rect(13, 3, 35, 21, "#FFFFFF", "#8CA3BA", 1)
+        line(17, 8, 29, 8, "#7A8FA8", 1.5)
+        line(17, 12, 31, 12, "#B8C4D4", 1)
+        line(17, 16, 25, 16, "#B8C4D4", 1)
+        rect(4, 20, 44, 44, "#1F4E79", "#0B2540", 2)
+        for ky in (24, 30):
+            for kx in (7, 14, 21, 28, 35):
+                rect(kx, ky, kx + 5, ky + 4, "#E8F1FA", "", 0)
+        rect(11, 37, 35, 41, "#FFD166", "#B8860B", 1)
+        rect(38, 37, 42, 41, "#F4A261", "#B85E00", 1)
 
     elif kind == "ptable":
         rect(2, 2, 46, 46, "#102A43", "#4EA1D3", 2)
@@ -7358,7 +7370,7 @@ def build_explorer(win, opts):
         if not snaps:
             app.msgbox("以前的版本", "没有找到该文件的历史版本。\n编辑并保存文件后会自动保留最近 10 个版本。", "info")
             return
-        d = tk.Toplevel(win); d.title("以前的版本 - " + os.path.basename(pth)); d.geometry("420x300"); d.configure(bg="#ECE9D8")
+        d = tk.Toplevel(app.root); d.title("以前的版本 - " + os.path.basename(pth)); d.geometry("420x300"); d.configure(bg="#ECE9D8")
         lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=10, pady=10)
         for nm, fp in snaps:
             lb.insert("end", "  " + nm + "   " + _fmt_size(os.path.getsize(fp)))
@@ -7382,7 +7394,7 @@ def build_explorer(win, opts):
         total = 120.0 if "C:" in label else 500.0
         free = 82.4 if "C:" in label else 420.0
         used = total - free
-        d = tk.Toplevel(win); d.title(label + " 属性"); d.geometry("390x340"); d.configure(bg="#ECE9D8")
+        d = tk.Toplevel(app.root); d.title(label + " 属性"); d.geometry("390x340"); d.configure(bg="#ECE9D8")
         try:
             d.transient(app.root); d.grab_set()
         except Exception:
@@ -7412,7 +7424,7 @@ def build_explorer(win, opts):
             ro = "只读" if not (stt.st_mode & 0o200) else "可读写"
         except Exception:
             fsz, mt, ct, ro = 0, "", "", ""
-        d = tk.Toplevel(win)
+        d = tk.Toplevel(app.root)
         d.title(os.path.basename(pth) + " 属性")
         d.geometry("470x400")
         d.configure(bg="#ECE9D8")
@@ -7484,7 +7496,7 @@ def build_explorer(win, opts):
         XPButton(bf, "取消", command=d.destroy, width=76, height=24).pack(side="right", padx=6)
 
     def _ask_text(title, prompt, initial=""):
-        d = tk.Toplevel(win)
+        d = tk.Toplevel(app.root)
         d.title(title)
         d.geometry("380x150")
         d.configure(bg="#ECE9D8")
@@ -7662,7 +7674,7 @@ def build_explorer(win, opts):
             app.msgbox("拖放失败", str(exc), "error")
 
     def recycle_props():
-        d = tk.Toplevel(win); d.title("回收站 属性"); d.geometry("390x280"); d.configure(bg="#ECE9D8")
+        d = tk.Toplevel(app.root); d.title("回收站 属性"); d.geometry("390x280"); d.configure(bg="#ECE9D8")
         try: d.transient(app.root); d.grab_set()
         except Exception: pass
         tk.Label(d, text="回收站 属性", bg="#ECE9D8", fg="#123A68", font=F(10, True)).pack(anchor="w", padx=12, pady=(10, 4))
@@ -7780,7 +7792,7 @@ def build_explorer(win, opts):
         if not mds:
             app.msgbox("断开网络驱动器", "当前没有已映射的网络驱动器。", "info")
             return
-        d = tk.Toplevel(win); d.title("断开网络驱动器"); d.geometry("360x240"); d.configure(bg="#ECE9D8")
+        d = tk.Toplevel(app.root); d.title("断开网络驱动器"); d.geometry("360x240"); d.configure(bg="#ECE9D8")
         lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=10, pady=10)
         for md in mds:
             lb.insert("end", "%s  ->  %s" % (md.get("drive"), md.get("share")))
@@ -10239,7 +10251,7 @@ def build_ie(win, opts):
         load_tab(st["cur"])
 
     def _dlg(title, w=420, h=260):
-        d = tk.Toplevel(win)
+        d = tk.Toplevel(app.root)
         d.title(title)
         d.geometry("%dx%d" % (w, h))
         d.configure(bg="#ECE9D8")
@@ -11457,7 +11469,7 @@ def build_sysprops(win, opts):
         c2.create_text(24, y, text=t, anchor="w", fill="#000000", font=F(9, bold))
         y += 22
     XPButton(p2, "更改...", command=lambda: app.msgbox(
-        "计算机名称更改", "更改计算机名需要重新启动计算机。\n（此复刻版中计算机名固定为 DANJIE-PC）", "info", parent=None),
+        "计算机名称更改", "更改计算机名需要重新启动计算机。\n（此复刻版中计算机名固定为 DANJIE-PC）", "info"),
              width=78).place(x=24, y=y + 8)
 
     def _go_upgrade():
@@ -11488,7 +11500,7 @@ def wallpaper_list():
 def _w7_simple_tool(title, icon, save_key, items, on_save=None):
     def builder(win, opts):
         app = win.app
-        top = tk.Frame(win, bg="#F0F4F8"); top.pack(fill="both", expand=True)
+        top = tk.Frame(win.content, bg="#F0F4F8"); top.pack(fill="both", expand=True)
         tk.Label(top, text=title, bg="#F0F4F8", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
         st = app.save.setdefault(save_key, {})
         vars_ = {}
@@ -11526,7 +11538,7 @@ def _sni_annot_save(app, k, v):
 
 
 def build_sniapp(win, opts):
-    app = win.app; top = tk.Frame(win, bg="#F0F4F8"); top.pack(fill="both", expand=True)
+    app = win.app; top = tk.Frame(win.content, bg="#F0F4F8"); top.pack(fill="both", expand=True)
     tk.Label(top, text="截图工具 · 标注", bg="#F0F4F8", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
     cv = tk.Canvas(top, width=420, height=180, bg="#FFFFFF", highlightthickness=1, highlightbackground="#9BB7D4"); cv.pack(padx=12, pady=4)
     st = {"mode": "画笔", "undo": []}
@@ -11552,7 +11564,7 @@ def build_sniapp(win, opts):
 
 
 def _w7_utility(app, win, kind, title):
-    top = tk.Frame(win, bg="#F3F6FA"); top.pack(fill="both", expand=True)
+    top = tk.Frame(win.content, bg="#F3F6FA"); top.pack(fill="both", expand=True)
     tk.Label(top, text=title, bg="#F3F6FA", font=F(11, True), fg="#1F4E79").pack(anchor="w", padx=12, pady=6)
     bar = tk.Frame(top, bg="#F3F6FA"); bar.pack(fill="x", padx=12)
     lb = tk.Listbox(top, bg="#FFFFFF", font=F(9)); lb.pack(fill="both", expand=True, padx=12, pady=6)
@@ -18045,7 +18057,7 @@ def build_mediacenter(win, opts):
             n, p = files[sel[0]]
             if kind == "图片":
                 try:
-                    ph = tk.PhotoImage(master=win, file=p)
+                    ph = tk.PhotoImage(master=win.content, file=p)
                     if ph.width() > 340:
                         ph = ph.subsample(max(1, ph.width() // 340))
                     prev.configure(image=ph, text="")
@@ -18198,14 +18210,14 @@ def build_faxscan(win, opts):
         scans.append((nm, p))
         refresh()
         try:
-            ph = tk.PhotoImage(master=win, file=p)
+            ph = tk.PhotoImage(master=win.content, file=p)
             preview.configure(image=ph, text="")
             preview.image = ph
         except Exception:
             preview.configure(image="", text="扫描完成：" + nm)
         status.configure(text="已扫描到：" + p)
     def send_fax():
-        dlg = tk.Toplevel(win); dlg.title("发送传真"); dlg.geometry("360x230"); dlg.configure(bg="#F3F6FA")
+        dlg = tk.Toplevel(app.root); dlg.title("发送传真"); dlg.geometry("360x230"); dlg.configure(bg="#F3F6FA")
         tk.Label(dlg, text="收件人号码：", bg="#F3F6FA").pack(anchor="w", padx=10, pady=(10, 0))
         num = tk.Entry(dlg); num.pack(fill="x", padx=10); num.insert(0, "021-5550-1234")
         tk.Label(dlg, text="主题：", bg="#F3F6FA").pack(anchor="w", padx=10, pady=(8, 0))
@@ -18614,7 +18626,7 @@ def build_journal(win, opts):
             files = []
         if not files:
             app.msgbox("Windows Journal", "还没有保存的笔记。", "info"); return
-        dlg = tk.Toplevel(win); dlg.title("打开笔记"); dlg.geometry("300x260")
+        dlg = tk.Toplevel(app.root); dlg.title("打开笔记"); dlg.geometry("300x260")
         lb = tk.Listbox(dlg, font=F(9)); lb.pack(fill="both", expand=True, padx=8, pady=8)
         for f in files: lb.insert("end", f)
         def ok():
@@ -20087,7 +20099,7 @@ def build_synccenter(win, opts):
             lb.insert("end", "%-18s  %-10s  %s" % (it.get("name", ""), it.get("status", ""), it.get("time", "")))
         status.configure(text="同步中心 · %d 个同步项目" % len(st["items"]))
     def add_pair():
-        d = tk.Toplevel(win); d.title("添加同步项目"); d.geometry("300x160")
+        d = tk.Toplevel(app.root); d.title("添加同步项目"); d.geometry("300x160")
         tk.Label(d, text="同步项目名称：").pack(anchor="w", padx=10, pady=(10, 0))
         e = tk.Entry(d); e.pack(fill="x", padx=10); e.insert(0, "文件夹同步_%d" % (len(st["items"]) + 1))
         def ok():
@@ -20302,7 +20314,7 @@ def build_networkcenter(win, opts):
         status.configure(text="正在诊断网络...")
         win.after(250, lambda: (status.configure(text="诊断完成：网络连接正常" if st.get("connected", True) else "诊断完成：请重新连接网络"), play_sound("ding")))
     def choose_net():
-        d = tk.Toplevel(win); d.title("连接到网络"); d.geometry("320x220"); d.configure(bg="#F3F6FA")
+        d = tk.Toplevel(app.root); d.title("连接到网络"); d.geometry("320x220"); d.configure(bg="#F3F6FA")
         lb = tk.Listbox(d, font=F(9)); lb.pack(fill="both", expand=True, padx=8, pady=8)
         nets = ["HomeWiFi-5G", "Office-Net", "ChinaNet-2.4G", "Guest-WiFi"]
         for n in nets: lb.insert("end", n)
@@ -20434,7 +20446,7 @@ def build_photogallery(win, opts):
         if not files: return
         cur[0] = max(0, min(i, len(files) - 1)); n, p = files[cur[0]]
         try:
-            ph = tk.PhotoImage(master=win, file=p)
+            ph = tk.PhotoImage(master=win.content, file=p)
             if ph.width() > 360: ph = ph.subsample(max(1, ph.width() // 360))
             prev.configure(image=ph, text=""); prev.image = ph
         except Exception:
